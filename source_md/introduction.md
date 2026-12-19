@@ -1,105 +1,104 @@
 ---
 chapter: 1
-title: "Introduction"
+title: "소개"
 ---
 
-## About this tutorial {#about-this-tutorial}
+## 이 튜토리얼에 관하여 {#about-this-tutorial}
 
-Welcome to **Learn You a Haskell for Great Good**!
-If you're reading this, chances are you want to learn Haskell.
-Well, you've come to the right place, but let's talk about this tutorial a bit first.
+**Learn You a Haskell for Great Good**에 오신 것을 환영합니다!
+이 글을 읽고 있다면 아마 Haskell을 배우고 싶으시겠죠.
+잘 찾아오셨습니다. 하지만 먼저 이 튜토리얼에 대해 조금 이야기해 봅시다.
 
-I decided to write this because I wanted to solidify my own knowledge of Haskell and because I thought I could help people new to Haskell learn it from my perspective.
-There are quite a few tutorials on Haskell floating around on the internet.
-When I was starting out in Haskell, I didn't learn from just one resource.
-The way I learned it was by reading several different tutorials and articles because each explained something in a different way than the other did.
-By going through several resources, I was able to put together the pieces and it all just came falling into place.
-So this is an attempt at adding another useful resource for learning Haskell so you have a bigger chance of finding one you like.
+제가 이 글을 쓰기로 한 이유는 Haskell에 대한 제 지식을 확실히 다지고, Haskell을 처음 접하는 사람들이 제 관점에서 Haskell을 배울 수 있도록 돕고 싶었기 때문입니다.
+인터넷에는 Haskell 튜토리얼이 꽤 많이 있습니다.
+저도 Haskell을 처음 배울 때 단 하나의 자료만 보고 공부하지는 않았습니다.
+여러 튜토리얼과 글을 읽으며 배웠는데, 각 자료가 같은 내용을 다른 방식으로 설명했기 때문입니다.
+여러 자료를 살펴보면서 조각들을 맞출 수 있었고 모든 것이 차츰 제자리를 찾아갔습니다.
+그래서 이 글은 Haskell을 배우는 데 도움이 될 자료를 하나 더 만들어, 여러분이 마음에 드는 자료를 찾을 가능성을 높이려는 시도입니다.
 
-![bird](assets/images/introduction/bird.png){.left width=230 height=192}
+![새](assets/images/introduction/bird.png){.left width=230 height=192}
 
-This tutorial is aimed at people who have experience in imperative programming languages (C, C++, Java, Python ...) but haven't programmed in a functional language before (Haskell, ML, OCaml ...).
-Although I bet that even if you don't have any significant programming experience, a smart person such as yourself will be able to follow along and learn Haskell.
+이 튜토리얼은 명령형 프로그래밍 언어(C, C++, Java, Python 등)를 사용해 본 적은 있지만 함수형 언어(Haskell, ML, OCaml 등)로 프로그래밍해 본 적은 없는 사람을 대상으로 합니다.
+그렇지만 프로그래밍 경험이 별로 없더라도 여러분처럼 똑똑한 사람이라면 충분히 따라오며 Haskell을 배울 수 있으리라 생각합니다.
 
-The channel #haskell on the Libera.Chat network is a great place to ask questions if you're feeling stuck.
-People there are extremely nice, patient and understanding to newbies.
-If IRC is not your cup of tea, [https://discourse.haskell.org](https://discourse.haskell.org) is a popular community forum with a section for learners.
-There is also a large and helpful Discord community with thousands of members that can be located by searching for 'Functional Programming Discord'.
+막히는 부분이 있다면 Libera.Chat 네트워크의 #haskell 채널에서 질문해 보세요.
+그곳 사람들은 초보자에게 무척 친절하고 인내심이 많으며 이해심도 깊습니다.
+IRC가 취향에 맞지 않는다면 [https://discourse.haskell.org](https://discourse.haskell.org)라는 인기 있는 커뮤니티 포럼에 학습자를 위한 게시판이 있습니다.
+'Functional Programming Discord'를 검색하면 수천 명이 참여하는 규모가 크고 도움을 많이 주는 Discord 커뮤니티도 찾아볼 수 있습니다.
 
-I failed to learn Haskell approximately 2 times before finally grasping it because it all just seemed too weird to me and I didn't get it.
-But then once it just "clicked" and after getting over that initial hurdle, it was pretty much smooth sailing.
-I guess what I'm trying to say is: Haskell is great and if you're interested in programming you should really learn it even if it seems weird at first.
-Learning Haskell is much like learning to program for the first time --- it's fun!
-It forces you to think differently, which brings us to the next section ...
+저는 모든 것이 너무 낯설고 이해가 되지 않아서 Haskell을 배우는 데 두 번 정도 실패한 뒤에야 마침내 이해하게 되었습니다.
+그러다 어느 순간 갑자기 감이 잡혔고, 처음의 고비를 넘기고 나니 거의 순조롭게 진행되었습니다.
+제가 하고 싶은 말은 이렇습니다. Haskell은 훌륭한 언어이고, 프로그래밍에 관심이 있다면 처음에 낯설어 보이더라도 꼭 배워 볼 만합니다.
+Haskell을 배우는 것은 프로그래밍을 처음 배우는 것과 비슷합니다. 재미있거든요!
+여러분에게 다른 방식으로 생각하도록 요구합니다. 이제 다음 절로 넘어가 봅시다...
 
-## So what's Haskell? {#so-whats-haskell}
+## 그렇다면 Haskell은 무엇일까요? {#so-whats-haskell}
 
-![fx](assets/images/introduction/fx.png){.right width=150 height=146}
-Haskell is a **purely functional programming language**.
-In imperative languages you get things done by giving the computer a sequence of tasks and then it executes them.
-While executing them, it can change state.
-For instance, you set variable `a` to 5 and then do some stuff and then set it to something else.
-You have control flow structures for doing some action several times.
-In purely functional programming you don't tell the computer what to do as such but rather you tell it what stuff *is*.
-The factorial of a number is the product of all the numbers from 1 to that number, the sum of a list of numbers is the first number plus the sum of all the other numbers, and so on.
-You express that in the form of functions.
-You also can't set a variable to something and then set it to something else later.
-If you say that `a` is 5, you can't say it's something else later because you just said it was 5.
-What are you, some kind of liar?
-So in purely functional languages, a function has no side effects.
-The only thing a function can do is calculate something and return it as a result.
-At first, this seems kind of limiting but it actually has some very nice consequences: if a function is called twice with the same parameters, it's guaranteed to return the same result.
-That's called referential transparency and not only does it allow the compiler to reason about the program's behavior, but it also allows you to easily deduce (and even prove) that a function is correct and then build more complex functions by gluing simple functions together.
+![함수](assets/images/introduction/fx.png){.right width=150 height=146}
+Haskell은 **순수 함수형 프로그래밍 언어**입니다.
+명령형 언어에서는 컴퓨터에게 일련의 작업을 지시하고 컴퓨터가 이를 실행하게 하여 원하는 일을 수행합니다.
+작업을 실행하는 동안 상태를 바꿀 수 있습니다.
+예를 들어 변수 `a`에 5를 설정하고 몇 가지 작업을 한 다음 다시 다른 값을 설정할 수 있습니다.
+어떤 동작을 여러 번 수행하기 위한 제어 흐름 구조도 있습니다.
+순수 함수형 프로그래밍에서는 컴퓨터에게 무엇을 *하라*고 지시하기보다는 무엇이 *무엇인지* 알려 줍니다.
+어떤 수의 팩토리얼은 1부터 그 수까지 모든 수의 곱이고, 숫자 리스트의 합은 첫 번째 숫자에 나머지 모든 숫자의 합을 더한 값이라는 식입니다.
+이것을 함수의 형태로 표현합니다.
+그리고 변수에 어떤 값을 설정했다가 나중에 다른 값으로 바꿀 수도 없습니다.
+`a`가 5라고 했다면 나중에 다른 값이라고 말할 수 없습니다. 방금 5라고 했으니까요.
+거짓말쟁이인가요?
+따라서 순수 함수형 언어에서 함수는 부수 효과(side effect)를 일으키지 않습니다.
+함수가 할 수 있는 일은 무언가를 계산하고 그 결과를 반환하는 것뿐입니다.
+처음에는 제약처럼 보이지만 실제로는 매우 좋은 결과를 가져옵니다. 같은 인수로 함수를 두 번 호출하면 반드시 같은 결과를 반환합니다.
+이를 참조 투명성(referential transparency)이라고 합니다. 덕분에 컴파일러가 프로그램의 동작을 추론할 수 있을 뿐 아니라, 여러분도 함수의 정확성을 쉽게 추론하고 심지어 증명할 수 있으며, 간단한 함수들을 연결해 더 복잡한 함수를 만들 수 있습니다.
 
-![lazy](assets/images/introduction/lazy.png){.right width=240 height=209}
-Haskell is **lazy**.
-That means that unless specifically told otherwise, Haskell won't execute functions and calculate things until it's really forced to show you a result.
-That goes well with referential transparency and it allows you to think of programs as a series of **transformations on data**.
-It also allows cool things such as infinite data structures.
-Say you have an immutable list of numbers `xs = [1,2,3,4,5,6,7,8]` and a function `doubleMe` which multiplies every element by 2 and then returns a new list.
-If we wanted to multiply our list by 8 in an imperative language and did `doubleMe(doubleMe(doubleMe(xs)))`, it would probably pass through the list once and make a copy and then return it.
-Then it would pass through the list another two times and return the result.
-In a lazy language, calling `doubleMe` on a list without forcing it to show you the result ends up in the program sort of telling you "Yeah yeah, I'll do it later!".
-But once you want to see the result, the first `doubleMe` tells the second one it wants the result, now!
-The second one says that to the third one and the third one reluctantly gives back a doubled 1, which is a 2.
-The second one receives that and gives back 4 to the first one.
-The first one sees that and tells you the first element is 8.
-So it only does one pass through the list and only when you really need it.
-That way when you want something from a lazy language you can just take some initial data and efficiently transform and mend it so it resembles what you want at the end.
+![게으름](assets/images/introduction/lazy.png){.right width=240 height=209}
+Haskell은 **지연 평가(lazy evaluation)**를 사용합니다.
+즉, 특별히 달리 지시하지 않는 한 실제로 결과를 내놓아야 할 때까지 함수를 실행하거나 값을 계산하지 않습니다.
+이는 참조 투명성과 잘 어울리며, 프로그램을 일련의 **데이터 변환**으로 생각할 수 있게 해 줍니다.
+무한 자료구조 같은 멋진 기능도 가능하게 합니다.
+불변 숫자 리스트 `xs = [1,2,3,4,5,6,7,8]`과 모든 원소에 2를 곱한 뒤 새 리스트를 반환하는 함수 `doubleMe`가 있다고 해 봅시다.
+명령형 언어에서 리스트의 각 원소에 8을 곱하려고 `doubleMe(doubleMe(doubleMe(xs)))`를 실행하면 아마 리스트를 한 번 순회하면서 복사본을 만들고 반환할 것입니다.
+그런 다음 리스트를 두 번 더 순회하고 결과를 반환할 것입니다.
+지연 평가 언어에서는 결과를 강제로 요구하지 않은 채 리스트에 `doubleMe`를 호출하면 프로그램이 마치 "알았어, 알았어. 나중에 할게!"라고 답하는 듯합니다.
+하지만 결과를 보고 싶어지면 첫 번째 `doubleMe`가 두 번째 함수에 지금 당장 결과를 달라고 합니다!
+두 번째도 세 번째에게 그렇게 말하고, 세 번째는 마지못해 1의 두 배인 2를 반환합니다.
+두 번째는 그 값을 받아 첫 번째에게 4를 반환합니다.
+첫 번째는 이를 보고 첫 번째 원소가 8이라고 알려 줍니다.
+따라서 리스트는 한 번만 순회하며 그마저도 정말 필요할 때만 순회합니다.
+이런 방식으로 지연 평가 언어에서는 초기 데이터를 가져와 원하는 최종 형태가 될 때까지 효율적으로 변환하고 다듬을 수 있습니다.
 
-![boat](assets/images/introduction/boat.png){.right width=160 height=153}
-Haskell is **statically typed**.
-When you compile your program, the compiler knows which piece of code is a number, which is a string and so on.
-That means that a lot of possible errors are caught at compile time.
-If you try to add together a number and a string, the compiler will whine at you.
-Haskell uses a very good type system that has **type inference**.
-That means that you don't have to explicitly label every piece of code with a type because the type system can intelligently figure out a lot about it.
-If you say `a = 5 + 4`, you don't have to tell Haskell that `a` is a number, it can figure that out by itself.
-Type inference also allows your code to be more general.
-If a function you make takes two parameters and adds them together and you don't explicitly state their type, the function will work on any two parameters that act like numbers.
+![배](assets/images/introduction/boat.png){.right width=160 height=153}
+Haskell은 **정적 타입** 언어입니다.
+프로그램을 컴파일할 때 컴파일러는 코드의 어느 부분이 숫자인지, 어느 부분이 문자열인지 등을 알고 있습니다.
+따라서 많은 잠재적 오류가 컴파일 시점에 발견됩니다.
+숫자와 문자열을 더하려고 하면 컴파일러가 불평할 것입니다.
+Haskell은 **타입 추론(type inference)**을 제공하는 훌륭한 타입 시스템을 사용합니다.
+즉, 타입 시스템이 코드에 관한 많은 정보를 스스로 알아낼 수 있으므로 코드의 모든 부분에 타입을 명시할 필요가 없습니다.
+`a = 5 + 4`라고 하면 Haskell에게 `a`가 숫자라고 알려 주지 않아도 스스로 알아낼 수 있습니다.
+타입 추론을 통해 코드를 더욱 일반적으로 작성할 수도 있습니다.
+두 인수를 받아 더하는 함수를 만들고 그 타입을 명시하지 않으면, 숫자처럼 동작하는 타입의 두 인수에 대해 그 함수를 사용할 수 있습니다.
 
-Haskell is **elegant and concise**.
-Because it uses a lot of high level concepts, Haskell programs are usually shorter than their imperative equivalents.
-And shorter programs are easier to maintain than longer ones and have fewer bugs.
+Haskell은 **우아하고 간결합니다**.
+고수준 개념을 많이 사용하기 때문에 Haskell 프로그램은 보통 그에 대응하는 명령형 프로그램보다 짧습니다.
+짧은 프로그램은 긴 프로그램보다 유지보수하기 쉽고 버그도 적습니다.
 
-Haskell was made by some **really smart folk** (with PhDs).
-Work on Haskell began in 1987 when a committee of researchers got together to design a kick-ass language.
-In 2003 the Haskell Report was published, which defines a stable version of the language.
+Haskell은 **정말 똑똑한 사람들**(박사 학위를 가진 사람들)이 만들었습니다.
+1987년 연구자들이 모여 멋진 언어를 설계하기 시작하면서 Haskell 개발이 시작되었습니다.
+2003년에는 언어의 안정적인 버전을 정의하는 Haskell Report가 출판되었습니다.
 
-## What you need to dive in {#what-you-need}
+## 시작하는 데 필요한 것 {#what-you-need}
 
-A text editor and a Haskell compiler.
-You probably already have your favorite text editor installed so we won't waste time on that.
-For the purposes of this tutorial we'll be using GHC, the most widely used Haskell compiler.
-The best way to get started is to download [GHCup](https://www.haskell.org/ghcup/), which is the recommended Haskell installer.
+텍스트 편집기와 Haskell 컴파일러입니다.
+아마 이미 좋아하는 텍스트 편집기를 설치해 두었을 테니 그 이야기는 생략하겠습니다.
+이 튜토리얼에서는 가장 널리 사용되는 Haskell 컴파일러인 GHC를 사용합니다.
+시작하는 가장 좋은 방법은 권장 Haskell 설치 도구인 [GHCup](https://www.haskell.org/ghcup/)을 다운로드하는 것입니다.
 
-GHC can take a Haskell file (they usually have a .hs extension) and compile it but it also has an interactive mode which allows you to interactively interact with files.
-Interactively.
-You can call functions from files that you load and the results are displayed immediately.
-For learning it's a lot easier and faster than compiling every time you make a change and then running the program from the prompt.
-The interactive mode is invoked by typing in `ghci` at your prompt.
-If you have defined some functions in a file called, say, `myfunctions.hs`, you load up those functions by typing in `:l myfunctions` and then you can play with them, provided `myfunctions.hs` is in the same folder from which `ghci` was invoked.
-If you change the .hs file, just run `:l myfunctions` again or do `:r`, which is equivalent because it reloads the current file.
-The usual workflow for me when playing around in stuff is defining some functions in a .hs file, loading it up and messing around with them and then changing the .hs file, loading it up again and so on.
-This is also what we'll be doing here.
-
+GHC는 Haskell 파일(보통 .hs 확장자를 사용합니다)을 컴파일할 수 있을 뿐 아니라 파일과 대화형으로 상호작용할 수 있는 대화형 모드도 제공합니다.
+대화형으로 말이죠.
+불러온 파일의 함수를 호출하면 결과가 즉시 표시됩니다.
+학습할 때는 코드를 변경할 때마다 컴파일하고 명령 프롬프트에서 프로그램을 실행하는 것보다 훨씬 쉽고 빠릅니다.
+대화형 모드를 실행하려면 명령 프롬프트에서 `ghci`를 입력합니다.
+예를 들어 `myfunctions.hs`라는 파일에 함수를 정의했다면, `:l myfunctions`를 입력하여 함수를 불러온 다음 자유롭게 실험할 수 있습니다. 단, `myfunctions.hs`가 `ghci`를 실행한 폴더에 있어야 합니다.
+.hs 파일을 변경했다면 `:l myfunctions`를 다시 실행하거나, 현재 파일을 다시 불러오는 동일한 기능의 `:r`을 실행하면 됩니다.
+저는 이것저것 실험할 때 보통 .hs 파일에 함수를 정의하고 불러와 이것저것 시도한 다음 .hs 파일을 고치고 다시 불러오는 과정을 반복합니다.
+여기에서도 그렇게 할 것입니다.
