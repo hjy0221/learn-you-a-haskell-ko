@@ -1,5 +1,7 @@
 # Learn You a Haskell for Great Good! 한국어 번역 프로젝트
 
+**[한국어 교재 웹사이트에서 읽기 (GitHub Pages)](https://hjy0221.github.io/learn-you-a-haskell-ko/chapters.html)**
+
 > 번역 진행 중: 현재 1~7장과 FAQ가 한국어로 번역되었으며, 나머지 7장은 영어 원문입니다. 완역이나 감수를 완료한 판본이 아닙니다.
 
 - 원저자: Miran Lipovača
