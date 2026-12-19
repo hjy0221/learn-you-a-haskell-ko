@@ -1,34 +1,33 @@
 ---
 
-title: "FAQ"
+title: "자주 묻는 질문(FAQ)"
 ---
-![turtle???](assets/images/faq/turtle.png){.right width=349 height=204}
+![거북이???](assets/images/faq/turtle.png){.right width=349 height=204}
 
-## Can I put this tutorial on my site or change it or whatever? 
+## 이 튜토리얼을 제 사이트에 올리거나 수정해도 되나요?
 
-Sure, it's licensed under a [creative commons](https://creativecommons.org/licenses/by-nc-sa/3.0/){rel=license} license, so you can share and change this, as long as you do it with a smile on your face and for non-commercial purposes.
+물론입니다. [크리에이티브 커먼즈](https://creativecommons.org/licenses/by-nc-sa/3.0/){rel=license} 라이선스로 제공되므로, 기쁜 마음으로 비상업적 목적으로 공유하고 수정할 수 있습니다.
 
-## Do you recommend any other Haskell reading material? 
+## 추천하는 다른 Haskell 학습 자료가 있나요?
 
-There are many excellent Haskell tutorials available, but it’s also worth highlighting the official [Haskell](https://www.haskell.org/documentation/){rel=nofollow} documentation. It provides a well-structured set of learning materials spanning beginner and intermediate topics.
-This tutorial focuses on simple examples to ease newcomers into Haskell, while the broader documentation complements it by covering more practical and advanced use cases.
+훌륭한 Haskell 튜토리얼이 많이 있지만, 공식 [Haskell](https://www.haskell.org/documentation/){rel=nofollow} 문서도 꼭 소개하고 싶습니다. 입문부터 중급 수준의 주제까지 체계적으로 구성된 학습 자료를 제공합니다.
+이 튜토리얼은 초보자가 Haskell을 쉽게 접할 수 있도록 간단한 예제에 집중하는 반면, 더 폭넓은 공식 문서는 실용적이고 고급적인 활용 사례를 다루면서 이를 보완합니다.
 
-Another great Haskell resource is [Try Haskell](https://tryhaskell.org){rel=nofollow}, which allows you to try Haskell right in your browser and offers a rad interactive walkthrough.
+또 다른 훌륭한 자료는 브라우저에서 바로 Haskell을 사용해 볼 수 있으며 멋진 대화형 안내를 제공하는 [Try Haskell](https://tryhaskell.org){rel=nofollow}입니다.
 
-## How do I get in touch with you? 
+## 어떻게 연락하면 되나요?
 
-The best way would be to shoot me an email to bonus at learnyouahaskell dot com.
-I kinda suck at email though, so please, please don't be mad if I don't reply in a timely fashion!
+가장 좋은 방법은 bonus at learnyouahaskell dot com으로 이메일을 보내는 것입니다.
+다만 제가 이메일에 좀 약하니 답장이 늦더라도 제발 화내지 말아 주세요!
 
-## Your book is cool but I want some exercises too! 
+## 책은 멋진데 연습문제도 있었으면 좋겠어요!
 
-Coming soon!
-A lot of people have been asking me to add exercises, so I'll be putting some up soonish.
+곧 나올 예정입니다!
+많은 분들이 연습문제를 추가해 달라고 요청하셔서 조만간 올릴 생각입니다.
 
-## Tell me about yourself! 
+## 자기소개를 해 주세요!
 
-My name is Miran Lipovača, I reside in Ljubljana, Slovenia.
-Most of my time is spent on doing nothing in particular, but when I'm not doing nothing I'm either programming, drawing, boxing or playing bass.
-I even have a cool [bass tabs](https://www.bigbasstabs.com) site.
-I also have a collection of stuffed owls and sometimes I talk to them and they talk back.
-
+제 이름은 Miran Lipovača이며 슬로베니아 류블랴나에 살고 있습니다.
+대부분의 시간에는 딱히 하는 일이 없지만, 아무것도 하지 않는 시간이 아닐 때에는 프로그래밍을 하거나, 그림을 그리거나, 복싱을 하거나, 베이스를 연주합니다.
+멋진 [베이스 타브 악보](https://www.bigbasstabs.com) 사이트도 운영하고 있습니다.
+박제 같은 올빼미 인형 컬렉션도 있는데, 가끔 그들에게 말을 걸면 그들도 대답합니다.
