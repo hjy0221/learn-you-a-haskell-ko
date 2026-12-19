@@ -1,49 +1,49 @@
 ---
 chapter: 5
-title: "Recursion"
+title: "재귀"
 ---
 
-## Hello recursion! {#hello-recursion}
+## 안녕, 재귀! {#hello-recursion}
 
 ![SOVIET RUSSIA](assets/images/recursion/recursion.png){.left width=250 height=179}
 
-We mention recursion briefly in the previous chapter.
-In this chapter, we'll take a closer look at recursion, why it's important to Haskell and how we can work out very concise and elegant solutions to problems by thinking recursively.
+앞 장에서 재귀를 간단히 언급했습니다.
+이번 장에서는 재귀가 무엇인지, 왜 Haskell에서 중요한지, 재귀적으로 사고하면 어떻게 아주 간결하고 우아한 문제 해결 방법을 얻을 수 있는지 자세히 살펴보겠습니다.
 
-If you still don't know what recursion is, read this sentence.
-Haha!
-Just kidding!
-Recursion is actually a way of defining functions in which the function is applied inside its own definition.
-Definitions in mathematics are often given recursively.
-For instance, the fibonacci sequence is defined recursively.
-First, we define the first two fibonacci numbers non-recursively.
-We say that *F(0) = 0* and *F(1) = 1*, meaning that the 0th and 1st fibonacci numbers are 0 and 1, respectively.
-Then we say that for any other natural number, that fibonacci number is the sum of the previous two fibonacci numbers.
-So *F(n) = F(n-1) + F(n-2)*.
-That way, *F(3)* is *F(2) + F(1)*, which is *(F(1) + F(0)) + F(1)*.
-Because we've now come down to only non-recursively defined fibonacci numbers, we can safely say that *F(3)* is 2.
-Having an element or two in a recursion definition defined non-recursively (like *F(0)* and *F(1)* here) is also called the **edge condition** and is important if you want your recursive function to terminate.
-If we hadn't defined *F(0)* and *F(1)* non recursively, you'd never get a solution any number because you'd reach 0 and then you'd go into negative numbers.
-All of a sudden, you'd be saying that *F(-2000)* is *F(-2001) + F(-2002)* and there still wouldn't be an end in sight!
+아직 재귀가 무엇인지 모른다면 이 문장을 읽으세요.
+하하!
+농담입니다!
+재귀는 실제로 함수의 정의 내부에서 그 함수 자체를 적용하는 함수 정의 방식입니다.
+수학적 정의는 종종 재귀적으로 주어집니다.
+예를 들어 피보나치 수열은 재귀적으로 정의됩니다.
+우선 처음 두 피보나치 수를 재귀를 사용하지 않고 정의합니다.
+*F(0) = 0*이고 *F(1) = 1*이라고 하면 0번째와 1번째 피보나치 수는 각각 0과 1이라는 뜻입니다.
+그다음 나머지 자연수에 대해 해당 피보나치 수는 앞선 두 피보나치 수의 합이라고 정의합니다.
+즉, *F(n) = F(n-1) + F(n-2)*입니다.
+이렇게 하면 *F(3)*은 *F(2) + F(1)*이고, 이는 *(F(1) + F(0)) + F(1)*입니다.
+이제 재귀 없이 정의된 피보나치 수만 남았으므로 *F(3)*은 2라고 확실하게 말할 수 있습니다.
+재귀 정의에서 한두 원소를 재귀 없이 정의하는 것(여기서는 *F(0)*과 *F(1)*처럼)을 **종료 조건(edge condition)**이라고도 하며, 재귀 함수가 종료되도록 하려면 중요합니다.
+*F(0)*과 *F(1)*을 재귀 없이 정의하지 않았다면 어떤 수도 답을 구하지 못할 것입니다. 0에 도달한 다음 음수로 들어가기 때문입니다.
+어느새 *F(-2000)*이 *F(-2001) + F(-2002)*라고 말하게 되는데도 끝이 보이지 않을 것입니다!
 
-Recursion is important to Haskell because unlike imperative languages, you do computations in Haskell by declaring what something *is* instead of declaring *how* you get it.
-That's why there are no while loops or for loops in Haskell and instead we many times have to use recursion to declare what something is.
+명령형 언어와 달리 Haskell에서는 어떤 값을 *어떻게* 얻는지를 선언하기보다 그것이 *무엇인지* 선언하여 계산하므로 재귀가 중요합니다.
+그래서 Haskell에는 while 반복문이나 for 반복문이 없으며, 대신 무엇이 무엇인지 선언하려고 여러 경우에 재귀를 이용해야 합니다.
 
-## Maximum awesome {#maximum-awesome}
+## 최댓값, 정말 멋지죠 {#maximum-awesome}
 
-The `maximum` function takes a list of things that can be ordered (i.e. instances of the `Ord` typeclass) and returns the biggest of them.
-Think about how you'd implement that in an imperative fashion.
-You'd probably set up a variable to hold the maximum value so far and then you'd loop through the elements of a list and if an element is bigger than then the current maximum value, you'd replace it with that element.
-The maximum value that remains at the end is the result.
-Whew!
-That's quite a lot of words to describe such a simple algorithm!
+`maximum` 함수는 순서를 매길 수 있는 것들의 리스트(즉 `Ord` 타입 클래스의 인스턴스)를 받아 그중 가장 큰 것을 반환합니다.
+명령형 방식으로 어떻게 구현할지 생각해 봅시다.
+아마 지금까지의 최댓값을 보관할 변수를 만들고 리스트의 원소를 순회하면서 원소가 현재 최댓값보다 크면 그 원소로 최댓값을 갱신할 것입니다.
+마지막에 남은 최댓값이 결과입니다.
+휴!
+이렇게 간단한 알고리즘을 설명하는 데도 꽤 많은 말이 필요하군요!
 
-Now let's see how we'd define it recursively.
-We could first set up an edge condition and say that the maximum of a singleton list is equal to the only element in it.
-Then we can say that the maximum of a longer list is the head if the head is bigger than the maximum of the tail.
-If the maximum of the tail is bigger, well, then it's the maximum of the tail.
-That's it!
-Now let's implement that in Haskell.
+이제 재귀적으로 정의하는 방법을 살펴봅시다.
+먼저 종료 조건을 정해서 원소가 하나뿐인 리스트의 최댓값은 그 유일한 원소와 같다고 할 수 있습니다.
+그다음 더 긴 리스트의 최댓값은 머리 원소가 꼬리 리스트의 최댓값보다 크면 머리 원소라고 할 수 있습니다.
+꼬리 리스트의 최댓값이 더 크다면 그 값이 최댓값입니다.
+그게 전부입니다!
+이제 Haskell로 구현해 봅시다.
 
 ```{.haskell:hs}
 maximum' :: (Ord a) => [a] -> a
@@ -55,39 +55,39 @@ maximum' (x:xs)
     where maxTail = maximum' xs
 ```
 
-As you can see, pattern matching goes great with recursion!
-Most imperative languages don't have pattern matching so you have to make a lot of if else statements to test for edge conditions.
-Here, we simply put them out as patterns.
-So the first edge condition says that if the list is empty, crash!
-Makes sense because what's the maximum of an empty list?
-I don't know.
-The second pattern also lays out an edge condition.
-It says that if it's the singleton list, just give back the only element.
+보시다시피 패턴 매칭과 재귀는 정말 잘 어울립니다!
+대부분의 명령형 언어에는 패턴 매칭이 없으므로 종료 조건을 검사하기 위해 많은 if else 문을 작성해야 합니다.
+여기서는 단순히 패턴으로 표현합니다.
+첫 번째 종료 조건은 리스트가 비어 있으면 오류를 발생시키라는 뜻입니다.
+빈 리스트의 최댓값이 무엇인지 생각하면 타당합니다.
+저도 모르겠거든요.
+두 번째 패턴 역시 종료 조건을 나타냅니다.
+원소가 하나뿐인 리스트라면 그 유일한 원소를 반환하라는 뜻입니다.
 
-Now the third pattern is where the action happens.
-We use pattern matching to split a list into a head and a tail.
-This is a very common idiom when doing recursion with lists, so get used to it.
-We use a `where` binding to define `maxTail` as the maximum of the rest of the list.
-Then we check if the head is greater than the maximum of the rest of the list.
-If it is, we return the head.
-Otherwise, we return the maximum of the rest of the list.
+이제 세 번째 패턴에서 본격적인 일이 일어납니다.
+패턴 매칭으로 리스트를 머리와 꼬리로 분리합니다.
+리스트를 재귀적으로 다룰 때 매우 흔히 쓰는 방식이니 익숙해지세요.
+`where` 바인딩을 이용해 `maxTail`을 나머지 리스트의 최댓값으로 정의합니다.
+그런 다음 머리가 나머지 리스트의 최댓값보다 큰지 확인합니다.
+그렇다면 머리를 반환합니다.
+아니라면 나머지 리스트의 최댓값을 반환합니다.
 
-Let's take an example list of numbers and check out how this would work on them: `[2,5,1]`.
-If we call `maximum'` on that, the first two patterns won't match.
-The third one will and the list is split into `2` and `[5,1]`.
-The `where` block wants to know the maximum of `[5,1]`, so we follow that route.
-It matches the third pattern again and `[5,1]` is split into `5` and `[1]`.
-Again, the `where` block wants to know the maximum of `[1]`.
-Because that's the edge condition, it returns `1`.
-Finally!
-So going up one step, comparing `5` to the maximum of `[1]` (which is `1`), we obviously get back `5`.
-So now we know that the maximum of `[5,1]` is `5`.
-We go up one step again where we had `2` and `[5,1]`.
-Comparing `2` with the maximum of `[5,1]`, which is `5`, we choose `5`.
+숫자 리스트의 예를 들어 동작을 확인해 봅시다. `[2,5,1]`입니다.
+여기에 `maximum'`을 호출하면 처음 두 패턴은 맞지 않습니다.
+세 번째 패턴이 맞으며 리스트가 `2`와 `[5,1]`로 분리됩니다.
+`where` 블록은 `[5,1]`의 최댓값을 알고 싶어 하므로 그쪽으로 따라갑니다.
+다시 세 번째 패턴이 맞아 `[5,1]`을 `5`와 `[1]`로 분리합니다.
+또다시 `where` 블록은 `[1]`의 최댓값을 알고 싶어 합니다.
+이는 종료 조건이므로 `1`을 반환합니다.
+드디어!
+한 단계 올라가 `5`를 `[1]`의 최댓값(즉 `1`)과 비교하면 당연히 `5`를 반환합니다.
+이제 `[5,1]`의 최댓값은 `5`라는 것을 알았습니다.
+다시 한 단계 올라가면 `2`와 `[5,1]`이 있었습니다.
+`2`를 `[5,1]`의 최댓값인 `5`와 비교하여 `5`를 선택합니다.
 
-An even clearer way to write this function is to use `max`.
-If you remember, `max` is a function that takes two numbers and returns the bigger of them.
-Here's how we could rewrite `maximum'` by using `max`:
+이 함수를 더 명확하게 작성하는 방법은 `max`를 사용하는 것입니다.
+기억하시겠지만 `max`는 두 수를 받아 더 큰 수를 반환하는 함수입니다.
+`maximum'`을 `max`로 다시 작성하면 다음과 같습니다.
 
 ```{.haskell:hs}
 maximum' :: (Ord a) => [a] -> a
@@ -96,21 +96,21 @@ maximum' [x] = x
 maximum' (x:xs) = max x (maximum' xs)
 ```
 
-How's that for elegant!
-In essence, the maximum of a list is the max of the first element and the maximum of the tail.
+정말 우아하지 않나요!
+본질적으로 리스트의 최댓값은 첫 번째 원소와 꼬리 리스트의 최댓값 중 더 큰 값입니다.
 
 ![max](assets/images/recursion/maxs.png){.center width=651 height=267}
 
-## A few more recursive functions {#a-few-more-recursive-functions}
+## 재귀 함수 몇 가지 더 {#a-few-more-recursive-functions}
 
-Now that we know how to generally think recursively, let's implement a few functions using recursion.
-First off, we'll implement `replicate`.
-`replicate` takes an `Int` and some element and returns a list that has several repetitions of the same element.
-For instance, `replicate 3 5` returns `[5,5,5]`.
-Let's think about the edge condition.
-My guess is that the edge condition is 0 or less.
-If we try to replicate something zero times, it should return an empty list.
-Also for negative numbers, because it doesn't really make sense.
+이제 일반적으로 어떻게 재귀적으로 사고하는지 알았으니 재귀를 이용해 몇 가지 함수를 구현해 봅시다.
+먼저 `replicate`를 구현하겠습니다.
+`replicate`는 `Int`와 어떤 원소를 받아 같은 원소가 여러 번 반복된 리스트를 반환합니다.
+예를 들어 `replicate 3 5`는 `[5,5,5]`를 반환합니다.
+종료 조건을 생각해 봅시다.
+제 생각에는 0 이하일 때가 종료 조건입니다.
+무언가를 0번 반복하려고 하면 빈 리스트가 반환되어야 합니다.
+음수도 마찬가지입니다. 음수 횟수만큼 반복한다는 것은 의미가 없으니까요.
 
 ```{.haskell:hs}
 replicate' :: (Num i, Ord i) => i -> a -> [a]
@@ -119,24 +119,24 @@ replicate' n x
     | otherwise = x:replicate' (n-1) x
 ```
 
-We used guards here instead of patterns because we're testing for a boolean condition.
-If `n` is less than or equal to 0, return an empty list.
-Otherwise, return a list that has `x` as the first element and then `x` replicated n-1 times as the tail.
-Eventually, the `(n-1)` part will cause our function to reach the edge condition.
+여기서는 불리언 조건을 검사하므로 패턴 대신 가드를 사용했습니다.
+`n`이 0 이하라면 빈 리스트를 반환합니다.
+그렇지 않다면 `x`를 첫 번째 원소로 하고 `x`를 n-1번 반복한 리스트를 꼬리로 하는 리스트를 반환합니다.
+결국 `(n-1)` 부분 때문에 함수는 종료 조건에 도달하게 됩니다.
 
 ::: {.hintbox}
-**Note:** `Num` is not a subclass of `Ord`.
-This is because not every number type has an ordering, e.g. complex numbers aren't ordered.
-So that's why we have to specify both the `Num` and `Ord` class constraints when doing addition or subtraction and also comparison.
+**참고:** `Num`은 `Ord`의 하위 클래스가 아닙니다.
+모든 숫자 타입에 순서가 있는 것은 아니기 때문입니다. 예를 들어 복소수에는 순서가 없습니다.
+그래서 덧셈이나 뺄셈과 비교를 함께 할 때는 `Num`과 `Ord` 클래스 제약을 모두 명시해야 합니다.
 :::
 
-Next up, we'll implement `take`.
-It takes a certain number of elements from a list.
-For instance, `take 3 [5,4,3,2,1]` will return `[5,4,3]`.
-If we try to take 0 or fewer elements from a list, we get an empty list.
-Also if we try to take anything from an empty list, we get an empty list.
-Notice that those are two edge conditions right there.
-So let's write that out:
+다음은 `take`를 구현하겠습니다.
+리스트에서 정해진 개수의 원소를 가져오는 함수입니다.
+예를 들어 `take 3 [5,4,3,2,1]`은 `[5,4,3]`을 반환합니다.
+리스트에서 0개 이하의 원소를 가져오려고 하면 빈 리스트를 얻습니다.
+또한 빈 리스트에서 무엇이든 가져오려고 하면 빈 리스트를 얻습니다.
+여기에 두 가지 종료 조건이 있다는 점에 주목하세요.
+이제 작성해 봅시다.
 
 ```{.haskell:hs}
 take' :: (Num i, Ord i) => i -> [a] -> [a]
@@ -148,23 +148,23 @@ take' n (x:xs) = x : take' (n-1) xs
 
 ![painter](assets/images/recursion/painter.png){.right width=350 height=276}
 
-The first pattern specifies that if we try to take a 0 or negative number of elements, we get an empty list.
-Notice that we're using `_` to match the list because we don't really care what it is in this case.
-Also notice that we use a guard, but without an `otherwise` part.
-That means that if `n` turns out to be more than 0, the matching will fall through to the next pattern.
-The second pattern indicates that if we try to take anything from an empty list, we get an empty list.
-The third pattern breaks the list into a head and a tail.
-And then we state that taking `n` elements from a list equals a list that has `x` as the head and then a list that takes `n-1` elements from the tail as a tail.
-Try using a piece of paper to write down how the evaluation would look like if we try to take, say, 3 from `[4,3,2,1]`.
+첫 번째 패턴은 0개 또는 음수 개의 원소를 가져오려고 하면 빈 리스트를 얻는다고 명시합니다.
+여기서 리스트가 무엇인지는 중요하지 않으므로 `_`로 리스트를 매칭하고 있다는 점에 주목하세요.
+또 가드를 사용하지만 `otherwise` 부분이 없다는 점도 눈여겨보세요.
+즉 `n`이 0보다 크면 다음 패턴으로 넘어가 매칭을 시도합니다.
+두 번째 패턴은 빈 리스트에서 무엇이든 가져오려고 하면 빈 리스트를 얻는다고 나타냅니다.
+세 번째 패턴은 리스트를 머리와 꼬리로 분해합니다.
+그다음 리스트에서 `n`개의 원소를 가져온다는 것은 `x`를 머리로 하고 꼬리에서 `n-1`개의 원소를 가져온 리스트를 꼬리로 하는 리스트와 같다고 선언합니다.
+예를 들어 `[4,3,2,1]`에서 3개를 가져오려고 할 때 평가가 어떻게 이루어지는지 종이에 적어 보세요.
 
-`reverse` simply reverses a list.
-Think about the edge condition.
-What is it?
-Come on ... it's the empty list!
-An empty list reversed equals the empty list itself.
-O-kay.
-What about the rest of it?
-Well, you could say that if we split a list to a head and a tail, the reversed list is equal to the reversed tail and then the head at the end.
+`reverse`는 단순히 리스트를 뒤집습니다.
+종료 조건에 대해 생각해 보세요.
+무엇일까요?
+어서요... 빈 리스트입니다!
+빈 리스트를 뒤집으면 빈 리스트 자체와 같습니다.
+좋습니다.
+나머지는 어떨까요?
+리스트를 머리와 꼬리로 분리한다면 뒤집힌 리스트는 꼬리를 뒤집은 뒤 끝에 머리를 붙인 것과 같다고 할 수 있습니다.
 
 ```{.haskell:hs}
 reverse' :: [a] -> [a]
@@ -172,30 +172,30 @@ reverse' [] = []
 reverse' (x:xs) = reverse' xs ++ [x]
 ```
 
-There we go!
+됐습니다!
 
-Because Haskell supports infinite lists, our recursion doesn't really have to have an edge condition.
-But if it doesn't have it, it will either keep churning at something infinitely or produce an infinite data structure, like an infinite list.
-The good thing about infinite lists though is that we can cut them where we want.
-`repeat` takes an element and returns an infinite list that just has that element.
-A recursive implementation of that is really easy, watch.
+Haskell은 무한 리스트를 지원하므로 재귀에 반드시 종료 조건이 있어야 하는 것은 아닙니다.
+하지만 종료 조건이 없으면 무한히 무언가를 계산하거나 무한 리스트와 같은 무한 자료구조를 생성하게 됩니다.
+무한 리스트의 좋은 점은 원하는 곳에서 잘라낼 수 있다는 것입니다.
+`repeat`는 원소 하나를 받아 그 원소만으로 이루어진 무한 리스트를 반환합니다.
+재귀 구현은 정말 쉽습니다. 보세요.
 
 ```{.haskell:hs}
 repeat' :: a -> [a]
 repeat' x = x:repeat' x
 ```
 
-Calling `repeat 3` will give us a list that starts with `3` and then has an infinite amount of 3's as a tail.
-So calling `repeat 3` would evaluate like `3:repeat 3`, which is `3:(3:repeat 3)`, which is `3:(3:(3:repeat 3))`, etc.
-`repeat 3` will never finish evaluating, whereas `take 5 (repeat 3)` will give us a list of five 3's.
-So essentially it's like doing `replicate 5 3`.
+`repeat 3`을 호출하면 `3`으로 시작하고 무한히 많은 3을 꼬리로 가지는 리스트를 얻습니다.
+따라서 `repeat 3`의 평가는 `3:repeat 3`, 즉 `3:(3:repeat 3)`, 즉 `3:(3:(3:repeat 3))` 등으로 이어집니다.
+`repeat 3`은 평가가 끝나지 않지만 `take 5 (repeat 3)`은 3이 다섯 개 들어 있는 리스트를 돌려줍니다.
+본질적으로 `replicate 5 3`을 실행하는 것과 같습니다.
 
-`zip` takes two lists and zips them together.
-`zip [1,2,3] [2,3]` returns `[(1,2),(2,3)]`, because it truncates the longer list to match the length of the shorter one.
-How about if we zip something with an empty list?
-Well, we get an empty list back then.
-So there's our edge condition.
-However, `zip` takes two lists as parameters, so there are actually two edge conditions.
+`zip`은 두 리스트를 받아 서로 짝지어 결합합니다.
+`zip [1,2,3] [2,3]`은 `[(1,2),(2,3)]`을 반환합니다. 긴 리스트를 짧은 리스트의 길이에 맞게 잘라내기 때문입니다.
+빈 리스트와 다른 리스트를 결합하면 어떻게 될까요?
+빈 리스트가 반환됩니다.
+이것이 종료 조건입니다.
+하지만 `zip`은 두 리스트를 인수로 받으므로 실제로는 두 가지 종료 조건이 있습니다.
 
 ```{.haskell:hs}
 zip' :: [a] -> [b] -> [(a,b)]
@@ -204,15 +204,15 @@ zip' [] _ = []
 zip' (x:xs) (y:ys) = (x,y):zip' xs ys
 ```
 
-First two patterns say that if the first list or second list is empty, we get an empty list.
-The third one says that two lists zipped are equal to pairing up their heads and then tacking on the zipped tails.
-Zipping `[1,2,3]` and `['a','b']` will eventually try to zip `[3]` with `[]`.
-The edge condition patterns kick in and so the result is `(1,'a'):(2,'b'):[]`, which is exactly the same as `[(1,'a'),(2,'b')]`.
+처음 두 패턴은 첫 번째 리스트나 두 번째 리스트가 비어 있으면 빈 리스트를 얻는다고 나타냅니다.
+세 번째 패턴은 두 리스트를 짝지어 결합한 것은 두 머리를 하나의 쌍으로 묶은 뒤 결합된 꼬리들을 이어 붙인 것과 같다는 뜻입니다.
+`[1,2,3]`과 `['a','b']`를 결합하면 결국 `[3]`과 `[]`를 결합하려고 합니다.
+종료 조건 패턴이 적용되어 결과는 `(1,'a'):(2,'b'):[]`이 됩니다. 이는 `[(1,'a'),(2,'b')]`와 정확히 같습니다.
 
-Let's implement one more standard library function --- `elem`.
-It takes an element and a list and sees if that element is in the list.
-The edge condition, as is most of the times with lists, is the empty list.
-We know that an empty list contains no elements, so it certainly doesn't have the droids we're looking for.
+표준 라이브러리 함수 하나를 더 구현합시다. 바로 `elem`입니다.
+원소 하나와 리스트를 받아 그 원소가 리스트 안에 있는지 확인합니다.
+리스트의 경우 대부분 그렇듯 종료 조건은 빈 리스트입니다.
+빈 리스트에는 어떤 원소도 없다는 사실을 알고 있으므로 우리가 찾는 드로이드도 분명히 없을 것입니다.
 
 ```{.haskell:hs}
 elem' :: (Eq a) => a -> [a] -> Bool
@@ -222,35 +222,35 @@ elem' a (x:xs)
     | otherwise = a `elem'` xs
 ```
 
-Pretty simple and expected.
-If the head isn't the element then we check the tail.
-If we reach an empty list, the result is `False`.
+꽤 간단하고 예상대로입니다.
+머리가 찾는 원소가 아니라면 꼬리를 확인합니다.
+빈 리스트에 도달하면 결과는 `False`입니다.
 
-## Quick, sort! {#quick-sort}
+## 빠르게 정렬하자! {#quick-sort}
 
-We have a list of items that can be sorted.
-Their type is an instance of the `Ord` typeclass.
-And now, we want to sort them!
-There's a very cool algorithm for sorting called quicksort.
-It's a very clever way of sorting items.
-While it takes upwards of 10 lines to implement quicksort in imperative languages, the implementation is much shorter and elegant in Haskell.
-Quicksort has become a sort of poster child for Haskell.
-Therefore, let's implement it here, even though implementing quicksort in Haskell is considered really cheesy because everyone does it to showcase how elegant Haskell is.
+정렬할 수 있는 항목의 리스트가 있습니다.
+그 항목의 타입은 `Ord` 타입 클래스의 인스턴스입니다.
+이제 그것들을 정렬하고 싶습니다!
+퀵 정렬(quicksort)이라는 아주 멋진 정렬 알고리즘이 있습니다.
+정말 영리한 정렬 방법입니다.
+명령형 언어에서 퀵 정렬을 구현하려면 10줄 이상이 필요하지만 Haskell에서는 훨씬 짧고 우아하게 구현할 수 있습니다.
+퀵 정렬은 Haskell을 대표하는 예제처럼 되었습니다.
+그러므로 Haskell의 우아함을 보여 주기 위해 누구나 구현하는 진부한 예제로 여겨지더라도 여기서 구현해 봅시다.
 
 ![quickman](assets/images/recursion/quickman.png){.left width=180 height=235}
 
-So, the type signature is going to be `quicksort :: (Ord a) => [a] -> [a]`.
-No surprises there.
-The edge condition?
-Empty list, as is expected.
-A sorted empty list is an empty list.
-Now here comes the main algorithm: **a sorted list is a list that has all the values smaller than (or equal to) the head of the list in front (and those values are sorted), then comes the head of the list in the middle and then come all the values that are bigger than the head (they're also sorted).**
-Notice that we said *sorted* two times in this definition, so we'll probably have to make the recursive call twice!
-Also notice that we defined it using the verb *is* to define the algorithm instead of saying *do this, do that, then do that ...*.
-That's the beauty of functional programming!
-How are we going to filter the list so that we get only the elements smaller than the head of our list and only elements that are bigger?
-List comprehensions.
-So, let's dive in and define this function.
+타입 시그니처는 `quicksort :: (Ord a) => [a] -> [a]`가 될 것입니다.
+놀랄 것은 없습니다.
+종료 조건은 무엇일까요?
+예상대로 빈 리스트입니다.
+정렬된 빈 리스트는 빈 리스트입니다.
+이제 핵심 알고리즘입니다. **정렬된 리스트는 리스트의 머리보다 작거나 같은 값들을 앞에 놓고(그 값들도 정렬되어 있습니다), 가운데에 머리를 놓고, 머리보다 큰 값들을 뒤에 놓은 리스트(이 값들도 정렬되어 있습니다)입니다.**
+이 정의에서 *정렬된*이라는 말을 두 번 썼으므로 아마도 재귀 호출을 두 번 해야 한다는 데 주목하세요!
+또 *이것을 하고, 저것을 하고, 그 다음에는 저것을 하라...*고 말하는 대신 무엇*이다*라는 식으로 알고리즘을 정의했다는 점도 눈여겨보세요.
+이것이 바로 함수형 프로그래밍의 아름다움입니다!
+리스트에서 머리보다 작은 원소만 얻고 또 머리보다 큰 원소만 얻도록 필터링하려면 어떻게 해야 할까요?
+리스트 컴프리헨션입니다.
+이제 본격적으로 함수를 정의해 봅시다.
 
 ```{.haskell:hs}
 quicksort :: (Ord a) => [a] -> [a]
@@ -261,7 +261,7 @@ quicksort (x:xs) =
     in  smallerSorted ++ [x] ++ biggerSorted
 ```
 
-Let's give it a small test run to see if it appears to behave correctly.
+제대로 동작하는 것처럼 보이는지 간단히 테스트해 봅시다.
 
 ```{.haskell:ghci}
 ghci> quicksort [10,2,5,3,1,6,7,4,2,3,4,8,9]
@@ -270,52 +270,51 @@ ghci> quicksort "the quick brown fox jumps over the lazy dog"
 "        abcdeeefghhijklmnoooopqrrsttuuvwxyz"
 ```
 
-Booyah!
-That's what I'm talking about!
-So if we have, say `[5,1,9,4,6,7,3]` and we want to sort it, this algorithm will first take the head, which is `5` and then put it in the middle of two lists that are smaller and bigger than it.
-So at one point, you'll have `[1,4,3] ++ [5] ++ [9,6,7]`.
-We know that once the list is sorted completely, the number `5` will stay in the fourth place since there are 3 numbers lower than it and 3 numbers higher than it.
-Now, if we sort `[1,4,3]` and `[9,6,7]`, we have a sorted list!
-We sort the two lists using the same function.
-Eventually, we'll break it up so much that we reach empty lists and an empty list is already sorted in a way, by virtue of being empty.
-Here's an illustration:
+좋았어!
+바로 이겁니다!
+예를 들어 `[5,1,9,4,6,7,3]`이 있고 이를 정렬하고 싶다면, 이 알고리즘은 먼저 머리인 `5`를 골라 이보다 작은 값들과 큰 값들로 이루어진 두 리스트 사이에 놓습니다.
+따라서 어느 시점에는 `[1,4,3] ++ [5] ++ [9,6,7]`가 됩니다.
+완전히 정렬된 후에도 숫자 `5`는 네 번째 자리에 있을 것이라는 사실을 알 수 있습니다. 이보다 작은 수와 큰 수가 각각 3개이기 때문입니다.
+이제 `[1,4,3]`과 `[9,6,7]`을 정렬하면 정렬된 리스트가 완성됩니다!
+두 리스트도 같은 함수를 이용해 정렬합니다.
+결국 리스트를 계속 쪼개면 빈 리스트에 도달합니다. 빈 리스트는 비어 있다는 사실 자체 때문에 이미 정렬되어 있다고 볼 수 있습니다.
+다음 그림을 보세요.
 
 ![quicksort](assets/images/recursion/quicksort.png){.center width=799 height=332}
 
-An element that is in place and won't move anymore is represented in [orange]{style=color:#FF6600;font-weight:bold;}.
-If you read them from left to right, you'll see the sorted list.
-Although we chose to compare all the elements to the heads, we could have used any element to compare against.
-In quicksort, an element that you compare against is called a pivot.
-They're in [green]{style=color:#009900;font-weight:bold} here.
-We chose the head because it's easy to get by pattern matching.
-The elements that are smaller than the pivot are [light green]{style=color:#0f0;font-weight:bold} and elements larger than the pivot are [dark green]{style=color:#030;font-weight:bold}.
-The yellowish gradient thing represents an application of quicksort.
+제자리에 있어서 더 이상 움직이지 않을 원소는 [주황색]{style=color:#FF6600;font-weight:bold;}으로 표시되어 있습니다.
+왼쪽에서 오른쪽으로 읽으면 정렬된 리스트를 볼 수 있습니다.
+모든 원소를 머리와 비교하기로 했지만 다른 어떤 원소를 비교 기준으로 삼을 수도 있었습니다.
+퀵 정렬에서 비교 기준으로 삼는 원소를 피벗이라고 합니다.
+여기서는 [초록색]{style=color:#009900;font-weight:bold}으로 표시되어 있습니다.
+패턴 매칭으로 가져오기 쉬우므로 머리를 선택했습니다.
+피벗보다 작은 원소는 [연두색]{style=color:#0f0;font-weight:bold}이고 피벗보다 큰 원소는 [짙은 초록색]{style=color:#030;font-weight:bold}입니다.
+노란색의 그라데이션은 퀵 정렬을 적용하는 것을 나타냅니다.
 
-## Thinking recursively {#thinking-recursively}
+## 재귀적으로 생각하기 {#thinking-recursively}
 
-We did quite a bit of recursion so far and as you've probably noticed, there's a pattern here.
-Usually you define an edge case and then you define a function that does something between some element and the function applied to the rest.
-It doesn't matter if it's a list, a tree or any other data structure.
-A sum is the first element of a list plus the sum of the rest of the list.
-A product of a list is the first element of the list times the product of the rest of the list.
-The length of a list is one plus the length of the tail of the list.
-Et cetera, et cetera...
+지금까지 상당히 많은 재귀를 다루었고, 여러분이 눈치챘겠지만 여기에는 일정한 패턴이 있습니다.
+보통 종료 조건을 정의한 뒤 어떤 원소와 나머지에 함수를 적용한 결과를 가지고 무언가를 수행하는 함수를 정의합니다.
+리스트든 트리든 다른 자료구조든 상관없습니다.
+리스트의 합은 리스트의 첫 번째 원소에 나머지 리스트의 합을 더한 것입니다.
+리스트의 곱은 리스트의 첫 번째 원소에 나머지 리스트의 곱을 곱한 것입니다.
+리스트의 길이는 리스트의 꼬리 길이에 1을 더한 것입니다.
+이런 식으로 계속됩니다...
 
 ![brain](assets/images/recursion/brain.png){.left width=250 height=219}
 
-Of course, these also have edge cases.
-Usually the edge case is some scenario where a recursive application doesn't make sense.
-When dealing with lists, the edge case is most often the empty list.
-If you're dealing with trees, the edge case is usually a node that doesn't have any children.
+물론 여기에도 종료 조건이 있습니다.
+보통 종료 조건은 재귀적 적용이 의미 없는 상황입니다.
+리스트를 다룰 때 종료 조건은 대부분 빈 리스트입니다.
+트리를 다룬다면 보통 자식 노드가 없는 노드가 종료 조건입니다.
 
-It's similar when you're dealing with numbers recursively.
-Usually it has to do with some number and the function applied to that number modified.
-We did the factorial function earlier and it's the product of a number and the factorial of that number minus one.
-Such a recursive application doesn't make sense with zero, because factorials are defined only for positive integers.
-Often the edge case value turns out to be an identity.
-The identity for multiplication is 1 because if you multiply something by 1, you get that something back.
-Also when doing sums of lists, we define the sum of an empty list as 0 and 0 is the identity for addition.
-In quicksort, the edge case is the empty list and the identity is also the empty list, because if you add an empty list to a list, you just get the original list back.
+숫자를 재귀적으로 다룰 때도 비슷합니다.
+보통 어떤 수와 그 수를 변형한 값에 함수를 적용한 결과를 관련짓습니다.
+앞에서 팩토리얼 함수를 다루었습니다. 어떤 수의 팩토리얼은 그 수에 그 수보다 1 작은 수의 팩토리얼을 곱한 것입니다.
+0에서는 이러한 재귀적 적용이 의미가 없습니다. 팩토리얼은 음의 정수에 대해 정의되지 않기 때문입니다.
+종종 종료 조건의 값은 항등원으로 밝혀집니다.
+곱셈의 항등원은 1입니다. 어떤 것에 1을 곱하면 원래 값이 나오기 때문입니다.
+또 리스트의 합을 계산할 때 빈 리스트의 합을 0으로 정의하는데, 0은 덧셈의 항등원입니다.
+퀵 정렬의 종료 조건은 빈 리스트이고 항등원도 빈 리스트입니다. 리스트에 빈 리스트를 이어 붙이면 원래 리스트가 그대로 나오기 때문입니다.
 
-So when trying to think of a recursive way to solve a problem, try to think of when a recursive solution doesn't apply and see if you can use that as an edge case, think about identities and think about whether you'll break apart the parameters of the function (for instance, lists are usually broken into a head and a tail via pattern matching) and on which part you'll use the recursive call.
-
+문제를 재귀적으로 해결하는 방법을 생각할 때는 먼저 재귀적 해결이 적용되지 않는 경우가 무엇인지 생각하고 그것을 종료 조건으로 사용할 수 있는지 살펴보세요. 항등원도 생각하고, 함수의 인수를 분해할 것인지(예를 들어 리스트는 보통 패턴 매칭을 통해 머리와 꼬리로 분해됩니다), 어느 부분에 재귀 호출을 적용할 것인지 생각해 보세요.
