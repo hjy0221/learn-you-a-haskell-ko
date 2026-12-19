@@ -1,3 +1,48 @@
+# Learn You a Haskell for Great Good! 한국어 번역 프로젝트
+
+> 번역 진행 중: 현재 1장(소개)과 FAQ만 한국어로 번역되었으며, 나머지 13장은 영어 원문입니다. 완역이나 감수를 완료한 판본이 아닙니다.
+
+- 원저자: Miran Lipovača
+- 원본: [Learn You a Haskell — 커뮤니티 판](https://github.com/learnyouahaskell/learnyouahaskell.github.io)
+- 기준 커밋: [7304da4](https://github.com/learnyouahaskell/learnyouahaskell.github.io/commit/7304da44e940950dbefcf27ca482f86342e2eef2)
+- 변경 사항: 한국어 번역 (AI 초벌 번역, 감수 전), 한국어 번역 상태 안내
+- 라이선스: [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). 원저자 및 커뮤니티 기여자의 저작권을 존중하며 비상업적 이용 및 동일 조건 변경 허락을 준수합니다.
+- 원본 저자 및 커뮤니티와 별개의 비공식 번역입니다.
+
+## 번역 현황
+
+- [x] [1. 소개](source_md/introduction.md)
+- [ ] [2. 시작하기](source_md/starting-out.md)
+- [ ] [3. 타입과 타입 클래스](source_md/types-and-typeclasses.md)
+- [ ] [4. 함수의 문법](source_md/syntax-in-functions.md)
+- [ ] [5. 재귀](source_md/recursion.md)
+- [ ] [6. 고차 함수](source_md/higher-order-functions.md)
+- [ ] [7. 모듈](source_md/modules.md)
+- [ ] [8. 직접 만드는 타입과 타입 클래스](source_md/making-our-own-types-and-typeclasses.md)
+- [ ] [9. 입출력](source_md/input-and-output.md)
+- [ ] [10. 함수형 문제 해결](source_md/functionally-solving-problems.md)
+- [ ] [11. 펑터, 애플리케이티브 펑터와 모노이드](source_md/functors-applicative-functors-and-monoids.md)
+- [ ] [12. 모나드 한 줌](source_md/a-fistful-of-monads.md)
+- [ ] [13. 모나드 조금 더](source_md/for-a-few-monads-more.md)
+- [ ] [14. 지퍼](source_md/zippers.md)
+- [x] [FAQ](source_md/faq.md)
+
+## 로컬 빌드 (M1 MacBook)
+
+[GHCup](https://www.haskell.org/ghcup/)으로 GHC와 Cabal을 설치한 뒤 다음 명령을 실행합니다.
+
+```bash
+cabal update
+cabal run site -- build
+cabal run site -- watch
+```
+
+브라우저에서 http://localhost:8000 을 열면 됩니다. 빌드 결과는 `_site/`에 생성됩니다.
+
+---
+
+아래는 원본 프로젝트 안내입니다.
+
 [![Website shields.io](https://img.shields.io/website-up-down-green-red/http/shields.io.svg)](https://learnyouahaskell.github.io/)
 [![pages-build-deployment](https://github.com/learnyouahaskell/learnyouahaskell.github.io/actions/workflows/pages/pages-build-deployment/badge.svg?branch=main)](https://github.com/learnyouahaskell/learnyouahaskell.github.io/actions/workflows/pages/pages-build-deployment)
 
