@@ -1,32 +1,32 @@
 ---
 chapter: 8
-title: "Making Our Own Types and Typeclasses"
+title: "직접 만드는 타입과 타입 클래스"
 ---
 
-In the previous chapters, we covered some existing Haskell types and typeclasses.
-In this chapter, we'll learn how to make our own and how to put them to work!
+이전 장들에서는 하스켈의 기존 타입과 타입 클래스 몇 가지를 다뤘습니다.
+이번 장에서는 직접 만들고 사용에 활용하는 방법을 배웁니다!
 
-## Algebraic data types intro {#algebraic-data-types}
+## 대수적 자료형 소개 {#algebraic-data-types}
 
-So far, we've run into a lot of data types.
-`Bool`, `Int`, `Char`, `Maybe`, etc.
-But how do we make our own?
-Well, one way is to use the `data` keyword to define a type.
-Let's see how the `Bool` type is defined in the standard library.
+지금까지 많은 자료형을 만났습니다.
+`Bool`, `Int`, `Char`, `Maybe` 등입니다.
+하지만 직접 만드는 방법은 무엇일까요?
+한 가지 방법은 `data` 키워드를 사용해 타입을 정의하는 것입니다.
+표준 라이브러리에서 `Bool` 타입이 어떻게 정의되는지 살펴봅시다.
 
 ```{.haskell:hs}
 data Bool = False | True
 ```
 
-`data` means that we're defining a new data type.
-The part before the `=` denotes the type, which is `Bool`.
-The parts after the `=` are **value constructors**.
-They specify the different values that this type can have.
-The `|` is read as *or*.
-So we can read this as: the `Bool` type can have a value of `True` or `False`.
-Both the type name and the value constructors have to be capital cased.
+`data`는 새로운 자료형을 정의한다는 뜻입니다.
+`=` 앞부분은 타입을 나타내며, 여기서는 `Bool`입니다.
+`=` 뒤부분들은 **값 생성자**입니다.
+이 타입이 가질 수 있는 서로 다른 값들을 지정합니다.
+`|`는 *또는*이라고 읽습니다.
+따라서 `Bool` 타입은 `True` 또는 `False` 값을 가질 수 있다고 읽을 수 있습니다.
+타입 이름과 값 생성자 모두 대문자로 시작해야 합니다.
 
-In a similar fashion, we can think of the `Int` type as being defined like this:
+비슷한 방식으로 `Int` 타입이 다음처럼 정의된다고 생각할 수 있습니다.
 
 ```{.haskell:hs}
 data Int = -2147483648 | -2147483647 | ... | -1 | 0 | 1 | 2 | ... | 2147483647
@@ -34,32 +34,32 @@ data Int = -2147483648 | -2147483647 | ... | -1 | 0 | 1 | 2 | ... | 2147483647
 
 ![caveman](assets/images/making-our-own-types-and-typeclasses/caveman.png){.left width=220 height=215}
 
-The first and last value constructors are the minimum and maximum possible values of `Int`.
-It's not actually defined like this, the ellipses are here because we omitted a heapload of numbers, so this is just for illustrative purposes.
+처음과 마지막 값 생성자는 `Int`이 가질 수 있는 최솟값과 최댓값입니다.
+실제로 이렇게 정의되지는 않습니다. 수많은 숫자들을 생략해서 줄임표가 있으며 설명을 위한 예제일 뿐입니다.
 
-Now, let's think about how we would represent a shape in Haskell.
-One way would be to use tuples.
-A circle could be denoted as `(43.1, 55.0, 10.4)` where the first and second fields are the coordinates of the circle's center and the third field is the radius.
-Sounds OK, but those could also represent a 3D vector or anything else.
-A better solution would be to make our own type to represent a shape.
-Let's say that a shape can be a circle or a rectangle.
-Here it is:
+이제 하스켈에서 도형을 어떻게 표현할지 생각해 봅시다.
+한 가지 방법은 튜플을 사용하는 것입니다.
+원은 `(43.1, 55.0, 10.4)`로 나타낼 수 있고 첫 번째와 두 번째 필드는 원의 중심 좌표이며 세 번째는 반지름입니다.
+괜찮아 보이지만 이는 3차원 벡터나 다른 무엇이든 나타낼 수 있습니다.
+더 좋은 해결책은 도형을 표현하는 자체 타입을 만드는 것입니다.
+도형은 원 또는 직사각형일 수 있다고 합시다.
+다음과 같습니다.
 
 ```{.haskell:hs}
 data Shape = Circle Float Float Float | Rectangle Float Float Float Float
 ```
 
-Now what's this?
-Think of it like this.
-The `Circle` value constructor has three fields, which take floats.
-So when we write a value constructor, we can optionally add some types after it and those types define the values it will contain.
-Here, the first two fields are the coordinates of its center, the third one its radius.
-The `Rectangle` value constructor has four fields which accept floats.
-The first two are the coordinates to its upper left corner and the second two are coordinates to its lower right one.
+이것은 무엇일까요?
+다음처럼 생각해 보세요.
+`Circle` 값 생성자는 부동소수점 수를 받는 필드를 세 개 가집니다.
+값 생성자를 작성할 때 뒤에 타입을 추가할 수 있고 그 타입들은 생성자가 포함할 값들을 정의합니다.
+여기서 첫 두 필드는 중심 좌표이고 세 번째는 반지름입니다.
+`Rectangle` 값 생성자는 부동소수점 수를 받아들이는 네 개의 필드가 있습니다.
+첫 두 개는 왼쪽 위 모서리의 좌표이고 나머지 두 개는 오른쪽 아래 모서리의 좌표입니다.
 
-Now when I say fields, I actually mean parameters.
-Value constructors are actually functions that ultimately return a value of a data type.
-Let's take a look at the type signatures for these two value constructors.
+필드라고 했지만 사실 매개변수를 뜻합니다.
+값 생성자는 실제로 자료형의 값을 최종적으로 반환하는 함수입니다.
+이 두 값 생성자의 타입 시그니처를 살펴봅시다.
 
 ```{.haskell:hs}
 ghci> :t Circle
@@ -68,9 +68,9 @@ ghci> :t Rectangle
 Rectangle :: Float -> Float -> Float -> Float -> Shape
 ```
 
-Cool, so value constructors are functions like everything else.
-Who would have thought?
-Let's make a function that takes a shape and returns its surface.
+멋지군요. 값 생성자는 다른 것과 마찬가지로 함수입니다.
+누가 상상했을까요?
+도형을 받아 넓이를 반환하는 함수를 만들겠습니다.
 
 ```{.haskell:hs}
 surface :: Shape -> Float
@@ -78,14 +78,14 @@ surface (Circle _ _ r) = pi * r ^ 2
 surface (Rectangle x1 y1 x2 y2) = (abs $ x2 - x1) * (abs $ y2 - y1)
 ```
 
-The first notable thing here is the type declaration.
-It says that the function takes a shape and returns a float.
-We couldn't write a type declaration of `Circle -> Float` because `Circle` is not a type, `Shape` is.
-Just like we can't write a function with a type declaration of `True -> Int`.
-The next thing we notice here is that we can pattern match against constructors.
-We pattern matched against constructors before (all the time actually) when we pattern matched against values like `[]` or `False` or `5`, only those values didn't have any fields.
-We just write a constructor and then bind its fields to names.
-Because we're interested in the radius, we don't actually care about the first two fields, which tell us where the circle is.
+우선 주목할 것은 타입 선언입니다.
+함수가 도형을 받아 부동소수점 수를 반환한다고 합니다.
+`Circle`가 타입이 아니라 `Shape`가 타입이므로 `Circle -> Float`의 타입 선언을 작성할 수는 없습니다.
+`True -> Int`라는 타입 선언의 함수를 작성할 수 없는 것과 마찬가지입니다.
+다음으로 생성자에 대해 패턴 매칭할 수 있다는 것을 알 수 있습니다.
+앞서 `[]`, `False`, `5` 같은 값에 패턴 매칭할 때 이미 생성자에 대해 매칭했습니다(사실 늘 해왔습니다). 단 그 값들에는 필드가 없었습니다.
+생성자를 쓰고 필드를 이름에 바인딩하면 됩니다.
+반지름에 관심이 있으므로 원의 위치를 알려 주는 처음 두 필드는 신경 쓰지 않습니다.
 
 ```{.haskell:hs}
 ghci> surface $ Circle 10 20 10
@@ -94,19 +94,19 @@ ghci> surface $ Rectangle 0 0 100 100
 10000.0
 ```
 
-Yay, it works!
-But if we try to just print out `Circle 10 20 5` in the prompt, we'll get an error.
-That's because Haskell doesn't know how to display our data type as a string (yet).
-Remember, when we try to print a value out in the prompt, Haskell first runs the `show` function to get the string representation of our value and then it prints that out to the terminal.
-To make our `Shape` type part of the `Show` typeclass, we modify it like this:
+좋아요, 작동합니다!
+그러나 프롬프트에서 `Circle 10 20 5`을 직접 출력하면 오류를 얻습니다.
+하스켈이 우리 자료형을 문자열로 표시하는 방법을 (아직) 모르기 때문입니다.
+프롬프트에서 값을 출력할 때 먼저 `show` 함수를 실행하여 값의 문자열 표현을 얻고 터미널에 출력한다는 사실을 기억하세요.
+우리 `Shape` 타입이 `Show` 타입 클래스에 속하게 하려면 다음처럼 수정합니다.
 
 ```{.haskell:hs}
 data Shape = Circle Float Float Float | Rectangle Float Float Float Float deriving (Show)
 ```
 
-We won't concern ourselves with deriving too much for now.
-Let's just say that if we add `deriving (Show)` at the end of a `data` declaration, Haskell automagically makes that type part of the `Show` typeclass.
-So now, we can do this:
+지금은 자동 유도에 대해 너무 신경 쓰지 않겠습니다.
+`data` 선언 끝에 `deriving (Show)`을 추가하면 하스켈이 마법처럼 해당 타입을 `Show` 타입 클래스에 속하게 한다고만 알아둡시다.
+이제 다음처럼 할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> Circle 10 20 5
@@ -115,29 +115,29 @@ ghci> Rectangle 50 230 60 90
 Rectangle 50.0 230.0 60.0 90.0
 ```
 
-Value constructors are functions, so we can map them and partially apply them and everything.
-If we want a list of concentric circles with different radii, we can do this.
+값 생성자는 함수이므로 매핑하거나 부분 적용하는 등 모든 것을 할 수 있습니다.
+반지름이 다른 동심원들의 리스트를 원하면 다음처럼 할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> map (Circle 10 20) [4,5,6,6]
 [Circle 10.0 20.0 4.0,Circle 10.0 20.0 5.0,Circle 10.0 20.0 6.0,Circle 10.0 20.0 6.0]
 ```
 
-Our data type is good, although it could be better.
-Let's make an intermediate data type that defines a point in two-dimensional space.
-Then we can use that to make our shapes more understandable.
+우리 자료형도 좋지만 더 좋아질 수 있습니다.
+2차원 공간의 점을 정의하는 중간 자료형을 만들겠습니다.
+그 자료형을 사용하여 도형을 더 이해하기 쉽게 만들 수 있습니다.
 
 ```{.haskell:hs}
 data Point = Point Float Float deriving (Show)
 data Shape = Circle Point Float | Rectangle Point Point deriving (Show)
 ```
 
-Notice that when defining a point, we used the same name for the data type and the value constructor.
-This has no special meaning, although it's common to use the same name as the type if there's only one value constructor.
-So now the `Circle` has two fields, one is of type `Point` and the other of type `Float`.
-This makes it easier to understand what's what.
-Same goes for the rectangle.
-We have to adjust our `surface` function to reflect these changes.
+점을 정의할 때 자료형과 값 생성자에 같은 이름을 썼다는 점에 주목하세요.
+특별한 의미는 없지만 값 생성자가 하나라면 타입 이름과 같은 이름을 쓰는 것은 흔한 일입니다.
+이제 `Circle`에는 두 필드가 있는데 하나는 `Point` 타입이고 다른 하나는 `Float` 타입입니다.
+어떤 것이 무엇인지 이해하기 쉬워집니다.
+직사각형도 마찬가지입니다.
+변경 사항을 반영하도록 `surface` 함수를 조정해야 합니다.
 
 ```{.haskell:hs}
 surface :: Shape -> Float
@@ -145,10 +145,10 @@ surface (Circle _ r) = pi * r ^ 2
 surface (Rectangle (Point x1 y1) (Point x2 y2)) = (abs $ x2 - x1) * (abs $ y2 - y1)
 ```
 
-The only thing we had to change were the patterns.
-We disregarded the whole point in the circle pattern.
-In the rectangle pattern, we just used a nested pattern matching to get the fields of the points.
-If we wanted to reference the points themselves for some reason, we could have used as-patterns.
+바꿔야 했던 것은 패턴뿐입니다.
+원 패턴에서 점 전체를 무시했습니다.
+직사각형 패턴에서는 점의 필드를 얻기 위해 중첩된 패턴 매칭을 사용했습니다.
+어떤 이유로든 점 자체를 참조하고 싶다면 as 패턴을 사용할 수 있었습니다.
 
 ```{.haskell:hs}
 ghci> surface (Rectangle (Point 0 0) (Point 100 100))
@@ -157,8 +157,8 @@ ghci> surface (Circle (Point 0 0) 24)
 1809.5574
 ```
 
-How about a function that nudges a shape?
-It takes a shape, the amount to move it on the x axis and the amount to move it on the y axis and then returns a new shape that has the same dimensions, only it's located somewhere else.
+도형을 조금 이동시키는 함수는 어떨까요?
+도형과 x축 이동량, y축 이동량을 받아 크기는 같지만 다른 위치에 있는 새 도형을 반환합니다.
 
 ```{.haskell:hs}
 nudge :: Shape -> Float -> Float -> Shape
@@ -166,15 +166,15 @@ nudge (Circle (Point x y) r) a b = Circle (Point (x+a) (y+b)) r
 nudge (Rectangle (Point x1 y1) (Point x2 y2)) a b = Rectangle (Point (x1+a) (y1+b)) (Point (x2+a) (y2+b))
 ```
 
-Pretty straightforward.
-We add the nudge amounts to the points that denote the position of the shape.
+아주 직관적입니다.
+도형의 위치를 나타내는 점들에 이동량을 더합니다.
 
 ```{.haskell:hs}
 ghci> nudge (Circle (Point 34 34) 10) 5 10
 Circle (Point 39.0 44.0) 10.0
 ```
 
-If we don't want to deal directly with points, we can make some auxiliary functions that create shapes of some size at the zero coordinates and then nudge those.
+점을 직접 다루고 싶지 않다면 원점에 일정 크기의 도형을 생성한 다음 이동시키는 보조 함수를 만들 수 있습니다.
 
 ```{.haskell:hs}
 baseCircle :: Float -> Shape
@@ -189,11 +189,11 @@ ghci> nudge (baseRect 40 100) 60 23
 Rectangle (Point 60.0 23.0) (Point 100.0 123.0)
 ```
 
-You can, of course, export your data types in your modules.
-To do that, just write your type along with the functions you are exporting and then add some parentheses and in them specify the value constructors that you want to export for it, separated by commas.
-If you want to export all the value constructors for a given type, just write `..`.
+물론 모듈에서 자료형을 내보낼 수도 있습니다.
+내보낼 함수들과 함께 타입을 작성하고 괄호를 추가한 다음 내보낼 값 생성자들을 쉼표로 구분해 지정하세요.
+특정 타입의 모든 값 생성자를 내보내려면 `..`라고 쓰면 됩니다.
 
-If we wanted to export the functions and types that we defined here in a module, we could start it off like this:
+여기서 정의한 함수와 타입을 모듈에서 내보내려면 다음과 같이 시작할 수 있습니다.
 
 ```{.haskell:hs}
 module Shapes
@@ -206,36 +206,36 @@ module Shapes
 ) where
 ```
 
-By doing `Shape(..)`, we exported all the value constructors for `Shape`, so that means that whoever imports our module can make shapes by using the `Rectangle` and `Circle` value constructors.
-It's the same as writing `Shape (Rectangle, Circle)`.
+`Shape(..)`을 작성해 `Shape`의 모든 값 생성자를 내보냈으므로 모듈을 임포트한 사람은 `Rectangle`과 `Circle` 값 생성자를 사용해 도형을 만들 수 있습니다.
+`Shape (Rectangle, Circle)`라고 작성하는 것과 같습니다.
 
-We could also opt not to export any value constructors for `Shape` by just writing `Shape` in the export statement.
-That way, someone importing our module could only make shapes by using the auxiliary functions `baseCircle` and `baseRect`.
-`Data.Map` uses that approach.
-You can't create a map by doing `Map.Map [(1,2),(3,4)]` because it doesn't export that value constructor.
-However, you can make a mapping by using one of the auxiliary functions like `Map.fromList`.
-Remember, value constructors are just functions that take the fields as parameters and return a value of some type (like `Shape`) as a result.
-So when we choose not to export them, we just prevent the person importing our module from using those functions, but if some other functions that are exported return a type, we can use them to make values of our custom data types.
+내보내기 문에 `Shape`만 작성하여 `Shape`의 값 생성자를 하나도 내보내지 않을 수도 있습니다.
+그러면 모듈을 임포트하는 사람은 보조 함수 `baseCircle`와 `baseRect`로만 도형을 만들 수 있습니다.
+`Data.Map`이 이런 접근 방식을 사용합니다.
+값 생성자를 내보내지 않으므로 `Map.Map [(1,2),(3,4)]`으로 맵을 만들 수 없습니다.
+그러나 `Map.fromList` 같은 보조 함수를 사용해 맵을 만들 수 있습니다.
+값 생성자는 필드를 매개변수로 받아 어떤 타입(예컨대 `Shape`)의 값을 반환하는 함수라는 사실을 기억하세요.
+따라서 내보내지 않기로 정하면 모듈을 임포트하는 사람이 해당 함수를 쓰지 못하게 할 뿐입니다. 그 타입을 반환하는 다른 함수가 내보내진다면 이를 사용하여 사용자 정의 자료형의 값을 만들 수 있습니다.
 
-Not exporting the value constructors of data types makes them more abstract in such a way that we hide their implementation.
-Also, whoever uses our module can't pattern match against the value constructors.
+자료형의 값 생성자를 내보내지 않음으로써 구현을 숨기는 방식으로 자료형을 더 추상적으로 만들 수 있습니다.
+또한 모듈을 사용하는 사람은 값 생성자에 대해 패턴 매칭할 수 없습니다.
 
-## Record syntax {#record-syntax}
+## 레코드 문법 {#record-syntax}
 
 ![record](assets/images/making-our-own-types-and-typeclasses/record.png){.right width=208 height=97}
 
-OK, we've been tasked with creating a data type that describes a person.
-The info that we want to store about that person is: first name, last name, age, height, phone number, and favorite ice-cream flavor.
-I don't know about you, but that's all I ever want to know about a person.
-Let's give it a go!
+좋습니다. 사람을 묘사하는 자료형을 만들라는 과제를 받았습니다.
+저장할 정보는 이름, 성, 나이, 키, 전화번호, 좋아하는 아이스크림 맛입니다.
+여러분은 모르겠지만 저는 사람에 대해 알고 싶은 것이 이게 전부입니다.
+시도해 봅시다!
 
 ```{.haskell:hs}
 data Person = Person String String Int Float String String deriving (Show)
 ```
 
-O-kay.
-The first field is the first name, the second is the last name, the third is the age and so on.
-Let's make a person.
+좋습니다.
+첫 번째 필드는 이름, 두 번째는 성, 세 번째는 나이 등입니다.
+사람을 한 명 만들어 봅시다.
 
 ```{.haskell:hs}
 ghci> let guy = Person "Buddy" "Finklestein" 43 184.2 "526-2928" "Chocolate"
@@ -243,10 +243,10 @@ ghci> guy
 Person "Buddy" "Finklestein" 43 184.2 "526-2928" "Chocolate"
 ```
 
-That's kind of cool, although slightly unreadable.
-What if we want to create a function to get separate info from a person?
-A function that gets some person's first name, a function that gets some person's last name, etc.
-Well, we'd have to define them kind of like this.
+조금 읽기 어렵지만 꽤 멋집니다.
+사람의 개별 정보를 가져오는 함수를 만들려면 어떻게 할까요?
+사람의 이름을 가져오는 함수, 성을 가져오는 함수 등입니다.
+대략 다음과 같이 정의해야 합니다.
 
 ```{.haskell:hs}
 firstName :: Person -> String
@@ -268,9 +268,9 @@ flavor :: Person -> String
 flavor (Person _ _ _ _ _ flavor) = flavor
 ```
 
-Whew!
-I certainly did not enjoy writing that!
-Despite being very cumbersome and BORING to write, this method works.
+휴!
+이걸 쓰는 일은 전혀 즐겁지 않았습니다!
+작성하기 매우 번거롭고 지루하지만 이 방법은 작동합니다.
 
 ```{.haskell:hs}
 ghci> let guy = Person "Buddy" "Finklestein" 43 184.2 "526-2928" "Chocolate"
@@ -282,14 +282,14 @@ ghci> flavor guy
 "Chocolate"
 ```
 
-There must be a better way, you say!
-Well no, there isn't, sorry.
+더 좋은 방법이 있을 거라고요!
+안타깝지만 없습니다.
 
-Just kidding, there is.
-Hahaha!
-The makers of Haskell were very smart and anticipated this scenario.
-They included an alternative way to write data types.
-Here's how we could achieve the above functionality with record syntax.
+농담입니다. 있습니다.
+하하하!
+하스켈을 만든 사람들은 매우 똑똑했고 이런 상황을 예상했습니다.
+자료형을 작성하는 대체 방법을 포함시켰습니다.
+레코드 문법을 사용해 위 기능을 구현하는 방법은 다음과 같습니다.
 
 ```{.haskell:hs}
 data Person = Person { firstName :: String
@@ -301,11 +301,11 @@ data Person = Person { firstName :: String
                      } deriving (Show)
 ```
 
-So instead of just naming the field types one after another and separating them with spaces, we use curly brackets.
-First we write the name of the field, for instance, `firstName` and then we write a double colon `::` (also called Paamayim Nekudotayim, haha) and then we specify the type.
-The resulting data type is exactly the same.
-The main benefit of this is that it creates functions that lookup fields in the data type.
-By using record syntax to create this data type, Haskell automatically made these functions: `firstName`, `lastName`, `age`, `height`, `phoneNumber` and `flavor`.
+필드의 타입들을 공백으로 구분해 차례대로 적는 대신 중괄호를 사용합니다.
+먼저 `firstName` 같은 필드 이름을 쓰고 이중 콜론 `::`(Paamayim Nekudotayim이라고도 하죠, 하하)를 쓴 후 타입을 지정합니다.
+결과 자료형은 완전히 같습니다.
+가장 큰 장점은 자료형의 필드를 조회하는 함수를 만들어 준다는 것입니다.
+레코드 문법을 사용해 이 자료형을 만들면 하스켈이 `firstName`, `lastName`, `age`, `height`, `phoneNumber`, `flavor` 함수들을 자동으로 만듭니다.
 
 ```{.haskell:hs}
 ghci> :t flavor
@@ -314,11 +314,11 @@ ghci> :t firstName
 firstName :: Person -> String
 ```
 
-There's another benefit to using record syntax.
-When we derive `Show` for the type, it displays it differently if we use record syntax to define and instantiate the type.
-Say we have a type that represents a car.
-We want to keep track of the company that made it, the model name and its year of production.
-Watch.
+레코드 문법의 또 다른 이점이 있습니다.
+타입에 `Show`를 유도할 때 레코드 문법으로 타입을 정의하고 값을 만들면 다르게 표시됩니다.
+자동차를 표현하는 타입이 있다고 합시다.
+제조사, 모델명, 생산 연도를 기록하고 싶습니다.
+보세요.
 
 ```{.haskell:hs}
 data Car = Car String String Int deriving (Show)
@@ -329,7 +329,7 @@ ghci> Car "Ford" "Mustang" 1967
 Car "Ford" "Mustang" 1967
 ```
 
-If we define it using record syntax, we can make a new car like this.
+레코드 문법을 사용해 정의했다면 다음과 같이 새 자동차를 만들 수 있습니다.
 
 ```{.haskell:hs}
 data Car = Car {company :: String, model :: String, year :: Int} deriving (Show)
@@ -340,21 +340,21 @@ ghci> Car {company="Ford", model="Mustang", year=1967}
 Car {company = "Ford", model = "Mustang", year = 1967}
 ```
 
-When making a new car, we don't have to necessarily put the fields in the proper order, as long as we list all of them.
-But if we don't use record syntax, we have to specify them in order.
+새 자동차를 만들 때 모든 필드를 나열하기만 하면 반드시 올바른 순서로 놓을 필요는 없습니다.
+그러나 레코드 문법을 쓰지 않는다면 순서대로 지정해야 합니다.
 
-Use record syntax when a constructor has several fields and it's not obvious which field is which.
-If we make a 3D vector data type by doing `data Vector = Vector Int Int Int`, it's pretty obvious that the fields are the components of a vector.
-However, in our `Person` and `Car` types, it wasn't so obvious and we greatly benefited from using record syntax.
+생성자에 필드가 여러 개 있고 어느 필드가 무엇인지 명확하지 않을 때 레코드 문법을 사용하세요.
+`data Vector = Vector Int Int Int`으로 3차원 벡터 자료형을 만든다면 필드들이 벡터의 성분이라는 점이 명확합니다.
+그러나 `Person` 및 `Car` 타입에서는 그렇지 않았고 레코드 문법의 이점을 크게 얻었습니다.
 
-## Type parameters {#type-parameters}
+## 타입 매개변수 {#type-parameters}
 
-A value constructor can take some values parameters and then produce a new value.
-For instance, the `Car` constructor takes three values and produces a car value.
-In a similar manner, **type constructors** can take types as parameters to produce new types.
-This might sound a bit too meta at first, but it's not that complicated.
-If you're familiar with templates in C++, you'll see some parallels.
-To get a clear picture of what type parameters work like in action, let's take a look at how a type we've already met is implemented.
+값 생성자는 매개변수로 값들을 받아 새 값을 만들 수 있습니다.
+예를 들어 `Car` 생성자는 값 세 개를 받아 자동차 값을 만듭니다.
+비슷하게 **타입 생성자**는 타입을 매개변수로 받아 새 타입을 만들 수 있습니다.
+처음에는 너무 메타적인 이야기처럼 들릴 수 있지만 그렇게 복잡하지 않습니다.
+C++의 템플릿에 익숙하다면 비슷한 점을 찾을 수 있습니다.
+타입 매개변수가 실제로 어떻게 동작하는지 명확하게 이해하기 위해 이미 만난 타입의 구현을 살펴봅시다.
 
 ```{.haskell:hs}
 data Maybe a = Nothing | Just a
@@ -362,21 +362,21 @@ data Maybe a = Nothing | Just a
 
 ![yeti](assets/images/making-our-own-types-and-typeclasses/yeti.png){.left width=209 height=260}
 
-The `a` here is the type parameter.
-And because there's a type parameter involved, we call `Maybe` a type constructor.
-Depending on what we want this data type to hold when it's not `Nothing`, this type constructor can end up producing a type of `Maybe Int`, `Maybe Car`, `Maybe String`, etc.
-No value can have a type of just `Maybe`, because that's not a type per se, it's a type constructor.
-In order for this to be a real type that a value can be part of, it has to have all its type parameters filled up.
+여기서 `a`는 타입 매개변수입니다.
+그리고 타입 매개변수가 있으므로 `Maybe`를 타입 생성자라고 부릅니다.
+이 자료형이 `Nothing`이 아닐 때 무엇을 담기를 원하는지에 따라 타입 생성자는 `Maybe Int`, `Maybe Car`, `Maybe String` 등의 타입을 만들어 낼 수 있습니다.
+단순히 `Maybe` 타입인 값은 있을 수 없습니다. 그것은 타입 그 자체가 아니라 타입 생성자이기 때문입니다.
+값이 속할 수 있는 실제 타입이 되려면 모든 타입 매개변수가 채워져 있어야 합니다.
 
-So if we pass `Char` as the type parameter to `Maybe`, we get a type of `Maybe Char`.
-The value `Just 'a'` has a type of `Maybe Char`, for example.
+그래서 `Char`를 타입 매개변수로 `Maybe`에 전달하면 `Maybe Char` 타입을 얻습니다.
+예를 들어 `Just 'a'` 값의 타입은 `Maybe Char`입니다.
 
-You might not know it, but we used a type that has a type parameter before we used `Maybe`.
-That type is the list type.
-Although there's some syntactic sugar in play, the list type takes a parameter to produce a concrete type.
-Values can have an `[Int]` type, a `[Char]` type, a `[[String]]` type, but you can't have a value that just has a type of `[]`.
+모르고 있었을 수도 있지만 `Maybe`를 사용하기 전부터 타입 매개변수를 가진 타입을 사용했습니다.
+그 타입은 리스트 타입입니다.
+문법적인 편의가 적용되어 있지만 리스트 타입은 매개변수를 받아 구체적인 타입을 생성합니다.
+값은 `[Int]` 타입, `[Char]` 타입, `[[String]]` 타입일 수 있지만 단순히 `[]`라는 타입을 가질 수는 없습니다.
 
-Let's play around with the `Maybe` type.
+`Maybe` 타입을 사용해 봅시다.
 
 ```{.haskell:hs}
 ghci> Just "Haha"
@@ -393,21 +393,21 @@ ghci> Just 10 :: Maybe Double
 Just 10.0
 ```
 
-Type parameters are useful because we can make different types with them depending on what kind of types we want contained in our data type.
-When we do `:t Just "Haha"`, the type inference engine figures it out to be of the type `Maybe [Char]`, because if the `a` in the `Just a` is a string, then the `a` in `Maybe a` must also be a string.
+타입 매개변수는 자료형 내부에 담을 타입에 따라 다른 타입들을 만들 수 있으므로 유용합니다.
+`:t Just "Haha"`을 실행하면 타입 추론 엔진은 `Just a`의 `a`가 문자열이면 `Maybe a`의 `a` 역시 문자열이어야 하므로 `Maybe [Char]` 타입이라고 추론합니다.
 
-Notice that the type of `Nothing` is `Maybe a`.
-Its type is polymorphic.
-If some function requires a `Maybe Int` as a parameter, we can give it a `Nothing`, because a `Nothing` doesn't contain a value anyway and so it doesn't matter.
-The `Maybe a` type can act like a `Maybe Int` if it has to, just like `5` can act like an `Int` or a `Double`.
-Similarly, the type of the empty list is `[a]`.
-An empty list can act like a list of anything.
-That's why we can do `[1,2,3] ++ []` and `["ha","ha","ha"] ++ []`.
+`Nothing`의 타입이 `Maybe a`라는 점에 주목하세요.
+그 타입은 다형적입니다.
+어떤 함수가 매개변수로 `Maybe Int`를 요구한다면 `Nothing`을 전달할 수 있습니다. 어차피 `Nothing`은 값을 포함하지 않으므로 상관없습니다.
+`Maybe a` 타입은 필요하면 `Maybe Int`처럼 동작할 수 있습니다. `5`가 `Int` 또는 `Double`처럼 동작할 수 있는 것과 같습니다.
+마찬가지로 빈 리스트의 타입은 `[a]`입니다.
+빈 리스트는 무엇의 리스트로도 동작할 수 있습니다.
+따라서 `[1,2,3] ++ []`와 `["ha","ha","ha"] ++ []`을 할 수 있습니다.
 
-Using type parameters is very beneficial, but only when using them makes sense.
-Usually we use them when our data type would work regardless of the type of the value it then holds inside it, like with our `Maybe a` type.
-If our type acts as some kind of box, it's good to use them.
-We could change our `Car` data type from this:
+타입 매개변수를 사용하는 것은 매우 유용하지만 의미가 있을 때만 그렇습니다.
+보통 `Maybe a` 타입처럼 내부에 담는 값의 타입에 관계없이 자료형이 잘 동작할 때 사용합니다.
+타입이 일종의 상자 역할을 한다면 사용하는 것이 좋습니다.
+`Car` 자료형을 다음 형태에서
 
 ```{.haskell:hs}
 data Car = Car { company :: String
@@ -416,7 +416,7 @@ data Car = Car { company :: String
                } deriving (Show)
 ```
 
-To this:
+다음과 같이 바꿀 수 있습니다.
 
 ```{.haskell:hs}
 data Car a b c = Car { company :: a
@@ -425,9 +425,9 @@ data Car a b c = Car { company :: a
                      } deriving (Show)
 ```
 
-But would we really benefit?
-The answer is: probably no, because we'd just end up defining functions that only work on the `Car String String Int` type.
-For instance, given our first definition of `Car`, we could make a function that displays the car's properties in a nice little text.
+하지만 실제로 이점을 얻을까요?
+아마 아닐 것입니다. 결국 `Car String String Int` 타입에서만 동작하는 함수를 정의하게 되기 때문입니다.
+예를 들어 `Car`의 첫 번째 정의를 사용하면 자동차의 속성을 보기 좋은 짧은 텍스트로 표시하는 함수를 만들 수 있습니다.
 
 ```{.haskell:hs}
 tellCar :: Car -> String
@@ -440,17 +440,17 @@ ghci> tellCar stang
 "This Ford Mustang was made in 1967"
 ```
 
-A cute little function!
-The type declaration is cute and it works nicely.
-Now what if `Car` was `Car a b c`?
+귀여운 작은 함수입니다!
+타입 선언도 귀엽고 잘 동작합니다.
+그런데 `Car`가 `Car a b c`였다면 어떨까요?
 
 ```{.haskell:hs}
 tellCar :: (Show a) => Car String String a -> String
 tellCar (Car {company = c, model = m, year = y}) = "This " ++ c ++ " " ++ m ++ " was made in " ++ show y
 ```
 
-We'd have to force this function to take a `Car` type of `(Show a) => Car String String a`.
-You can see that the type signature is more complicated and the only benefit we'd actually get would be that we can use any type that's an instance of the `Show` typeclass as the type for `c`.
+이 함수가 `(Show a) => Car String String a`라는 `Car` 타입을 받도록 강제해야 할 것입니다.
+타입 시그니처가 더 복잡해졌고 실제 이점은 `c`의 타입으로 `Show` 타입 클래스의 인스턴스인 모든 타입을 사용할 수 있다는 것뿐입니다.
 
 ```{.haskell:hs}
 ghci> tellCar (Car "Ford" "Mustang" 1967)
@@ -465,32 +465,32 @@ Car "Ford" "Mustang" "nineteen sixty seven" :: Car [Char] [Char] [Char]
 
 ![meekrat](assets/images/making-our-own-types-and-typeclasses/meekrat.png){.right width=150 height=267}
 
-In real life though, we'd end up using `Car String String Int` most of the time and so it would seem that parameterizing the `Car` type isn't really worth it.
-We usually use type parameters when the type that's contained inside the data type's various value constructors isn't really that important for the type to work.
-A list of stuff is a list of stuff and it doesn't matter what the type of that stuff is, it can still work.
-If we want to sum a list of numbers, we can specify later in the summing function that we specifically want a list of numbers.
-Same goes for `Maybe`.
-`Maybe` represents an option of either having nothing or having one of something.
-It doesn't matter what the type of that something is.
+하지만 실제로는 대부분 `Car String String Int`를 사용하게 될 것이므로 `Car` 타입을 매개변수화할 가치가 크지 않아 보입니다.
+보통 자료형의 여러 값 생성자 안에 담긴 타입이 해당 자료형의 동작에 크게 중요하지 않을 때 타입 매개변수를 사용합니다.
+무언가의 리스트는 그저 무언가의 리스트이며 원소의 타입이 무엇이든 여전히 동작합니다.
+숫자 리스트의 합을 구하려 한다면 나중에 합을 구하는 함수에서 특별히 숫자 리스트를 원한다고 지정할 수 있습니다.
+`Maybe`도 마찬가지입니다.
+`Maybe`는 아무것도 없거나 무언가 하나 있다는 선택지를 나타냅니다.
+그 무언가의 타입은 중요하지 않습니다.
 
-Another example of a parameterized type that we've already met is `Map k v` from `Data.Map`.
-The `k` is the type of the keys in a map and the `v` is the type of the values.
-This is a good example of where type parameters are very useful.
-Having maps parameterized enables us to have mappings from any type to any other type, as long as the type of the key is part of the `Ord` typeclass.
-If we were defining a mapping type, we could add a typeclass constraint in the `data` declaration:
+이미 만난 매개변수화된 타입의 또 다른 예는 `Data.Map`의 `Map k v`입니다.
+`k`는 맵에 있는 키의 타입이고 `v`는 값의 타입입니다.
+타입 매개변수가 매우 유용한 좋은 예입니다.
+맵을 매개변수화하면 키의 타입이 `Ord` 타입 클래스에 속하는 한 어떤 타입에서 다른 어떤 타입으로도 매핑할 수 있습니다.
+매핑 타입을 직접 정의한다면 `data` 선언에 타입 클래스 제약을 추가할 수 있습니다.
 
 ```{.haskell:hs}
 data (Ord k) => Map k v = ...
 ```
 
-However, it's a very strong convention in Haskell to **never add typeclass constraints in data declarations.**
-Why?
-Well, because we don't benefit a lot, but we end up writing more class constraints, even when we don't need them.
-If we put or don't put the `Ord k` constraint in the `data` declaration for `Map k v`, we're going to have to put the constraint into functions that assume the keys in a map can be ordered.
-But if we don't put the constraint in the data declaration, we don't have to put `(Ord k) =>` in the type declarations of functions that don't care whether the keys can be ordered or not.
-An example of such a function is `toList`, that just takes a mapping and converts it to an associative list.
-Its type signature is `toList :: Map k a -> [(k, a)]`.
-If `Map k v` had a type constraint in its `data` declaration, the type for `toList` would have to be `toList :: (Ord k) => Map k a -> [(k, a)]`, even though the function doesn't do any comparing of keys by order.
+그러나 하스켈에는 **data 선언에 타입 클래스 제약을 절대로 추가하지 않는다**는 강력한 관례가 있습니다.
+왜일까요?
+얻는 이점은 크지 않은데 필요 없는 곳에서도 더 많은 클래스 제약을 작성하게 되기 때문입니다.
+`Map k v`의 `data` 선언에 `Ord k` 제약을 넣든 안 넣든 키의 순서를 정할 수 있다고 가정하는 함수에는 제약을 넣어야 합니다.
+하지만 data 선언에 제약을 넣지 않으면 키를 정렬할 수 있는지가 중요하지 않은 함수의 타입 선언에 `(Ord k) =>`를 넣지 않아도 됩니다.
+그런 함수의 예는 매핑을 받아 연관 리스트로 변환하기만 하는 `toList`입니다.
+타입 시그니처는 `toList :: Map k a -> [(k, a)]`입니다.
+`Map k v`의 `data` 선언에 타입 제약이 있었다면 `toList`의 타입은 키의 순서 비교를 전혀 하지 않더라도 `toList :: (Ord k) => Map k a -> [(k, a)]`이어야 합니다.
 
 So don't put type constraints into `data` declarations even if it seems to make sense, because you'll have to put them into the function type declarations either way.
 
