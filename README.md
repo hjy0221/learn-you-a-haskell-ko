@@ -1,6 +1,6 @@
 # Learn You a Haskell for Great Good! 한국어 번역 프로젝트
 
-> 번역 진행 중: 현재 1장(소개), 2장(시작하기), 5장(재귀)과 FAQ가 한국어로 번역되었으며, 나머지 11장은 영어 원문입니다. 완역이나 감수를 완료한 판본이 아닙니다.
+> 번역 진행 중: 현재 1장(소개), 2장(시작하기), 3장(타입과 타입 클래스), 5장(재귀)과 FAQ가 한국어로 번역되었으며, 나머지 10장은 영어 원문입니다. 완역이나 감수를 완료한 판본이 아닙니다.
 
 - 원저자: Miran Lipovača
 - 원본: [Learn You a Haskell — 커뮤니티 판](https://github.com/learnyouahaskell/learnyouahaskell.github.io)
@@ -13,7 +13,7 @@
 
 - [x] [1. 소개](source_md/introduction.md)
 - [x] [2. 시작하기](source_md/starting-out.md)
-- [ ] [3. 타입과 타입 클래스](source_md/types-and-typeclasses.md)
+- [x] [3. 타입과 타입 클래스](source_md/types-and-typeclasses.md)
 - [ ] [4. 함수의 문법](source_md/syntax-in-functions.md)
 - [x] [5. 재귀](source_md/recursion.md)
 - [ ] [6. 고차 함수](source_md/higher-order-functions.md)
