@@ -1,25 +1,25 @@
 ---
 chapter: 2
-title: "Starting Out"
+title: "시작하기"
 ---
 
-## Ready, set, go! {#ready-set-go}
+## 준비, 시작! {#ready-set-go}
 
 ![egg](assets/images/starting-out/startingout.png){.right width=214 height=187}
-Alright, let's get started!
-If you're the sort of horrible person who doesn't read introductions to things and you skipped it, you might want to read the last section in the introduction anyway because it explains what you need to follow this tutorial and how we're going to load functions.
-The first thing we're going to do is run GHC's interactive mode and call some function to get a very basic feel for Haskell.
-Open your terminal and type in `ghci`.
-You will be greeted with something like this.
+좋습니다. 이제 시작해 봅시다!
+여러분이 소개 글 따위는 읽지 않는 끔찍한 사람이라서 소개를 건너뛰었다면, 적어도 소개의 마지막 절은 읽어 두는 것이 좋습니다. 튜토리얼에 필요한 것과 함수를 불러오는 방법에 대해 설명하기 때문입니다.
+먼저 GHC의 대화형 모드를 실행하고 몇 가지 함수를 호출해 Haskell의 가장 기본적인 감각을 익히겠습니다.
+터미널을 열고 `ghci`를 입력하세요.
+다음과 비슷한 화면이 여러분을 맞이할 것입니다.
 
 ```{.haskell: .ghci}
 GHCi, version 9.2.4: https://www.haskell.org/ghc/  :? for help
 ghci>
 ```
 
-Congratulations, you're in GHCi!
+축하합니다. 이제 GHCi에 들어왔습니다!
 
-Here's some simple arithmetic.
+간단한 산술 연산을 해 봅시다.
 
 ```{.haskell: .ghci}
 ghci> 2 + 15
@@ -33,9 +33,9 @@ ghci> 5 / 2
 ghci>
 ```
 
-This is pretty self-explanatory.
-We can also use several operators on one line and all the usual precedence rules are obeyed.
-We can use parentheses to make the precedence explicit or to change it.
+별다른 설명이 필요 없겠죠.
+한 줄에서 여러 연산자를 사용할 수도 있으며, 일반적인 연산자 우선순위 규칙이 모두 적용됩니다.
+괄호를 사용해 우선순위를 명시하거나 바꿀 수 있습니다.
 
 ```{.haskell: .ghci}
 ghci> (50 * 100) - 4999
@@ -46,15 +46,15 @@ ghci> 50 * (100 - 4999)
 -244950
 ```
 
-Pretty cool, huh?
-Yeah, I know it's not but bear with me.
-A little pitfall to watch out for here is negating numbers.
-If we want to have a negative number, it's always best to surround it with parentheses.
-Doing `5 * -3` will make GHCi yell at you but doing `5 * (-3)` will work just fine.
+꽤 멋지죠?
+별로라고요? 조금만 참아 주세요.
+여기서 조심해야 할 작은 함정은 수의 부호를 반전시키는 것입니다.
+음수를 사용하려면 항상 괄호로 감싸는 것이 좋습니다.
+`5 * -3`을 실행하면 GHCi가 불평하지만 `5 * (-3)`는 잘 동작합니다.
 
-Boolean algebra is also pretty straightforward.
-As you probably know, `&&` means a boolean *and*, `||` means a boolean *or*.
-`not` negates a `True` or a `False`.
+불 대수도 상당히 직관적입니다.
+아마 알다시피 `&&`는 논리 *곱(and)*, `||`는 논리 *합(or)*을 뜻합니다.
+`not`은 `True` 또는 `False`의 논리값을 반전합니다.
 
 ```{.haskell: .ghci}
 ghci> True && False
@@ -69,7 +69,7 @@ ghci> not (True && True)
 False
 ```
 
-Testing for equality is done like so.
+동등성은 다음과 같이 검사합니다.
 
 ```{.haskell: .ghci}
 ghci> 5 == 5
@@ -84,8 +84,8 @@ ghci> "hello" == "hello"
 True
 ```
 
-What about doing `5 + "llama"` or `5 == True`?
-Well, if we try the first snippet, we get a big scary error message!
+`5 + "llama"`이나 `5 == True`를 시도하면 어떻게 될까요?
+첫 번째 코드를 실행해 보면 큼지막하고 무시무시한 오류 메시지가 나옵니다!
 
 ```{.haskell: .ghci}
 <interactive>:1:1: error: [GHC-39999]
@@ -95,49 +95,48 @@ Well, if we try the first snippet, we get a big scary error message!
       In an equation for ‘it’: it = 5 + "llama"
 ```
 
-Yikes!
-What GHCi is telling us here is that `"llama"` is not a number and so it doesn't know how to add it to 5.
-Even if it wasn't `"llama"` but `"four"` or `"4"`, Haskell still wouldn't consider it to be a number.
-`+` expects its left and right side to be numbers.
-If we tried to do `True == 5`, GHCi would tell us that the types don't match.
-Whereas `+` works only on things that are considered numbers, `==` works on any two things that can be compared.
-But the catch is that they both have to be the same type of thing.
-You can't compare apples and oranges.
-We'll take a closer look at types a bit later.
-Note: you can do `5 + 4.0` because `5` is sneaky and can act like an integer or a floating-point number.
-`4.0` can't act like an integer, so `5` is the one that has to adapt.
+이런!
+GHCi가 말하는 것은 `"llama"`이 숫자가 아니므로 5와 더하는 방법을 알 수 없다는 것입니다.
+`"llama"` 대신 `"four"`이나 `"4"`를 사용해도 Haskell은 그것을 숫자로 여기지 않습니다.
+`+`는 양쪽 모두 숫자이기를 기대합니다.
+`True == 5`를 시도하면 GHCi는 타입이 일치하지 않는다고 알려 줍니다.
+`+`는 숫자로 간주되는 것에만 동작하는 반면, `==`는 비교할 수 있는 두 값에 동작합니다.
+하지만 두 값의 타입이 같아야 한다는 조건이 있습니다.
+사과와 오렌지를 비교할 수는 없죠.
+타입에 대해서는 조금 뒤에 자세히 알아보겠습니다.
+참고로 `5 + 4.0`는 가능합니다. `5`가 영리하게도 정수 또는 부동소수점 수처럼 동작할 수 있기 때문입니다.
+`4.0`은 정수처럼 동작할 수 없으므로 `5` 쪽이 적응해야 합니다.
 
 ::: {.hintbox}
-**Note:** GHC errors are all assigned unique identifiers such as `GHC-39999` above.
-Whenever you are stuck with a stubborn error, you can look it up at
-[https://errors.haskell.org/](https://errors.haskell.org/) to learn typical causes
-and solutions.
+**참고:** GHC의 오류에는 위의 `GHC-39999`처럼 고유 식별자가 모두 부여됩니다.
+쉽게 해결되지 않는 오류로 막혔을 때
+[https://errors.haskell.org/](https://errors.haskell.org/)에서 일반적인 원인과 해결책을 찾아볼 수 있습니다.
 :::
 
-You may not have known it but we've been using functions now all along.
-For instance, `*` is a function that takes two numbers and multiplies them.
-As you've seen, we call it by sandwiching it between them.
-This is what we call an *infix* function.
-Most functions that aren't used with numbers are *prefix* functions.
-Let's take a look at them.
+미처 몰랐을 수도 있지만 우리는 지금까지 계속 함수를 사용해 왔습니다.
+예를 들어 `*`는 두 수를 받아 곱하는 함수입니다.
+보았듯이 두 수 사이에 끼워 넣어 호출합니다.
+이것을 *중위(infix)* 함수라고 부릅니다.
+숫자와 함께 쓰이지 않는 대부분의 함수는 *전위(prefix)* 함수입니다.
+그 함수들을 살펴봅시다.
 
 ![phoen](assets/images/starting-out/ringring.png){.right width=160 height=161}
-Functions are usually prefix, so from now on we won't explicitly state that a function is of the prefix form, we'll just assume it.
-In most imperative languages, functions are called by writing the function name and then writing its parameters in parentheses, usually separated by commas.
-In Haskell, functions are called by writing the function name, a space and then the parameters, separated by spaces.
-For a start, we'll try calling one of the most boring functions in Haskell.
+함수는 보통 전위 형태이므로 앞으로는 함수가 전위라고 명시하지 않고 당연히 전위라고 가정하겠습니다.
+대부분의 명령형 언어에서는 함수 이름을 쓰고 그 뒤의 괄호 안에 인수를 보통 쉼표로 구분해 적어 함수를 호출합니다.
+Haskell에서는 함수 이름 뒤에 공백을 두고 인수를 공백으로 구분해 적습니다.
+먼저 Haskell에서 가장 따분한 함수 중 하나를 호출해 봅시다.
 
 ```{.haskell: .ghci}
 ghci> succ 8
 9
 ```
 
-The `succ` function takes anything that has a defined successor and returns that successor.
-As you can see, we just separate the function name from the parameter with a space.
-Calling a function with several parameters is also simple.
-The functions `min` and `max` take two things that can be put in an order (like integers!).
-`min` returns the one that's lesser and `max` returns the one that's greater.
-See for yourself:
+`succ` 함수는 다음 값(successor)이 정의된 값이라면 무엇이든 받아 그 다음 값을 반환합니다.
+보았듯이 함수 이름과 인수를 공백으로 구분하기만 하면 됩니다.
+인수가 여러 개인 함수를 호출하는 것도 간단합니다.
+`min`과 `max` 함수는 순서를 매길 수 있는 두 값(정수처럼!)을 받습니다.
+`min`은 더 작은 값을, `max`는 더 큰 값을 반환합니다.
+직접 확인해 보세요:
 
 ```{.haskell: .ghci}
 ghci> min 9 10
@@ -146,8 +145,8 @@ ghci> max 100 101
 101
 ```
 
-Function application (calling a function by putting a space after it and then typing out the parameters) has the highest precedence of them all.
-What that means for us is that these two statements are equivalent.
+함수 적용(함수 뒤에 공백을 두고 인수를 적어 호출하는 것)은 모든 연산 중 가장 높은 우선순위를 갖습니다.
+따라서 다음 두 식은 서로 같습니다.
 
 ```{.haskell: .ghci}
 ghci> succ 9 + max 5 4 + 1
@@ -156,41 +155,41 @@ ghci> (succ 9) + (max 5 4) + 1
 16
 ```
 
-However, if we wanted to get the successor of the product of numbers 9 and 10, we couldn't write `succ 9 * 10` because that would get the successor of 9, which would then be multiplied by 10.
-So 100.
-We'd have to write `succ (9 * 10)` to get 91.
+하지만 9와 10의 곱의 다음 값을 얻고 싶다면 `succ 9 * 10`이라고 쓸 수 없습니다. 그렇게 하면 9의 다음 값을 얻고 그 값에 10을 곱하게 되기 때문입니다.
+즉 100이 됩니다.
+91을 얻으려면 `succ (9 * 10)`이라고 써야 합니다.
 
-If a function takes two parameters, we can also call it as an infix function by surrounding it with backticks.
-For instance, the `div` function takes two integers and does integral division between them.
-Doing `div 92 10` results in a 9.
-But when we call it like that, there may be some confusion as to which number is doing the division and which one is being divided.
-So we can call it as an infix function by doing ``92 `div` 10`` and suddenly it's much clearer.
+함수가 인수를 두 개 받으면 백틱으로 감싸 중위 함수로 호출할 수도 있습니다.
+예를 들어 `div` 함수는 정수 두 개를 받아 정수 나눗셈을 수행합니다.
+`div 92 10`를 실행하면 9가 나옵니다.
+하지만 이렇게 호출하면 어떤 수가 나누는 수이고 어떤 수가 나뉘는 수인지 혼동할 수 있습니다.
+그래서 ``92 `div` 10``과 같이 중위 함수로 호출하면 갑자기 훨씬 분명해집니다.
 
-Lots of people who come from imperative languages tend to stick to the notion that parentheses should denote function application.
-For example, in C, you use parentheses to call functions like `foo()`, `bar(1)` or `baz(3, "haha")`.
-Like we said, spaces are used for function application in Haskell.
-So those functions in Haskell would be `foo`, `bar 1` and `baz 3 "haha"`.
-So if you see something like `bar (bar 3)`, it doesn't mean that `bar` is called with `bar` and `3` as parameters.
-It means that we first call the function `bar` with `3` as the parameter to get some number and then we call `bar` again with that number.
-In C, that would be something like `bar(bar(3))`.
+명령형 언어에서 넘어온 많은 사람은 괄호가 함수 적용을 나타내야 한다는 생각에 익숙합니다.
+예를 들어 C에서는 `foo()`, `bar(1)`, `baz(3, "haha")`처럼 괄호를 이용하여 함수를 호출합니다.
+앞서 말했듯이 Haskell에서는 함수 적용에 공백을 사용합니다.
+따라서 Haskell에서는 이 함수들을 `foo`, `bar 1`, `baz 3 "haha"`처럼 호출합니다.
+`bar (bar 3)` 같은 코드를 보더라도 `bar`을 `bar`와 `3`이라는 두 인수로 호출하는 것이 아닙니다.
+먼저 `bar` 함수를 인수 `3`과 함께 호출해 어떤 수를 얻고, 그 수를 인수로 `bar`을 다시 호출한다는 뜻입니다.
+C에서는 `bar(bar(3))`과 비슷합니다.
 
-## Baby's first functions {#babys-first-functions}
+## 처음 만드는 함수 {#babys-first-functions}
 
-In the previous section we got a basic feel for calling functions.
-Now let's try making our own!
-Open up your favorite text editor and punch in this function that takes a number and multiplies it by two.
+앞 절에서 함수를 호출하는 기본적인 감각을 얻었습니다.
+이제 직접 함수를 만들어 봅시다!
+좋아하는 텍스트 편집기를 열고 숫자를 받아 두 배로 만드는 다음 함수를 입력하세요.
 
 ```{.haskell:hs}
 doubleMe x = x + x
 ```
 
-Functions are defined in a similar way that they are called.
-The function name is followed by parameters separated by spaces.
-But when defining functions, there's a `=` and after that we define what the function does.
-Save this as `baby.hs` or something.
-Now navigate to where it's saved and run `ghci` from there.
-Once inside GHCi, do `:l baby`.
-Now that our script is loaded, we can play with the function that we defined.
+함수는 호출하는 방법과 비슷한 방식으로 정의합니다.
+함수 이름 뒤에 공백으로 구분된 매개변수를 적습니다.
+단, 함수를 정의할 때는 `=` 기호를 쓰고 그 뒤에 함수가 무엇을 하는지 정의합니다.
+파일 이름을 `baby.hs` 등으로 저장하세요.
+저장한 위치로 이동해 그곳에서 `ghci`를 실행합니다.
+GHCi에 들어가면 `:l baby`를 실행하세요.
+스크립트를 불러왔으니 이제 정의한 함수로 실험할 수 있습니다.
 
 ```{.haskell: .ghci}
 ghci> :l baby
@@ -202,16 +201,16 @@ ghci> doubleMe 8.3
 16.6
 ```
 
-Because `+` works on integers as well as on floating-point numbers (anything that can be considered a number, really), our function also works on any number.
-Let's make a function that takes two numbers and multiplies each by two and then adds them together.
+`+`는 정수뿐 아니라 부동소수점 수(사실 숫자라고 볼 수 있는 무엇이든)에도 동작하므로 우리가 만든 함수 역시 모든 숫자에 동작합니다.
+두 수를 받아 각각 두 배로 만든 다음 더하는 함수를 만들어 봅시다.
 
 ```{.haskell:hs}
 doubleUs x y = x*2 + y*2
 ```
 
-Simple.
-We could have also defined it as `doubleUs x y = x + x + y + y`.
-Testing it out produces pretty predictable results (remember to append this function to the `baby.hs` file, save it and then do `:l baby` inside GHCi).
+간단하죠.
+`doubleUs x y = x + x + y + y`으로 정의할 수도 있었습니다.
+실험해 보면 예상대로의 결과가 나옵니다(이 함수를 `baby.hs` 파일에 추가하고 저장한 다음 GHCi에서 `:l baby`를 실행하는 것을 잊지 마세요).
 
 ```{.haskell: .ghci}
 ghci> doubleUs 4 9
@@ -222,22 +221,22 @@ ghci> doubleUs 28 88 + doubleMe 123
 478
 ```
 
-As expected, you can call your own functions from other functions that you made.
-With that in mind, we could redefine `doubleUs` like this:
+예상대로 여러분이 만든 다른 함수에서 자신이 만든 함수를 호출할 수 있습니다.
+이를 염두에 두면 `doubleUs`을 다음과 같이 다시 정의할 수도 있습니다:
 
 ```{.haskell:hs}
 doubleUs x y = doubleMe x + doubleMe y
 ```
 
-This is a very simple example of a common pattern you will see throughout Haskell.
-Making basic functions that are obviously correct and then combining them into more complex functions.
-This way you also avoid repetition.
-What if some mathematicians figured out that 2 is actually 3 and you had to change your program?
-You could just redefine `doubleMe` to be `x + x + x` and since `doubleUs` calls `doubleMe`, it would automatically work in this strange new world where 2 is 3.
+이는 Haskell 전반에서 마주칠 일반적인 패턴의 아주 단순한 예입니다.
+명백히 올바른 기본 함수들을 만든 다음 결합해 더 복잡한 함수를 만드는 것입니다.
+이렇게 하면 반복도 피할 수 있습니다.
+만약 수학자들이 2가 실제로는 3이라는 사실을 알아내서 프로그램을 바꿔야 한다면 어떨까요?
+`doubleMe`을 `x + x + x`로 다시 정의하기만 하면 됩니다. `doubleUs`가 `doubleMe`을 호출하므로 2가 3인 이 이상한 신세계에서도 자동으로 동작하게 됩니다.
 
-Functions in Haskell don't have to be in any particular order, so it doesn't matter if you define `doubleMe` first and then `doubleUs` or if you do it the other way around.
+Haskell의 함수는 특정 순서로 정의할 필요가 없습니다. `doubleMe`을 먼저 정의한 다음 `doubleUs`를 정의하든 순서를 반대로 하든 상관없습니다.
 
-Now we're going to make a function that multiplies a number by 2 but only if that number is smaller than or equal to 100 because numbers bigger than 100 are big enough as it is!
+이제 수를 두 배로 만들되 100 이하일 때만 그렇게 하는 함수를 만들겠습니다. 100보다 큰 수는 이미 충분히 크니까요!
 
 ```{.haskell:hs}
 doubleSmallNumber x = if x <= 100
@@ -247,52 +246,52 @@ doubleSmallNumber x = if x <= 100
 
 ![this is you](assets/images/starting-out/baby.png){.left width=140 height=211}
 
-Right here we introduced Haskell's if statement.
-You're probably familiar with if statements from other languages.
-The difference between Haskell's if statement and if statements in imperative languages is that the else part is mandatory in Haskell.
-In imperative languages you can just skip a couple of steps if the condition isn't satisfied but in Haskell every expression and function must return something.
-We could have also written that if statement in one line but I find this way more readable.
-Another thing about the if statement in Haskell is that it is an *expression*.
-An expression is basically a piece of code that returns a value.
-`5` is an expression because it returns 5, `4 + 8` is an expression, `x + y` is an expression because it returns the sum of `x` and `y`.
-Because the else is mandatory, an if statement will always return something and that's why it's an expression.
-If we wanted to add one to every number that's produced in our previous function, we could have written its body like this.
+여기서 Haskell의 if 구문을 처음 소개했습니다.
+다른 언어에서 if 구문을 접한 적이 있을 것입니다.
+Haskell의 if 구문과 명령형 언어의 if 구문 사이의 차이점은 Haskell에서는 else 부분이 필수라는 것입니다.
+명령형 언어에서는 조건을 만족하지 않을 때 몇 가지 단계를 건너뛸 수 있지만, Haskell에서는 모든 표현식과 함수가 무언가를 반환해야 합니다.
+if 구문을 한 줄로 작성할 수도 있었지만 저는 이렇게 쓰는 것이 더 읽기 쉽다고 생각합니다.
+Haskell의 if 구문에 관한 또 다른 사실은 그것이 *표현식(expression)*이라는 것입니다.
+표현식은 기본적으로 값을 반환하는 코드입니다.
+`5`는 5를 반환하므로 표현식이고, `4 + 8`도 표현식이며, `x + y`는 `x`와 `y`의 합을 반환하므로 표현식입니다.
+else가 필수이기 때문에 if 구문은 항상 무언가를 반환하며, 그래서 표현식입니다.
+앞의 함수에서 만들어지는 모든 수에 1을 더하려면 함수 본문을 다음과 같이 작성할 수도 있었습니다.
 
 ```{.haskell:hs}
 doubleSmallNumber' x = (if x > 100 then x else x*2) + 1
 ```
 
-Had we omitted the parentheses, it would have added one only if `x` wasn't greater than 100.
-Note the `'` at the end of the function name.
-That apostrophe doesn't have any special meaning in Haskell's syntax.
-It's a valid character to use in a function name.
-We usually use `'` to either denote a strict version of a function (one that isn't lazy) or a slightly modified version of a function or a variable.
-Because `'` is a valid character in functions, we can make a function like this.
+괄호를 생략했다면 `x`가 100보다 크지 않을 때만 1을 더했을 것입니다.
+함수 이름 끝에 있는 `'`을 눈여겨보세요.
+이 아포스트로피는 Haskell 문법에서 특별한 의미가 없습니다.
+함수 이름에 사용할 수 있는 유효한 문자입니다.
+보통 지연 평가를 하지 않는 엄격한(strict) 버전의 함수나 함수 또는 변수의 조금 수정된 버전을 나타내기 위해 `'`를 사용합니다.
+`'`는 함수 이름에 사용할 수 있는 문자이므로 다음과 같은 함수도 만들 수 있습니다.
 
 ```{.haskell:hs}
 conanO'Brien = "It's a-me, Conan O'Brien!"
 ```
 
-There are two noteworthy things here.
-The first is that in the function name we didn't capitalize Conan's name.
-That's because functions can't begin with uppercase letters.
-We'll see why a bit later.
-The second thing is that this function doesn't take any parameters.
-When a function doesn't take any parameters, we usually say it's a *definition* (or a *name*).
-Because we can't change what names (and functions) mean once we've defined them, `conanO'Brien` and the string `"It's a-me, Conan O'Brien!"` can be used interchangeably.
+여기에는 주목할 만한 점이 두 가지 있습니다.
+첫째, 함수 이름에서 Conan의 이름을 대문자로 시작하지 않았습니다.
+함수 이름은 대문자로 시작할 수 없기 때문입니다.
+그 이유는 조금 뒤에 살펴보겠습니다.
+둘째, 이 함수는 매개변수를 받지 않습니다.
+함수가 매개변수를 받지 않는 경우 보통 *정의(definition)* 또는 *이름(name)*이라고 합니다.
+이름(과 함수)을 한 번 정의하면 그 의미를 바꿀 수 없으므로 `conanO'Brien`과 문자열 `"It's a-me, Conan O'Brien!"`은 서로 바꾸어 사용할 수 있습니다.
 
-## An intro to lists {#an-intro-to-lists}
+## 리스트 소개 {#an-intro-to-lists}
 
 ![BUY A DOG](assets/images/starting-out/list.png){.left width=150 height=103}
-Much like shopping lists in the real world, lists in Haskell are very useful.
-It's the most used data structure and it can be used in a multitude of different ways to model and solve a whole bunch of problems.
-Lists are SO awesome.
-In this section we'll look at the basics of lists, strings (which are lists) and list comprehensions.
+현실 세계의 쇼핑 목록처럼 Haskell의 리스트는 매우 유용합니다.
+가장 많이 사용되는 자료구조이며, 수많은 문제를 모델링하고 해결하기 위해 여러 다양한 방식으로 활용할 수 있습니다.
+리스트는 정말 멋집니다.
+이 절에서는 리스트, 문자열(이 역시 리스트입니다), 리스트 컴프리헨션(list comprehension)의 기초를 살펴봅니다.
 
-In Haskell, lists are a **homogeneous** data structure.
-They store several elements of the same type.
-That means that we can have a list of integers or a list of characters but we can't have a list that has a few integers and then a few characters.
-And now, a list!
+Haskell에서 리스트는 **동질적(homogeneous)**인 자료구조입니다.
+같은 타입의 여러 원소를 저장합니다.
+즉 정수 리스트나 문자 리스트는 만들 수 있지만, 정수 몇 개와 문자 몇 개가 함께 들어 있는 리스트는 만들 수 없습니다.
+자, 리스트입니다!
 
 ```{.haskell: .ghci}
 ghci> lostNumbers = [4,8,15,16,23,42]
@@ -300,14 +299,14 @@ ghci> lostNumbers
 [4,8,15,16,23,42]
 ```
 
-As you can see, lists are denoted by square brackets and the values in the lists are separated by commas.
-If we tried a list like `[1,2,'a',3,'b','c',4]`, Haskell would complain that characters (which are, by the way, denoted as a character between single quotes) are not numbers.
-Speaking of characters, strings are just lists of characters.
-`"hello"` is just syntactic sugar for `['h','e','l','l','o']`.
-Because strings are lists, we can use list functions on them, which is really handy.
+보았듯이 리스트는 대괄호로 표시하며 리스트 내부의 값은 쉼표로 구분합니다.
+`[1,2,'a',3,'b','c',4]`과 같은 리스트를 만들어 보려고 하면 Haskell은 문자(참고로 문자는 작은따옴표 사이에 적습니다)가 숫자가 아니라고 불평할 것입니다.
+문자 이야기로 넘어가면, 문자열은 그저 문자의 리스트입니다.
+`"hello"`은 `['h','e','l','l','o']`을 위한 문법적 설탕(syntactic sugar)일 뿐입니다.
+문자열이 리스트이므로 문자열에 리스트 함수를 사용할 수 있어 매우 편리합니다.
 
-A common task is putting two lists together.
-This is done by using the `++` operator.
+두 리스트를 하나로 합치는 것은 흔한 작업입니다.
+이는 `++` 연산자를 사용해 수행합니다.
 
 ```{.haskell: .ghci}
 ghci> [1,2,3,4] ++ [9,10,11,12]
@@ -318,11 +317,11 @@ ghci> ['w','o'] ++ ['o','t']
 "woot"
 ```
 
-Watch out when repeatedly using the `++` operator on long strings.
-When you put together two lists (even if you append a singleton list to a list, for instance: `[1,2,3] ++ [4]`), internally, Haskell has to walk through the whole list on the left side of `++`.
-That's not a problem when dealing with lists that aren't too big.
-But putting something at the end of a list that's fifty million entries long is going to take a while.
-However, putting something at the beginning of a list using the `:` operator (also called the cons operator) is instantaneous.
+긴 문자열에 `++` 연산자를 반복해서 사용할 때는 조심하세요.
+두 리스트를 합치면(예를 들어 `[1,2,3] ++ [4]`처럼 원소가 하나뿐인 리스트를 붙이는 경우에도) 내부적으로 Haskell은 `++` 왼쪽에 있는 리스트 전체를 순회해야 합니다.
+그리 크지 않은 리스트에서는 문제가 되지 않습니다.
+하지만 원소가 5천만 개나 되는 리스트의 끝에 무언가를 붙이는 데에는 시간이 걸립니다.
+반면 `:` 연산자(cons 연산자라고도 함)로 리스트의 맨 앞에 무언가를 붙이는 것은 즉시 이루어집니다.
 
 ```{.haskell: .ghci}
 ghci> 'A':" SMALL CAT"
@@ -331,21 +330,21 @@ ghci> 5:[1,2,3,4,5]
 [5,1,2,3,4,5]
 ```
 
-Notice how `:` takes a number and a list of numbers or a character and a list of characters, whereas `++` takes two lists.
-Even if you're adding an element to the end of a list with `++`, you have to surround it with square brackets so it becomes a list.
+`:`는 숫자 하나와 숫자 리스트 또는 문자 하나와 문자 리스트를 받는 반면, `++`는 리스트 두 개를 받는다는 점에 주목하세요.
+`++`를 사용해 리스트 끝에 원소 하나를 추가하더라도 그 원소를 대괄호로 감싸 리스트로 만들어야 합니다.
 
-`[1,2,3]` is actually just syntactic sugar for `1:2:3:[]`.
-`[]` is an empty list.
-If we prepend `3` to it, it becomes `[3]`.
-If we prepend `2` to that, it becomes `[2,3]`, and so on.
+`[1,2,3]`은 사실 `1:2:3:[]`를 위한 문법적 설탕일 뿐입니다.
+`[]`은 빈 리스트입니다.
+앞에 `3`을 붙이면 `[3]`이 됩니다.
+그 앞에 `2`를 붙이면 `[2,3]`이 되는 식입니다.
 
 ::: {.hintbox}
-**Note:** `[]`, `[[]]` and`[[],[],[]]` are all different things.
-The first one is an empty list, the second one is a list that contains one empty list, the third one is a list that contains three empty lists.
+**참고:** `[]`, `[[]]`, `[[],[],[]]`은 모두 서로 다릅니다.
+첫 번째는 빈 리스트이고, 두 번째는 빈 리스트 하나를 담은 리스트이며, 세 번째는 빈 리스트 세 개를 담은 리스트입니다.
 :::
 
-If you want to get an element out of a list by index, use `!!`.
-The indices start at 0.
+인덱스로 리스트에서 원소를 가져오려면 `!!`을 사용하세요.
+인덱스는 0부터 시작합니다.
 
 ```{.haskell: .ghci}
 ghci> "Steve Buscemi" !! 6
@@ -354,10 +353,10 @@ ghci> [9.4,33.2,96.2,11.2,23.25] !! 1
 33.2
 ```
 
-But if you try to get the sixth element from a list that only has four elements, you'll get an error so be careful!
+하지만 원소가 네 개뿐인 리스트에서 여섯 번째 원소를 가져오려고 하면 오류가 발생하니 조심하세요!
 
-Lists can also contain lists.
-They can also contain lists that contain lists that contain lists ...
+리스트에는 리스트도 담을 수 있습니다.
+리스트를 담은 리스트를 담은 리스트도 담을 수 있고, 계속 이어질 수 있습니다...
 
 ```{.haskell: .ghci}
 ghci> b = [[1,2,3,4],[5,3,3,3],[1,2,2,3,4],[1,2,3]]
@@ -371,13 +370,13 @@ ghci> b !! 2
 [1,2,2,3,4]
 ```
 
-The lists within a list can be of different lengths but they can't be of different types.
-Just like you can't have a list that has some characters and some numbers, you can't have a list that has some lists of characters and some lists of numbers.
+리스트 안의 리스트들은 길이가 서로 달라도 되지만 타입은 서로 달라서는 안 됩니다.
+문자 몇 개와 숫자 몇 개를 함께 담은 리스트를 만들 수 없듯이, 문자의 리스트 몇 개와 숫자의 리스트 몇 개를 함께 담은 리스트도 만들 수 없습니다.
 
-Lists can be compared if the stuff they contain can be compared.
-When using `<`, `<=`, `>` and `>=` to compare lists, they are compared in lexicographical order.
-First the heads are compared.
-If they are equal then the second elements are compared, etc.
+리스트의 원소를 비교할 수 있다면 리스트끼리도 비교할 수 있습니다.
+`<`, `<=`, `>`, `>=`로 리스트를 비교할 때는 사전식 순서(lexicographical order)로 비교합니다.
+먼저 머리를 비교합니다.
+서로 같다면 두 번째 원소를 비교하는 식으로 이어집니다.
 
 ```{.haskell: .ghci}
 ghci> [3,2,1] > [2,1,0]
@@ -392,66 +391,66 @@ ghci> [3,4,2] == [3,4,2]
 True
 ```
 
-What else can you do with lists?
-Here are some basic functions that operate on lists.
+리스트로 무엇을 더 할 수 있을까요?
+리스트에 동작하는 기본 함수를 몇 가지 소개합니다.
 
-`head`{.label .function} takes a list and returns its head.
-The head of a list is basically its first element.
+`head`{.label .function}는 리스트를 받아 머리를 반환합니다.
+리스트의 머리는 기본적으로 첫 번째 원소입니다.
 
 ```{.haskell: .ghci}
 ghci> head [5,4,3,2,1]
 5
 ```
 
-`tail`{.label .function} takes a list and returns its tail.
-In other words, it chops off a list's head.
+`tail`{.label .function}은 리스트를 받아 꼬리를 반환합니다.
+다시 말해 리스트의 머리를 잘라 냅니다.
 
 ```{.haskell: .ghci}
 ghci> tail [5,4,3,2,1]
 [4,3,2,1]
 ```
 
-`last`{.label .function} takes a list and returns its last element.
+`last`{.label .function}는 리스트를 받아 마지막 원소를 반환합니다.
 
 ```{.haskell: .ghci}
 ghci> last [5,4,3,2,1]
 1
 ```
 
-`init`{.label .function} takes a list and returns everything except its last element.
+`init`{.label .function}은 리스트를 받아 마지막 원소를 제외한 모든 원소를 반환합니다.
 
 ```{.haskell: .ghci}
 ghci> init [5,4,3,2,1]
 [5,4,3,2]
 ```
 
-If we think of a list as a monster, here's what's what.
+리스트를 괴물이라고 생각하면 각 부분은 다음과 같습니다.
 
 ![list monster](assets/images/starting-out/listmonster.png){.center width=580 height=290}
 
-But what happens if we try to get the head of an empty list?
+그런데 빈 리스트의 머리를 가져오려고 하면 어떻게 될까요?
 
 ```{.haskell: .ghci}
 ghci> head []
 *** Exception: Prelude.head: empty list
 ```
 
-Oh my!
-It all blows up in our face!
-If there's no monster, it doesn't have a head.
-When using `head`, `tail`, `last` and `init`, be careful not to use them on empty lists.
-This error cannot be caught at compile time, so it's always good practice to take precautions against accidentally telling Haskell to give you some elements from an empty list.
+이런!
+모든 것이 터져 버렸습니다!
+괴물이 없다면 머리도 없습니다.
+`head`, `tail`, `last`, `init`를 사용할 때는 빈 리스트에 적용하지 않도록 조심하세요.
+이런 오류를 컴파일 시점에 잡을 수 없으므로, 실수로 Haskell에게 빈 리스트의 원소를 달라고 하지 않도록 미리 대비하는 것이 좋습니다.
 
-`length`{.label .function} takes a list and returns its length, obviously.
+`length`{.label .function}는 예상대로 리스트를 받아 길이를 반환합니다.
 
 ```{.haskell: .ghci}
 ghci> length [5,4,3,2,1]
 5
 ```
 
-`null`{.label .function} checks if a list is empty.
-If it is, it returns `True`, otherwise it returns `False`.
-Use this function instead of `xs == []` (if you have a list called `xs`).
+`null`{.label .function}은 리스트가 비어 있는지 검사합니다.
+비어 있으면 `True`를, 그렇지 않으면 `False`를 반환합니다.
+`xs == []` 대신 이 함수를 사용하세요(리스트 이름이 `xs`라고 가정합니다).
 
 ```{.haskell: .ghci}
 ghci> null [1,2,3]
@@ -460,16 +459,16 @@ ghci> null []
 True
 ```
 
-`reverse`{.label .function} reverses a list.
+`reverse`{.label .function}는 리스트를 뒤집습니다.
 
 ```{.haskell: .ghci}
 ghci> reverse [5,4,3,2,1]
 [1,2,3,4,5]
 ```
 
-`take`{.label .function} takes a number and a list.
-It extracts that many elements from the beginning of the list.
-Watch.
+`take`{.label .function}는 수 하나와 리스트를 받습니다.
+리스트의 처음부터 그 수만큼 원소를 가져옵니다.
+보세요.
 
 ```{.haskell: .ghci}
 ghci> take 3 [5,4,3,2,1]
@@ -482,10 +481,10 @@ ghci> take 0 [6,6,6]
 []
 ```
 
-See how if we try to take more elements than there are in the list, it just returns the list.
-If we try to take 0 elements, we get an empty list.
+리스트에 들어 있는 것보다 많은 원소를 가져오려고 하면 리스트 자체를 반환한다는 점을 보세요.
+원소 0개를 가져오려고 하면 빈 리스트를 얻습니다.
 
-`drop`{.label .function} works in a similar way, only it drops the number of elements from the beginning of a list.
+`drop`{.label .function}은 비슷하게 동작하지만 리스트의 앞에서 지정한 개수만큼 원소를 버립니다.
 
 ```{.haskell: .ghci}
 ghci> drop 3 [8,4,2,1,5,6]
@@ -496,9 +495,9 @@ ghci> drop 100 [1,2,3,4]
 []
 ```
 
-`maximum`{.label .function} takes a list of stuff that can be put in some kind of order and returns the biggest element.
+`maximum`{.label .function}은 어떤 순서로 배열할 수 있는 원소들의 리스트를 받아 가장 큰 원소를 반환합니다.
 
-`minimum`{.label .function} returns the smallest.
+`minimum`{.label .function}은 가장 작은 원소를 반환합니다.
 
 ```{.haskell: .ghci}
 ghci> minimum [8,4,2,1,5,6]
@@ -507,9 +506,9 @@ ghci> maximum [1,9,2,3,4]
 9
 ```
 
-`sum`{.label .function} takes a list of numbers and returns their sum.
+`sum`{.label .function}은 숫자 리스트를 받아 합을 반환합니다.
 
-`product`{.label .function} takes a list of numbers and returns their product.
+`product`{.label .function}는 숫자 리스트를 받아 곱을 반환합니다.
 
 ```{.haskell: .ghci}
 ghci> sum [5,2,1,6,3,2,5,7]
@@ -520,8 +519,8 @@ ghci> product [1,2,5,6,7,9,2,0]
 0
 ```
 
-`elem`{.label .function} takes a thing and a list of things and tells us if that thing is an element of the list.
-It's usually called as an infix function because it's easier to read that way.
+`elem`{.label .function}은 값 하나와 값들의 리스트를 받아 해당 값이 리스트의 원소인지 알려 줍니다.
+중위 함수로 호출하는 것이 읽기 쉬워 보통 그렇게 호출합니다.
 
 ```{.haskell: .ghci}
 ghci> 4 `elem` [3,4,5,6]
@@ -530,26 +529,26 @@ ghci> 10 `elem` [3,4,5,6]
 False
 ```
 
-Those were a few basic functions that operate on lists.
-We'll take a look at more list functions [later](modules.html#data-list).
+지금까지 리스트에 동작하는 기본 함수 몇 가지를 보았습니다.
+더 많은 리스트 함수는 [후속 장](modules.html#data-list)에서 살펴보겠습니다.
 
-## Texas ranges {#texas-ranges}
+## 텍사스의 범위(range) {#texas-ranges}
 
 ![draw](assets/images/starting-out/cowboy.png){.right width=200 height=258}
-What if we want a list of all numbers between 1 and 20?
-Sure, we could just type them all out but obviously that's not a solution for gentlemen who demand excellence from their programming languages.
-Instead, we'll use ranges.
-Ranges are a way of making lists that are arithmetic sequences of elements that can be enumerated.
-Numbers can be enumerated.
-One, two, three, four, etc.
-Characters can also be enumerated.
-The alphabet is an enumeration of characters from A to Z.
-Names can't be enumerated.
-What comes after "John"?
-I don't know.
+1부터 20까지의 모든 수를 담은 리스트를 원한다면 어떨까요?
+물론 전부 입력할 수 있지만, 프로그래밍 언어에 탁월함을 요구하는 신사들을 위한 해결책은 분명 아닙니다.
+대신 범위(range)를 사용하겠습니다.
+범위는 열거할 수 있는 원소를 등차수열로 갖는 리스트를 만드는 방법입니다.
+숫자는 열거할 수 있습니다.
+하나, 둘, 셋, 넷 등입니다.
+문자도 열거할 수 있습니다.
+알파벳은 A부터 Z까지의 문자 열거입니다.
+이름은 열거할 수 없습니다.
+"John" 다음에는 무엇이 올까요?
+저도 모르겠습니다.
 
-To make a list containing all the natural numbers from 1 to 20, you just write `[1..20]`.
-That is the equivalent of writing `[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]` and there's no difference between writing one or the other except that writing out long enumeration sequences manually is stupid.
+1부터 20까지 모든 자연수를 담은 리스트를 만들려면 `[1..20]`이라고 쓰기만 하면 됩니다.
+이는 `[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]`을 쓰는 것과 같습니다. 긴 열거 수열을 손으로 모두 쓰는 것이 어리석다는 점을 빼면 둘 사이에는 아무런 차이도 없습니다.
 
 ```{.haskell: .ghci}
 ghci> [1..20]
@@ -560,9 +559,9 @@ ghci> ['K'..'Z']
 "KLMNOPQRSTUVWXYZ"
 ```
 
-Ranges are cool because you can also specify a step.
-What if we want all even numbers between 1 and 20?
-Or every third number between 1 and 20?
+범위가 멋진 이유는 간격도 지정할 수 있기 때문입니다.
+1부터 20까지 모든 짝수를 원한다면 어떨까요?
+또는 1부터 20까지 매 세 번째 수를 원한다면요?
 
 ```{.haskell: .ghci}
 ghci> [2,4..20]
@@ -571,37 +570,37 @@ ghci> [3,6..20]
 [3,6,9,12,15,18]
 ```
 
-It's simply a matter of separating the first two elements with a comma and then specifying what the upper limit is.
-While pretty smart, ranges with steps aren't as smart as some people expect them to be.
-You can't do `[1,2,4,8,16..100]` and expect to get all the powers of 2.
-Firstly because you can only specify one step.
-And secondly because some sequences that aren't arithmetic are ambiguous if given only by a few of their first terms.
+처음 두 원소를 쉼표로 구분하고 상한을 지정하기만 하면 됩니다.
+간격이 있는 범위는 상당히 영리하지만, 어떤 사람들이 기대하는 만큼 영리하지는 않습니다.
+`[1,2,4,8,16..100]`을 쓰고 2의 모든 거듭제곱을 얻기를 기대할 수는 없습니다.
+첫째, 간격은 하나만 지정할 수 있기 때문입니다.
+둘째, 등차수열이 아닌 일부 수열은 첫 몇 개의 항만 주어졌을 때 모호하기 때문입니다.
 
-To make a list with all the numbers from 20 to 1, you can't just do `[20..1]`, you have to do `[20,19..1]`.
+20부터 1까지의 모든 수를 담은 리스트를 만들려면 `[20..1]`만으로는 안 되며 `[20,19..1]`라고 써야 합니다.
 
-Watch out when using floating point numbers in ranges!
-Because they are not completely precise (by definition), their use in ranges can yield some pretty funky results.
+범위에 부동소수점 수를 사용할 때는 주의하세요!
+부동소수점 수는 (정의상) 완전히 정확하지 않기 때문에 범위에 사용하면 상당히 이상한 결과가 나올 수 있습니다.
 
 ```{.haskell: .ghci}
 ghci> [0.1, 0.3 .. 1]
 [0.1,0.3,0.5,0.7,0.8999999999999999,1.0999999999999999]
 ```
 
-My advice is not to use them in list ranges.
+제 조언은 리스트 범위에 부동소수점 수를 사용하지 않는 것입니다.
 
-You can also use ranges to make infinite lists by just not specifying an upper limit.
-Later we'll go into more detail on infinite lists.
-For now, let's examine how you would get the first 24 multiples of 13.
-Sure, you could do `[13,26..24*13]`.
-But there's a better way: `take 24 [13,26..]`.
-Because Haskell is lazy, it won't try to evaluate the infinite list immediately because it would never finish.
-It'll wait to see what you want to get out of that infinite list.
-And here it sees you just want the first 24 elements and it gladly obliges.
+상한을 지정하지 않는 것만으로 범위를 이용해 무한 리스트를 만들 수도 있습니다.
+나중에 무한 리스트를 더 자세히 살펴보겠습니다.
+지금은 13의 처음 24개 배수를 얻으려면 어떻게 해야 하는지 알아봅시다.
+물론 `[13,26..24*13]`이라고 할 수도 있습니다.
+하지만 더 좋은 방법이 있습니다. `take 24 [13,26..]`입니다.
+Haskell은 지연 평가를 사용하기 때문에 끝나지 않을 무한 리스트를 당장 평가하려고 하지 않습니다.
+여러분이 그 무한 리스트에서 무엇을 얻고 싶은지 기다립니다.
+여기서는 처음 24개 원소만 원한다는 사실을 알고 기꺼이 그만큼만 내줍니다.
 
-A handful of functions that produce infinite lists:
+무한 리스트를 생성하는 함수 몇 가지를 소개합니다:
 
-`cycle`{.label .function} takes a list and cycles it into an infinite list.
-If you just try to display the result, it will go on forever so you have to slice it off somewhere.
+`cycle`{.label .function}은 리스트를 받아 반복하여 무한 리스트를 만듭니다.
+결과를 그대로 표시하려고 하면 영원히 이어지므로 어딘가에서 잘라야 합니다.
 
 ```{.haskell: .ghci}
 ghci> take 10 (cycle [1,2,3])
@@ -610,107 +609,107 @@ ghci> take 12 (cycle "LOL ")
 "LOL LOL LOL "
 ```
 
-`repeat`{.label .function} takes an element and produces an infinite list of just that element.
-It's like cycling a list with only one element.
+`repeat`{.label .function}는 원소를 받아 그 원소만으로 이루어진 무한 리스트를 생성합니다.
+원소 하나만 갖는 리스트를 반복하는 것과 같습니다.
 
 ```{.haskell: .ghci}
 ghci> take 10 (repeat 5)
 [5,5,5,5,5,5,5,5,5,5]
 ```
 
-Although it's simpler to just use the `replicate`{.label .function} function if you want some number of the same element in a list.
-`replicate 3 10` returns `[10,10,10]`.
+다만 같은 원소를 정해진 개수만큼 담은 리스트를 원한다면 `replicate`{.label .function} 함수를 사용하는 편이 더 간단합니다.
+`replicate 3 10`는 `[10,10,10]`을 반환합니다.
 
-## I'm a list comprehension {#im-a-list-comprehension}
+## 나는 리스트 컴프리헨션 {#im-a-list-comprehension}
 
 ![frog](assets/images/starting-out/kermit.png){.left width=180 height=156}
-If you've ever taken a course in mathematics, you've probably run into *set comprehensions*.
-They're normally used for building more specific sets out of general sets.
-A basic comprehension for a set that contains the first ten even natural numbers is ![set notation](assets/images/starting-out/setnotation.png).
-The part before the pipe is called the output function, `x` is the variable, `N` is the input set and `x <= 10` is the predicate.
-That means that the set contains the doubles of all natural numbers that satisfy the predicate.
+수학 수업을 들은 적이 있다면 아마 *조건제시법(set comprehension)*을 접했을 것입니다.
+이는 보통 일반적인 집합으로부터 더 구체적인 집합을 만드는 데 사용됩니다.
+처음 열 개의 짝수 자연수를 담은 집합을 만드는 기본적인 조건제시법은 ![set notation](assets/images/starting-out/setnotation.png)입니다.
+세로줄 앞부분을 출력 함수라고 하며 `x`는 변수, `N`은 입력 집합, `x <= 10`는 조건식(predicate)입니다.
+즉 그 집합은 조건식을 만족하는 모든 자연수의 두 배를 포함합니다.
 
-If we wanted to write that in Haskell, we could do something like `take 10 [2,4..]`.
-But what if we didn't want doubles of the first 10 natural numbers but some kind of more complex function applied on them?
-We could use a list comprehension for that.
-List comprehensions are very similar to set comprehensions.
-We'll stick to getting the first 10 even numbers for now.
-The list comprehension we could use is `[x*2 | x <- [1..10]]`.
-`x` is drawn from `[1..10]` and for every element in `[1..10]` (which we have bound to `x`), we get that element, only doubled.
-Here's that comprehension in action.
+이를 Haskell로 작성하려면 `take 10 [2,4..]`과 같이 쓸 수 있습니다.
+그런데 처음 열 개 자연수의 두 배가 아니라 그 수들에 더 복잡한 함수를 적용한 값을 원한다면 어떨까요?
+리스트 컴프리헨션을 사용할 수 있습니다.
+리스트 컴프리헨션은 집합의 조건제시법과 매우 비슷합니다.
+일단 처음 열 개의 짝수를 구하는 예를 계속 사용하겠습니다.
+사용할 수 있는 리스트 컴프리헨션은 `[x*2 | x <- [1..10]]`입니다.
+`x`는 `[1..10]`에서 가져오고, `[1..10]`의 각 원소(`x`에 바인딩한 것)에 대해 해당 원소를 두 배로 만든 값을 얻습니다.
+실제로 실행해 봅시다.
 
 ```{.haskell: .ghci}
 ghci> [x*2 | x <- [1..10]]
 [2,4,6,8,10,12,14,16,18,20]
 ```
 
-As you can see, we get the desired results.
-Now let's add a condition (or a predicate) to that comprehension.
-Predicates go after the binding parts and are separated from them by a comma.
-Let's say we want only the elements which, doubled, are greater than or equal to 12.
+보았듯이 원하는 결과를 얻었습니다.
+이제 리스트 컴프리헨션에 조건(또는 조건식)을 추가합시다.
+조건식은 바인딩 부분 뒤에 오며 쉼표로 구분됩니다.
+두 배로 만들었을 때 12 이상인 원소만 원한다고 해 봅시다.
 
 ```{.haskell: .ghci}
 ghci> [x*2 | x <- [1..10], x*2 >= 12]
 [12,14,16,18,20]
 ```
 
-Cool, it works.
-How about if we wanted all numbers from 50 to 100 whose remainder when divided with the number 7 is 3?
-Easy.
+멋집니다. 잘 동작하네요.
+50부터 100까지의 수 중 7로 나누었을 때 나머지가 3인 모든 수를 원한다면 어떨까요?
+쉽습니다.
 
 ```{.haskell: .ghci}
 ghci> [ x | x <- [50..100], x `mod` 7 == 3]
 [52,59,66,73,80,87,94]
 ```
 
-Success!
-Note that weeding out lists by predicates is also called **filtering**.
-We took a list of numbers and we filtered them by the predicate.
-Now for another example.
-Let's say we want a comprehension that replaces each odd number greater than 10 with `"BANG!"` and each odd number that's less than 10 with `"BOOM!"`.
-If a number isn't odd, we throw it out of our list.
-For convenience, we'll put that comprehension inside a function so we can easily reuse it.
+성공!
+조건식으로 리스트의 원소를 걸러내는 것을 **필터링(filtering)**이라고도 합니다.
+우리는 숫자 리스트를 가져와 조건식으로 필터링했습니다.
+이제 또 다른 예를 살펴봅시다.
+각각의 10보다 큰 홀수를 `"BANG!"`으로, 10보다 작은 홀수를 `"BOOM!"`으로 바꾸는 리스트 컴프리헨션을 원한다고 해 봅시다.
+홀수가 아닌 수는 리스트에서 제거합니다.
+쉽게 재사용할 수 있도록 이 리스트 컴프리헨션을 함수 안에 넣겠습니다.
 
 ```{.haskell: .ghci}
 boomBangs xs = [ if x < 10 then "BOOM!" else "BANG!" | x <- xs, odd x]
 ```
 
-The last part of the comprehension is the predicate.
-The function `odd` returns `True` on an odd number and `False` on an even one.
-The element is included in the list only if all the predicates evaluate to `True`.
+리스트 컴프리헨션의 마지막 부분은 조건식입니다.
+`odd` 함수는 홀수에 대해 `True`를, 짝수에 대해 `False`를 반환합니다.
+모든 조건식의 평가 결과가 `True`일 때만 원소가 리스트에 포함됩니다.
 
 ```{.haskell:hs}
 ghci> boomBangs [7..13]
 ["BOOM!","BOOM!","BANG!","BANG!"]
 ```
 
-We can include several predicates.
-If we wanted all numbers from 10 to 20 that are not 13, 15 or 19, we'd do:
+여러 조건식을 포함할 수도 있습니다.
+10부터 20까지의 수 중 13, 15, 19가 아닌 모든 수를 원한다면 다음과 같이 작성합니다:
 
 ```{.haskell: .ghci}
 ghci> [ x | x <- [10..20], x /= 13, x /= 15, x /= 19]
 [10,11,12,14,16,17,18,20]
 ```
 
-Not only can we have multiple predicates in list comprehensions (an element must satisfy all the predicates to be included in the resulting list), we can also draw from several lists.
-When drawing from several lists, comprehensions produce all combinations of the given lists and then join them by the output function we supply.
-A list produced by a comprehension that draws from two lists of length 4 will have a length of 16, provided we don't filter them.
-If we have two lists, `[2,5,10]` and `[8,10,11]` and we want to get the products of all the possible combinations between numbers in those lists, here's what we'd do.
+리스트 컴프리헨션에서 여러 조건식을 사용할 수 있을 뿐 아니라(원소가 결과 리스트에 포함되려면 모든 조건식을 만족해야 합니다), 여러 리스트에서 원소를 가져올 수도 있습니다.
+여러 리스트에서 원소를 가져올 때 컴프리헨션은 주어진 리스트의 모든 조합을 생성하고 우리가 지정한 출력 함수로 결합합니다.
+길이가 4인 리스트 두 개에서 원소를 가져오는 컴프리헨션이 만드는 리스트의 길이는 필터링하지 않는다면 16입니다.
+두 리스트 `[2,5,10]`과 `[8,10,11]`가 있고 그 리스트들의 수 사이에서 가능한 모든 조합의 곱을 원한다면 다음과 같이 작성합니다.
 
 ```{.haskell: .ghci}
 ghci> [ x*y | x <- [2,5,10], y <- [8,10,11]]
 [16,20,22,40,50,55,80,100,110]
 ```
 
-As expected, the length of the new list is 9.
-What if we wanted all possible products that are more than 50?
+예상대로 새 리스트의 길이는 9입니다.
+50보다 큰 가능한 모든 곱을 원한다면 어떨까요?
 
 ```{.haskell: .ghci}
 ghci> [ x*y | x <- [2,5,10], y <- [8,10,11], x*y > 50]
 [55,80,100,110]
 ```
 
-How about a list comprehension that combines a list of adjectives and a list of nouns ... for epic hilarity.
+형용사 리스트와 명사 리스트를 결합하는 리스트 컴프리헨션은 어떨까요? 아주 우스운 결과가 나올 겁니다.
 
 ```{.haskell: .ghci}
 ghci> nouns = ["hobo","frog","pope"]
@@ -720,26 +719,26 @@ ghci> [adjective ++ " " ++ noun | adjective <- adjectives, noun <- nouns]
 "grouchy pope","scheming hobo","scheming frog","scheming pope"]
 ```
 
-I know!
-Let's write our own version of `length`!
-We'll call it `length'`.
+좋은 생각이 났습니다!
+우리만의 `length`를 작성합시다!
+이름은 `length'`이라고 하겠습니다.
 
 ```{.haskell:hs}
 length' xs = sum [1 | _ <- xs]
 ```
 
-`_` means that we don't care what we'll draw from the list anyway so instead of writing a variable name that we'll never use, we just write `_`.
-This function replaces every element of a list with `1` and then sums that up.
-This means that the resulting sum will be the length of our list.
+`_`는 리스트에서 무엇을 가져오든 상관하지 않는다는 의미입니다. 어차피 사용하지 않을 변수 이름을 쓰는 대신 `_`를 씁니다.
+이 함수는 리스트의 모든 원소를 `1`로 바꾼 다음 모두 더합니다.
+따라서 결과 합은 리스트의 길이가 됩니다.
 
-Just a friendly reminder: because strings are lists, we can use list comprehensions to process and produce strings.
-Here's a function that takes a string and removes everything except uppercase letters from it.
+친절하게 한 가지 상기시켜 드리자면 문자열은 리스트이므로 리스트 컴프리헨션으로 문자열을 처리하고 생성할 수도 있습니다.
+문자열을 받아 대문자를 제외한 나머지를 모두 제거하는 함수입니다.
 
 ```{.haskell:hs}
 removeNonUppercase st = [ c | c <- st, c `elem` ['A'..'Z']]
 ```
 
-Testing it out:
+실험해 봅시다:
 
 ```{.haskell: .ghci}
 ghci> removeNonUppercase "Hahaha! Ahahaha!"
@@ -748,11 +747,11 @@ ghci> removeNonUppercase "IdontLIKEFROGS"
 "ILIKEFROGS"
 ```
 
-The predicate here does all the work.
-It says that the character will be included in the new list only if it's an element of the list `['A'..'Z']`.
-Nested list comprehensions are also possible if you're operating on lists that contain lists.
-A list contains several lists of numbers.
-Let's remove all odd numbers without flattening the list.
+여기서는 조건식이 모든 일을 합니다.
+문자가 `['A'..'Z']` 리스트의 원소인 경우에만 새 리스트에 포함된다는 의미입니다.
+리스트가 담긴 리스트를 다룰 때는 중첩된 리스트 컴프리헨션도 가능합니다.
+하나의 리스트에 여러 숫자 리스트가 들어 있다고 해 봅시다.
+리스트를 평탄화하지 않고 모든 홀수를 제거해 봅시다.
 
 ```{.haskell: .ghci}
 ghci> let xxs = [[1,3,5,2,3,1,2,4,5],[1,2,3,4,5,6,7,8,9],[1,2,4,2,1,6,3,1,3,2,3,6]]
@@ -760,33 +759,33 @@ ghci> [ [ x | x <- xs, even x ] | xs <- xxs]
 [[2,2,4],[2,4,6,8],[2,4,2,6,2,6]]
 ```
 
-You can write list comprehensions across several lines.
-So if you're not in GHCi, it's better to split longer list comprehensions across multiple lines, especially if they're nested.
+리스트 컴프리헨션은 여러 줄에 걸쳐 작성할 수 있습니다.
+따라서 GHCi가 아닌 곳에서는 긴 리스트 컴프리헨션을 여러 줄로 나누는 것이 좋습니다. 특히 중첩된 경우에는 더욱 그렇습니다.
 
-## Tuples {#tuples}
+## 튜플 {#tuples}
 
 ![tuples](assets/images/starting-out/tuple.png){.right width=160 height=162}
 
-In some ways, tuples are like lists --- they are a way to store several values into a single value.
-However, there are a few fundamental differences.
-A list of numbers is a list of numbers.
-That's its type and it doesn't matter if it has only one number in it or an infinite amount of numbers.
-Tuples, however, are used when you know exactly how many values you want to combine and its type depends on how many components it has and the types of the components.
-They are denoted with parentheses and their components are separated by commas.
+어떤 면에서 튜플은 리스트와 비슷합니다. 여러 값을 하나의 값에 저장하는 방법입니다.
+하지만 몇 가지 근본적인 차이가 있습니다.
+숫자 리스트는 숫자 리스트입니다.
+그것이 타입이며 숫자가 하나뿐이든 무한히 많든 상관없습니다.
+반면 튜플은 결합하려는 값의 개수를 정확히 알 때 사용하며, 그 타입은 구성 요소의 개수와 각 구성 요소의 타입에 따라 달라집니다.
+괄호로 표시하고 구성 요소는 쉼표로 구분합니다.
 
-Another key difference is that they don't have to be homogeneous.
-Unlike a list, a tuple can contain a combination of several types.
+또 다른 중요한 차이점은 동질적일 필요가 없다는 것입니다.
+리스트와 달리 튜플은 여러 타입의 조합을 담을 수 있습니다.
 
-Think about how we'd represent a two-dimensional vector in Haskell.
-One way would be to use a list.
-That would kind of work.
-So what if we wanted to put a couple of vectors in a list to represent points of a shape on a two-dimensional plane?
-We could do something like `[[1,2],[8,11],[4,5]]`.
-The problem with that method is that we could also do stuff like `[[1,2],[8,11,5],[4,5]]`, which Haskell has no problem with since it's still a list of lists with numbers, but it kind of doesn't make sense.
-But a tuple of size two (also called a pair) is its own type, which means that a list can't have a couple of pairs in it and then a triple (a tuple of size three), so let's use that instead.
-Instead of surrounding the vectors with square brackets, we use parentheses: `[(1,2),(8,11),(4,5)]`.
-What if we tried to make a shape like `[(1,2),(8,11,5),(4,5)]`?
-Well, we'd get this error:
+Haskell에서 이차원 벡터를 어떻게 표현할지 생각해 봅시다.
+한 가지 방법은 리스트를 사용하는 것입니다.
+그럭저럭 동작할 것입니다.
+그렇다면 이차원 평면에 있는 도형의 점들을 표현하려고 몇 개의 벡터를 하나의 리스트에 담고 싶다면 어떨까요?
+`[[1,2],[8,11],[4,5]]`과 같이 작성할 수 있습니다.
+이 방법의 문제는 `[[1,2],[8,11,5],[4,5]]` 같은 것도 가능하다는 점입니다. Haskell 입장에서는 여전히 숫자 리스트의 리스트이므로 문제가 없지만 이차원 벡터를 표현하는 데는 말이 되지 않습니다.
+하지만 크기가 2인 튜플(쌍 또는 pair라고도 합니다)은 고유한 타입입니다. 따라서 한 리스트에 쌍 몇 개와 삼중 튜플(크기가 3인 튜플)을 함께 담을 수 없습니다. 대신 이 방법을 사용합시다.
+벡터를 대괄호로 감싸는 대신 괄호를 사용합니다. `[(1,2),(8,11),(4,5)]`입니다.
+`[(1,2),(8,11,5),(4,5)]`와 같은 도형을 만들려고 하면 어떨까요?
+다음과 같은 오류가 발생할 것입니다:
 
 ```{.haskell: .ghci}
 <interactive>:1:8: error: [GHC-83865]
@@ -799,24 +798,24 @@ Well, we'd get this error:
         it :: [(a, b)] (bound at <interactive>:1:1)
 ```
 
-It's telling us that we tried to use a pair and a triple in the same list, which is not supposed to happen.
-You also couldn't make a list like `[(1,2),("One",2)]` because the first element of the list is a pair of numbers and the second element is a pair consisting of a string and a number.
-Tuples can also be used to represent a wide variety of data.
-For instance, if we wanted to represent someone's name and age in Haskell, we could use a triple: `("Christopher", "Walken", 55)`.
-As seen in this example, tuples can also contain lists.
+같은 리스트에 쌍과 삼중 튜플을 사용하려고 했는데, 그러면 안 된다고 알려 주고 있습니다.
+`[(1,2),("One",2)]` 같은 리스트도 만들 수 없습니다. 첫 번째 원소는 숫자 두 개의 쌍이며 두 번째 원소는 문자열과 숫자의 쌍이기 때문입니다.
+튜플은 다양한 데이터를 표현하는 데에도 사용할 수 있습니다.
+예를 들어 Haskell에서 누군가의 이름과 나이를 표현하려면 삼중 튜플 `("Christopher", "Walken", 55)`을 사용할 수 있습니다.
+이 예에서 보듯이 튜플에는 리스트도 담을 수 있습니다.
 
-Use tuples when you know in advance how many components some piece of data should have.
-Tuples are much more rigid because each different size of tuple is its own type, so you can't write a general function to append an element to a tuple --- you'd have to write a function for appending to a pair, one function for appending to a triple, one function for appending to a 4-tuple, etc.
+어떤 데이터에 구성 요소가 몇 개 필요한지 미리 알고 있을 때 튜플을 사용하세요.
+크기가 서로 다른 튜플은 각각 고유한 타입이므로 튜플은 훨씬 더 엄격합니다. 그래서 튜플에 원소를 추가하는 일반적인 함수를 작성할 수 없습니다. 쌍에 추가하는 함수, 삼중 튜플에 추가하는 함수, 4-튜플에 추가하는 함수 등을 따로 만들어야 합니다.
 
-While there are singleton lists, there's no such thing as a singleton tuple.
-It doesn't really make much sense when you think about it.
-A singleton tuple would just be the value it contains and as such would have no benefit to us.
+원소가 하나뿐인 리스트는 있지만 원소가 하나뿐인 튜플이라는 것은 없습니다.
+생각해 보면 별로 의미가 없습니다.
+원소가 하나인 튜플은 그 안에 들어 있는 값과 다를 바 없으므로 아무런 이점이 없을 것입니다.
 
-Like lists, tuples can be compared with each other if their components can be compared.
-Only you can't compare two tuples of different sizes, whereas you can compare two lists of different sizes.
-Two useful functions that operate on pairs:
+리스트처럼 튜플도 구성 요소를 비교할 수 있으면 서로 비교할 수 있습니다.
+다만 길이가 서로 다른 리스트끼리는 비교할 수 있지만 크기가 서로 다른 튜플끼리는 비교할 수 없습니다.
+쌍에 동작하는 유용한 함수 두 가지를 소개합니다:
 
-`fst`{.label .function} takes a pair and returns its first component.
+`fst`{.label .function}는 쌍을 받아 첫 번째 구성 요소를 반환합니다.
 
 ```{.haskell: .ghci}
 ghci> fst (8,11)
@@ -825,8 +824,8 @@ ghci> fst ("Wow", False)
 "Wow"
 ```
 
-`snd`{.label .function} takes a pair and returns its second component.
-Surprise!
+`snd`{.label .function}는 쌍을 받아 두 번째 구성 요소를 반환합니다.
+놀랍죠!
 
 ```{.haskell: .ghci}
 ghci> snd (8,11)
@@ -836,16 +835,16 @@ False
 ```
 
 ::: {.hintbox}
-**Note:** these functions operate only on pairs.
-They won't work on triples, 4-tuples, 5-tuples, etc.
-We'll go over extracting data from tuples in different ways a bit later.
+**참고:** 이 함수들은 쌍에만 동작합니다.
+삼중 튜플, 4-튜플, 5-튜플 등에는 동작하지 않습니다.
+튜플에서 다양한 방식으로 데이터를 추출하는 방법은 조금 뒤에 살펴보겠습니다.
 :::
 
-A cool function that produces a list of pairs: `zip`{.label .function}.
-It takes two lists and then zips them together into one list by joining the matching elements into pairs.
-It's a really simple function but it has loads of uses.
-It's especially useful for when you want to combine two lists in a way or traverse two lists simultaneously.
-Here's a demonstration.
+쌍의 리스트를 만드는 멋진 함수가 있습니다. 바로 `zip`{.label .function}입니다.
+두 리스트를 받아 서로 대응하는 원소를 쌍으로 만들어 하나의 리스트로 묶습니다.
+아주 간단한 함수이지만 쓰임새가 정말 많습니다.
+특히 두 리스트를 어떤 방식으로 결합하거나 동시에 순회하고 싶을 때 유용합니다.
+예를 보겠습니다.
 
 ```{.haskell: .ghci}
 ghci> zip [1,2,3,4,5] [5,5,5,5,5]
@@ -854,18 +853,18 @@ ghci> zip [1 .. 5] ["one", "two", "three", "four", "five"]
 [(1,"one"),(2,"two"),(3,"three"),(4,"four"),(5,"five")]
 ```
 
-It pairs up the elements and produces a new list.
-The first element goes with the first, the second with the second, etc.
-Notice that because pairs can have different types in them, `zip` can take two lists that contain different types and zip them up.
-What happens if the lengths of the lists don't match?
+원소들을 짝지어 새 리스트를 만듭니다.
+첫 번째 원소는 첫 번째 원소와, 두 번째는 두 번째와 짝을 이루는 식입니다.
+쌍에는 서로 다른 타입이 들어갈 수 있으므로 `zip`이 서로 다른 타입의 원소를 담은 두 리스트를 받아 묶을 수 있다는 점에 주목하세요.
+두 리스트의 길이가 일치하지 않으면 어떻게 될까요?
 
 ```{.haskell: .ghci}
 ghci> zip [5,3,2,6,2,7,2,5,4,6,6] ["im","a","turtle"]
 [(5,"im"),(3,"a"),(2,"turtle")]
 ```
 
-The longer list simply gets cut off to match the length of the shorter one.
-Because Haskell is lazy, we can zip finite lists with infinite lists:
+긴 리스트는 짧은 리스트의 길이에 맞춰 잘립니다.
+Haskell은 지연 평가를 사용하므로 유한 리스트와 무한 리스트를 묶을 수 있습니다:
 
 ```{.haskell: .ghci}
 ghci> zip [1..] ["apple", "orange", "cherry", "mango"]
@@ -874,24 +873,24 @@ ghci> zip [1..] ["apple", "orange", "cherry", "mango"]
 
 ![look at meee](assets/images/starting-out/pythag.png){.center width=350 height=315}
 
-Here's a problem that combines tuples and list comprehensions: which right triangle that has integers for all sides and all sides equal to or smaller than 10 has a perimeter of 24?
-First, let's try generating all triangles with sides equal to or smaller than 10:
+튜플과 리스트 컴프리헨션을 결합하는 문제입니다. 모든 변의 길이가 정수이고 10 이하인 직각삼각형 중 둘레가 24인 것은 무엇일까요?
+먼저 모든 변의 길이가 10 이하인 삼각형에 해당하는 조합을 생성해 봅시다:
 
 ```{.haskell: .ghci}
 ghci> triangles = [ (a,b,c) | c <- [1..10], a <- [1..10], b <- [1..10] ]
 ```
 
-We're just drawing from three lists and our output function is combining them into a triple.
-If you evaluate that by typing out `triangles` in GHCi, you'll get a list of all possible triangles with sides under or equal to 10.
-Next, we'll add a condition that they all have to be right triangles.
-We'll also modify this function by taking into consideration that side *a* isn't larger than the hypotenuse and that side *b* isn't larger than side *a*.
+세 리스트에서 원소를 가져오고 출력 함수로 그것들을 삼중 튜플에 결합하고 있을 뿐입니다.
+GHCi에서 `triangles`를 입력해 평가하면 변의 길이가 10 이하인 가능한 모든 삼각형 후보의 리스트를 얻습니다.
+다음에는 모두 직각삼각형이어야 한다는 조건을 추가하겠습니다.
+변 *a*가 빗변보다 길지 않으며 변 *b*가 변 *a*보다 길지 않다는 점도 고려해 이 함수를 수정하겠습니다.
 
 ```{.haskell: .ghci}
 ghci> rightTriangles = [ (a,b,c) | c <- [1..10], a <- [1..c], b <- [1..a], a^2 + b^2 == c^2]
 ```
 
-We're almost done.
-Now, we just modify the function by saying that we want the ones where the perimeter is 24.
+거의 다 했습니다.
+이제 둘레가 24인 것만 원한다고 지정하여 함수를 수정하면 됩니다.
 
 ```{.haskell: .ghci}
 ghci> rightTriangles' = [ (a,b,c) | c <- [1..10], a <- [1..c], b <- [1..a], a^2 + b^2 == c^2, a+b+c == 24]
@@ -899,6 +898,6 @@ ghci> rightTriangles'
 [(8,6,10)]
 ```
 
-And there's our answer!
-This is a common pattern in functional programming.
-You take a starting set of solutions and then you apply transformations to those solutions and filter them until you get the right ones.
+답을 얻었습니다!
+이것은 함수형 프로그래밍의 일반적인 패턴입니다.
+먼저 가능한 해의 초기 집합을 만들고, 그 해들에 변환을 적용하고 필터링해 올바른 해를 얻습니다.
