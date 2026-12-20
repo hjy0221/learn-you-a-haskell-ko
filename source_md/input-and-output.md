@@ -1,58 +1,58 @@
 ---
 chapter: 9
-title: "Input and Output"
+title: "입출력"
 ---
 
 ![poor dog](assets/images/input-and-output/dognap.png){.right width=261 height=382}
 
-We've mentioned that Haskell is a purely functional language.
-Whereas in imperative languages you usually get things done by giving the computer a series of steps to execute, functional programming is more of defining what stuff is.
-In Haskell, a function can't change some state, like changing the contents of a variable (when a function changes state, we say that the function has *side-effects*).
-The only thing a function can do in Haskell is give us back some result based on the parameters we gave it.
-If a function is called two times with the same parameters, it has to return the same result.
-While this may seem a bit limiting when you're coming from an imperative world, we've seen that it's actually really cool.
-In an imperative language, you have no guarantee that a simple function that should just crunch some numbers won't burn down your house, kidnap your dog and scratch your car with a potato while crunching those numbers.
-For instance, when we were making a binary search tree, we didn't insert an element into a tree by modifying some tree in place.
-Our function for inserting into a binary search tree actually returned a new tree, because it can't change the old one.
+하스켈은 순수 함수형 언어라고 이야기했습니다.
+명령형 언어에서는 보통 컴퓨터에 실행할 일련의 단계를 전달하여 작업을 처리하는 반면, 함수형 프로그래밍에서는 무엇이 무엇인지 정의하는 데 더 집중합니다.
+하스켈에서 함수는 변수의 내용을 바꾸는 것처럼 어떤 상태를 변경할 수 없습니다(함수가 상태를 변경한다면 *부수 효과*가 있다고 말합니다).
+하스켈에서 함수가 할 수 있는 일은 전달받은 매개변수를 바탕으로 결과를 반환하는 것뿐입니다.
+같은 매개변수로 함수를 두 번 호출하면 같은 결과를 반환해야 합니다.
+명령형 프로그래밍에 익숙하다면 조금 제한적으로 보이겠지만, 실제로는 매우 멋진 특성이라는 것을 이미 확인했습니다.
+명령형 언어에서는 단순히 숫자를 계산해야 하는 함수가 그 계산을 하면서 집을 불태우거나 반려견을 납치하거나 감자로 자동차를 긁지 않는다고 보장할 수 없습니다.
+예를 들어 이진 탐색 트리를 만들 때 기존 트리를 제자리에서 수정하여 원소를 삽입하지 않았습니다.
+이진 탐색 트리에 원소를 삽입하는 함수는 기존 트리를 변경할 수 없으므로 실제로 새 트리를 반환했습니다.
 
-While functions being unable to change state is good because it helps us reason about our programs, there's one problem with that.
-If a function can't change anything in the world, how is it supposed to tell us what it calculated?
-In order to tell us what it calculated, it has to change the state of an output device (usually the state of the screen), which then emits photons that travel to our brain and change the state of our mind, man.
+함수가 상태를 변경할 수 없으면 프로그램을 추론하기 쉬워 좋지만 한 가지 문제가 있습니다.
+함수가 세상의 어떤 것도 바꿀 수 없다면 계산 결과를 어떻게 우리에게 알려 줄까요?
+계산한 내용을 알려 주려면 출력 장치(보통 화면)의 상태를 변경해야 합니다. 그러면 화면에서 방출된 광자가 우리 뇌로 이동하여 우리의 정신 상태를 바꾸게 됩니다.
 
-Do not despair, all is not lost.
-It turns out that Haskell actually has a really clever system for dealing with functions that have side-effects that neatly separates the part of our program that is pure and the part of our program that is impure, which does all the dirty work like talking to the keyboard and the screen.
-With those two parts separated, we can still reason about our pure program and take advantage of all the things that purity offers, like laziness, robustness and modularity while efficiently communicating with the outside world.
+절망하지 마세요. 아직 모든 것을 잃은 것은 아닙니다.
+하스켈에는 부수 효과를 가진 함수를 다루는 아주 영리한 체계가 있습니다. 프로그램의 순수한 부분과 키보드나 화면과 통신하는 등의 궂은일을 처리하는 비순수한 부분을 깔끔하게 분리합니다.
+이 두 부분을 분리하면 순수 프로그램에 대해 여전히 추론할 수 있고 지연 평가, 견고성, 모듈성 등 순수성이 제공하는 이점을 누리면서 외부 세계와 효율적으로 통신할 수 있습니다.
 
-## Hello, world! {#hello-world}
+## 안녕, 세상! {#hello-world}
 
 ![HELLO!](assets/images/input-and-output/helloworld.png){.left width=223 height=179}
 
-Up until now, we've always loaded our functions into GHCi to test them out and play with them.
-We've also explored the standard library functions that way.
-But now, after eight or so chapters, we're finally going to write our first *real* Haskell program!
-Yay!
-And sure enough, we're going to do the good old `"hello, world"` schtick.
+지금까지는 함수를 시험해 보고 사용해 보기 위해 항상 GHCi에 불러왔습니다.
+표준 라이브러리 함수도 그런 방식으로 탐색했습니다.
+하지만 이제 여덟 장쯤 지나 마침내 첫 번째 *실제* 하스켈 프로그램을 작성할 것입니다!
+좋아요!
+물론 오랜 전통인 `"hello, world"`부터 시작하겠습니다.
 
 ::: {.hintbox}
-**Hey!**
-For the purposes of this chapter, I'm going to assume you're using a unix-y environment for learning Haskell.
-If you're on Windows, I'd suggest you download [Cygwin](https://www.cygwin.com/), which is a Linux-like environment for Windows, A.K.A. just what you need.
+**잠깐!**
+이번 장에서는 하스켈을 배우는 데 유닉스 계열 환경을 사용한다고 가정하겠습니다.
+윈도우를 사용하고 있다면 윈도우에서 리눅스와 비슷한 환경을 제공하는 [Cygwin](https://www.cygwin.com/)을 다운로드하는 것을 추천합니다. 바로 필요한 환경이죠.
 :::
 
-So, for starters, punch in the following in your favorite text editor:
+우선 좋아하는 텍스트 편집기에 다음 내용을 입력하세요.
 
 ```{.haskell:hs}
 main = putStrLn "hello, world"
 ```
 
-We just defined a name called `main` and in it we call a function called `putStrLn` with the parameter `"hello, world"`.
-Looks pretty much run-of-the-mill, but it isn't, as we'll see in just a few moments.
-Save that file as `helloworld.hs`.
+방금 `main`이라는 이름을 정의했고 그 안에서 `putStrLn`라는 함수를 매개변수 `"hello, world"`으로 호출했습니다.
+아주 평범해 보이지만 잠시 후 알게 되듯 그렇지 않습니다.
+파일을 `helloworld.hs`로 저장하세요.
 
-And now, we're going to do something we've never done before.
-We're actually going to compile our program!
-I'm so excited!
-Open up your terminal and navigate to the directory where `helloworld.hs` is located and do the following:
+이제 지금까지 한 번도 해 보지 않은 일을 하겠습니다.
+실제로 프로그램을 컴파일할 것입니다!
+정말 신납니다!
+터미널을 열고 `helloworld.hs`가 있는 디렉터리로 이동해 다음 명령을 실행하세요.
 
 ```{.plain}
 $ ghc --make helloworld
@@ -60,19 +60,19 @@ $ ghc --make helloworld
 Linking helloworld ...
 ```
 
-Okay!
-With any luck, you got something like this and now you can run your program by doing `./helloworld`.
+좋습니다!
+운이 좋다면 이와 비슷한 결과를 얻었을 것입니다. 이제 `./helloworld`을 실행해 프로그램을 실행할 수 있습니다.
 
 ```{.haskell:hs}
 $ ./helloworld
 hello, world
 ```
 
-And there we go, our first compiled program that printed out something to the terminal.
-How extraordinarily boring!
+이렇게 터미널에 무언가를 출력하는 첫 번째 컴파일된 프로그램을 작성했습니다.
+정말 대단하게 지루하네요!
 
-Let's examine what we wrote.
-First, let's look at the type of the function `putStrLn`.
+우리가 작성한 내용을 살펴봅시다.
+먼저 `putStrLn` 함수의 타입을 알아보겠습니다.
 
 ```{.haskell:hs}
 ghci> :t putStrLn
@@ -81,21 +81,21 @@ ghci> :t putStrLn "hello, world"
 putStrLn "hello, world" :: IO ()
 ```
 
-We can read the type of `putStrLn` like this: `putStrLn` takes a string and returns an **I/O action** that has a result type of `()` (i.e. the empty tuple, also known as `unit`).
-An I/O action is something that, when performed, will carry out an action with a side-effect (that's usually either reading from the input or printing stuff to the screen) and will also contain some kind of return value inside it.
-Printing a string to the terminal doesn't really have any kind of meaningful return value, so a dummy value of `()` is used.
+`putStrLn`의 타입은 다음과 같이 읽을 수 있습니다. `putStrLn`은 문자열을 받아 결과 타입이 `()`(빈 튜플이며 `unit`이라고도 함)인 **I/O 동작**을 반환합니다.
+I/O 동작은 실행되면 부수 효과가 있는 어떤 작업(보통 입력을 읽거나 화면에 무언가를 출력하는 작업)을 수행하며, 내부에 어떤 반환값도 담고 있습니다.
+터미널에 문자열을 출력하는 작업에는 딱히 의미 있는 반환값이 없으므로 더미 값 `()`을 사용합니다.
 
 ::: {.hintbox}
-The empty tuple is a value of `()` and it also has a type of `()`.
+빈 튜플은 `()` 값이며 타입도 `()`입니다.
 :::
 
-So, when will an I/O action be performed?
-Well, this is where `main` comes in.
-An I/O action will be performed when we give it a name of `main` and then run our program.
+그렇다면 I/O 동작은 언제 수행될까요?
+이때 `main`이 등장합니다.
+I/O 동작에 `main`이라는 이름을 붙인 다음 프로그램을 실행하면 해당 동작이 수행됩니다.
 
-Having your whole program be just one I/O action seems kind of limiting.
-That's why we can use `do` syntax to glue together several I/O actions into one.
-Take a look at the following example:
+프로그램 전체가 하나의 I/O 동작으로만 이루어진다면 제약이 많은 것처럼 보입니다.
+그래서 `do` 문법을 사용해 여러 I/O 동작을 하나로 합칠 수 있습니다.
+다음 예제를 보세요.
 
 ```{.haskell:hs}
 main = do
@@ -104,21 +104,21 @@ main = do
     putStrLn ("Hey " ++ name ++ ", you rock!")
 ```
 
-Ah, interesting, new syntax!
-And this reads pretty much like an imperative program.
-If you compile it and try it out, it will probably behave just like you expect it to.
-Notice that we said `do` and then we laid out a series of steps, like we would in an imperative program.
-Each of these steps is an I/O action.
-By putting them together with `do` syntax, we glued them into one I/O action.
-The action that we got has a type of `IO ()`, because that's the type of the last I/O action inside.
+아하, 흥미로운 새 문법입니다!
+명령형 프로그램과 매우 비슷하게 읽히네요.
+컴파일해서 실행하면 아마 예상대로 동작할 것입니다.
+`do`를 쓰고 명령형 프로그램에서처럼 일련의 단계들을 나열했다는 점에 주목하세요.
+각 단계는 I/O 동작입니다.
+`do` 문법으로 동작들을 묶어 하나의 I/O 동작으로 합쳤습니다.
+그 결과 동작의 타입은 `IO ()`입니다. 내부 마지막 I/O 동작의 타입이 그렇기 때문입니다.
 
-Because of that, `main` always has a type signature of <code>main :: IO *something*</code>, where <code>*something*</code> is some concrete type.
-By convention, we don't usually specify a type declaration for `main`.
+따라서 `main`은 항상 <code>main :: IO *something*</code> 형태의 타입 시그니처를 가지며, 여기서 <code>*something*</code>은 어떤 구체 타입입니다.
+관례상 일반적으로 `main`의 타입 선언은 생략합니다.
 
-An interesting thing that we haven't met before is the third line, which states `name <- getLine`.
-It looks like it reads a line from the input and stores it into a variable called `name`.
-Does it really?
-Well, let's examine the type of `getLine`.
+아직 만나지 못한 흥미로운 것은 세 번째 줄인 `name <- getLine`입니다.
+입력에서 한 줄을 읽어 `name`이라는 변수에 저장하는 것처럼 보입니다.
+실제로 그럴까요?
+`getLine`의 타입을 살펴봅시다.
 
 ```{.haskell:hs}
 ghci> :t getLine
@@ -127,25 +127,25 @@ getLine :: IO String
 
 ![luggage](assets/images/input-and-output/luggage.png){.left width=204 height=200}
 
-Aha, o-kay.
-`getLine` is an I/O action that contains a result type of `String`.
-That makes sense, because it will wait for the user to input something at the terminal and then that something will be represented as a string.
-So what's up with `name <- getLine` then?
-You can read that piece of code like this: **perform the I/O action `getLine` and then bind its result value to `name`**.
-`getLine` has a type of `IO String`, so `name` will have a type of `String`.
-You can think of an I/O action as a box with little feet that will go out into the real world and do something there (like write some graffiti on a wall) and maybe bring back some data.
-Once it's fetched that data for you, the only way to open the box and get the data inside it is to use the `<-` construct.
-And if we're taking data out of an I/O action, we can only take it out when we're inside another I/O action.
-This is how Haskell manages to neatly separate the pure and impure parts of our code.
-`getLine` is in a sense impure because its result value is not guaranteed to be the same when performed twice.
-That's why it's sort of *tainted* with the `IO` type constructor and we can only get that data out in I/O code.
-And because I/O code is tainted too, any computation that depends on tainted I/O data will have a tainted result.
+아하, 알겠습니다.
+`getLine`은 결과 타입이 `String`인 I/O 동작입니다.
+사용자가 터미널에 무언가를 입력하기를 기다렸다가 그 내용을 문자열로 나타내므로 자연스럽습니다.
+그렇다면 `name <- getLine`은 무엇일까요?
+이 코드는 **I/O 동작 `getLine`을 수행한 다음 결과값을 `name`에 바인딩하라**고 읽을 수 있습니다.
+`getLine`의 타입이 `IO String`이므로 `name`의 타입은 `String`입니다.
+I/O 동작은 작은 발이 달린 상자라고 생각해도 됩니다. 상자가 현실 세계로 나가 무언가를 수행하고(벽에 낙서하는 일처럼) 데이터를 가지고 돌아올 수도 있습니다.
+데이터를 가져오고 나면 상자를 열고 내부 데이터를 꺼낼 방법은 `<-` 구문을 사용하는 것입니다.
+I/O 동작에서 데이터를 꺼내려면 다른 I/O 동작 내부에 있어야 합니다.
+하스켈은 이런 방식으로 코드의 순수한 부분과 비순수한 부분을 깔끔하게 분리합니다.
+`getLine`은 두 번 수행할 때 결과값이 같다고 보장할 수 없으므로 어떤 의미에서는 비순수합니다.
+그래서 `IO` 타입 생성자로 일종의 *표식*을 붙이고 I/O 코드 안에서만 데이터를 꺼낼 수 있도록 합니다.
+I/O 코드 자체에도 그 표식이 붙으므로 표식이 붙은 I/O 데이터에 의존하는 모든 계산 결과에도 그 표식이 붙게 됩니다.
 
-When I say *tainted*, I don't mean tainted in such a way that we can never use the result contained in an I/O action ever again in pure code.
-No, we temporarily *un-taint* the data inside an I/O action when we bind it to a name.
-When we do `name <- getLine`, `name` is just a normal string, because it represents what's inside the box.
-We can have a really complicated function that, say, takes your name (a normal string) as a parameter and tells you your fortune and your whole life's future based on your name.
-We can do this:
+*표식*이 붙었다고 해서 I/O 동작에 들어 있는 결과를 순수 코드에서 다시는 사용할 수 없다는 뜻은 아닙니다.
+I/O 동작 안에서 데이터를 이름에 바인딩할 때는 일시적으로 그 표식이 없는 형태로 다룹니다.
+`name <- getLine`을 실행하면 `name`은 상자 안의 값을 나타내므로 그냥 일반 문자열입니다.
+예를 들어 이름(일반 문자열)을 매개변수로 받아 이름에 따라 운세와 인생의 미래를 알려 주는 아주 복잡한 함수를 만들 수 있습니다.
+다음과 같이 할 수 있습니다.
 
 ```{.haskell:hs}
 main = do
@@ -154,27 +154,27 @@ main = do
     putStrLn $ "Read this carefully, because this is your future: " ++ tellFortune name
 ```
 
-and `tellFortune` (or any of the functions it passes `name` to) doesn't have to know anything about I/O, it's just a normal `String -> String` function!
+`tellFortune`(또는 `name`을 전달받는 함수들)는 I/O에 관해 전혀 알 필요가 없습니다. 그냥 일반적인 `String -> String` 함수일 뿐입니다!
 
-Take a look at this piece of code.
-Is it valid?
+다음 코드를 살펴보세요.
+유효한 코드일까요?
 
 ```{.haskell:hs}
 nameTag = "Hello, my name is " ++ getLine
 ```
 
-If you said no, go eat a cookie.
-If you said yes, drink a bowl of molten lava.
-Just kidding, don't!
-The reason that this doesn't work is that `++` requires both its parameters to be lists over the same type.
-The left parameter has a type of `String` (or `[Char]` if you will), whilst `getLine` has a type of `IO String`.
-You can't concatenate a string and an I/O action.
-We first have to get the result out of the I/O action to get a value of type `String` and the only way to do that is to say something like `name <- getLine` inside some other I/O action.
-If we want to deal with impure data, we have to do it in an impure environment.
-So the taint of impurity spreads around much like the undead scourge and it's in our best interest to keep the I/O parts of our code as small as possible.
+아니라고 답했다면 쿠키를 하나 드세요.
+그렇다고 답했다면 용암 한 그릇을 마시세요.
+농담입니다. 그러면 안 됩니다!
+이 코드가 동작하지 않는 이유는 `++`의 매개변수 둘 다 같은 타입의 원소들을 담은 리스트여야 하기 때문입니다.
+왼쪽 매개변수의 타입은 `String`(또는 `[Char]`)이지만 `getLine`의 타입은 `IO String`입니다.
+문자열과 I/O 동작을 연결할 수는 없습니다.
+먼저 I/O 동작에서 결과를 꺼내 `String` 타입의 값을 얻어야 합니다. 다른 I/O 동작 안에서 `name <- getLine`처럼 작성하는 것이 그 방법입니다.
+비순수한 데이터를 다루려면 비순수한 환경에서 처리해야 합니다.
+이처럼 비순수성의 표식은 전염병처럼 퍼지므로 코드에서 I/O 부분을 가능한 한 작게 유지하는 것이 좋습니다.
 
-Every I/O action that gets performed has a result encapsulated within it.
-That's why our previous example program could also have been written like this:
+수행되는 모든 I/O 동작은 결과를 내부에 품고 있습니다.
+그래서 이전 예제 프로그램을 다음과 같이 작성할 수도 있었습니다.
 
 ```{.haskell:hs}
 main = do
@@ -183,46 +183,46 @@ main = do
     putStrLn ("Hey " ++ name ++ ", you rock!")
 ```
 
-However, `foo` would just have a value of `()`, so doing that would be kind of moot.
-Notice that we didn't bind the last `putStrLn` to anything.
-That's because in a `do` block, **the last action cannot be bound to a name** like the first two were.
-We'll see exactly why that is so a bit later when we venture off into the world of monads.
-For now, you can think of it in the way that the `do` block automatically extracts the value from the last action and binds it to its own result.
+하지만 `foo`의 값은 그냥 `()`이므로 그렇게 하는 것은 별 의미가 없습니다.
+마지막 `putStrLn`은 아무것에도 바인딩하지 않았다는 점에 주목하세요.
+`do` 블록에서는 **마지막 동작을 앞의 두 동작처럼 이름에 바인딩할 수 없기** 때문입니다.
+나중에 모나드의 세계로 들어갈 때 정확한 이유를 알게 될 것입니다.
+지금은 `do` 블록이 마지막 동작에서 값을 자동으로 꺼내 자체 결과로 삼는다고 생각하세요.
 
-Except for the last line, every line in a `do` block that doesn't bind can also be written with a bind.
-So `putStrLn "BLAH"` can be written as `_ <- putStrLn "BLAH"`.
-But that's useless, so we leave out the `<-` for I/O actions that don't contain an important result, like <code>putStrLn *something*</code>.
+마지막 줄을 제외하면 `do` 블록에서 바인딩이 없는 모든 줄은 바인딩을 사용해 쓸 수도 있습니다.
+따라서 `putStrLn "BLAH"`을 `_ <- putStrLn "BLAH"`으로 쓸 수 있습니다.
+하지만 쓸모없으므로 <code>putStrLn *something*</code>처럼 중요한 결과가 없는 I/O 동작에는 `<-`를 생략합니다.
 
-Beginners sometimes think that doing
+초보자는 때때로 다음과 같이 작성하면
 
 ```{.haskell:hs}
 name = getLine
 ```
 
-will read from the input and then bind the value of that to `name`.
-Well, it won't, all this does is give the `getLine` I/O action a different name called, well, `name`.
-Remember, to get the value out of an I/O action, you have to perform it inside another I/O action by binding it to a name with `<-`.
+입력에서 읽은 값을 `name`에 바인딩한다고 생각합니다.
+하지만 그렇지 않습니다. 이 코드는 `getLine` I/O 동작에 `name`이라는 다른 이름을 붙일 뿐입니다.
+I/O 동작에서 값을 꺼내려면 다른 I/O 동작 안에서 `<-`를 이용해 이름에 바인딩하며 해당 동작을 수행해야 한다는 점을 기억하세요.
 
-I/O actions will only be performed when they are given a name of `main` or when they're inside a bigger I/O action that we composed with a `do` block.
-We can also use a `do` block to glue together a few I/O actions and then we can use that I/O action in another `do` block and so on.
-Either way, they'll be performed only if they eventually fall into `main`.
+I/O 동작은 `main`이라는 이름을 얻거나 `do` 블록으로 합성된 더 큰 I/O 동작 안에 있을 때만 수행됩니다.
+`do` 블록으로 몇 개의 I/O 동작을 합친 다음 그 동작을 또 다른 `do` 블록에서 사용할 수도 있습니다.
+어느 경우든 최종적으로 `main`에 포함될 때만 수행됩니다.
 
-Oh, right, there's also one more case when I/O actions will be performed.
-When we type out an I/O action in GHCi and press return, it will be performed.
+아, I/O 동작이 실행되는 경우가 하나 더 있습니다.
+GHCi에서 I/O 동작을 입력하고 엔터를 누르면 수행됩니다.
 
 ```{.haskell:hs}
 ghci> putStrLn "HEEY"
 HEEY
 ```
 
-Even when we just punch out a number or call a function in GHCi and press return, it will evaluate it (as much as it needs) and then call `show` on it and then it will print that string to the terminal using `putStrLn` implicitly.
+GHCi에 단순히 숫자를 입력하거나 함수를 호출한 뒤 엔터를 눌러도 필요한 만큼 평가하고, 결과에 `show`을 호출한 다음 암묵적으로 `putStrLn`을 사용하여 문자열을 터미널에 출력합니다.
 
-Remember `let` bindings?
-If you don't, refresh your memory on them by reading [this section](syntax-in-functions.html#let-it-be).
-They have to be in the form of <code>let *bindings* in *expression*</code>, where <code>*bindings*</code> are names to be given to expressions and <code>*expression*</code> is the expression that is to be evaluated that sees them.
-We also said that in list comprehensions and in GHCi, the `in` part isn't needed.
-Well, you can use them in `do` blocks pretty much the same way.
-Check this out:
+`let` 바인딩을 기억하나요?
+기억나지 않는다면 [this section](syntax-in-functions.html#let-it-be)을 읽고 기억을 되살려 보세요.
+형식은 <code>let *bindings* in *expression*</code>입니다. 여기서 <code>*bindings*</code>는 표현식들에 붙일 이름들이고 <code>*expression*</code>은 그 이름들을 참조할 수 있는 평가 대상 표현식입니다.
+리스트 컴프리헨션과 GHCi에서는 `in` 부분이 필요하지 않다고도 말했습니다.
+`do` 블록에서는 거의 같은 방식으로 사용할 수 있습니다.
+다음 예제를 보세요.
 
 ```{.haskell:hs}
 import Data.Char
@@ -237,22 +237,22 @@ main = do
     putStrLn $ "hey " ++ bigFirstName ++ " " ++ bigLastName ++ ", how are you?"
 ```
 
-See how the I/O actions in the `do` block are lined up?
-Also notice how the `let` is lined up with the I/O actions and the names of the `let` are lined up with each other?
-That's good practice, because indentation is important in Haskell.
-Now, we did `map toUpper firstName`, which turns something like `"John"` into a much cooler string like `"JOHN"`.
-We bound that uppercased string to a name and then used it in a string later on that we printed to the terminal.
+`do` 블록의 I/O 동작들이 같은 들여쓰기로 정렬되어 있는 것이 보이나요?
+`let`도 I/O 동작들과 정렬되어 있고 `let`에 있는 이름들끼리도 정렬되어 있습니다.
+하스켈은 들여쓰기가 중요하기 때문에 좋은 습관입니다.
+여기서 `map toUpper firstName`을 실행하여 `"John"` 같은 문자열을 `"JOHN"` 같은 훨씬 멋진 문자열로 바꿨습니다.
+대문자로 바뀐 문자열을 이름에 바인딩한 다음 나중에 터미널에 출력할 문자열에서 사용했습니다.
 
-You may be wondering when to use `<-` and when to use `let` bindings?
-Well, remember, `<-` is (for now) for performing I/O actions and binding their results to names.
-`map toUpper firstName`, however, isn't an I/O action.
-It's a pure expression in Haskell.
-So use `<-` when you want to bind results of I/O actions to names and you can use `let` bindings to bind pure expressions to names.
-Had we done something like `let firstName = getLine`, we would have just called the `getLine` I/O action a different name and we'd still have to run it through a `<-` to perform it.
+언제 `<-`를 쓰고 언제 `let` 바인딩을 사용해야 하는지 궁금할 수 있습니다.
+`<-`는 (지금으로서는) I/O 동작을 수행하고 그 결과를 이름에 바인딩하는 것임을 기억하세요.
+하지만 `map toUpper firstName`은 I/O 동작이 아닙니다.
+하스켈의 순수 표현식입니다.
+그러므로 I/O 동작의 결과를 이름에 바인딩하려면 `<-`를, 순수 표현식을 이름에 바인딩하려면 `let` 바인딩을 쓰세요.
+`let firstName = getLine`처럼 했다면 `getLine` I/O 동작에 다른 이름을 붙인 것뿐이며 실제로 수행하려면 여전히 `<-`를 통해야 합니다.
 
-Now we're going to make a program that continuously reads a line and prints out the same line with the words reversed.
-The program's execution will stop when we input a blank line.
-This is the program:
+이제 계속 한 줄을 읽고 각 단어의 순서가 아니라 단어 안의 철자 순서를 뒤집어 같은 줄을 출력하는 프로그램을 만들겠습니다.
+빈 줄을 입력하면 프로그램 실행이 멈춥니다.
+프로그램은 다음과 같습니다.
 
 ```{.haskell:hs}
 main = do
@@ -267,28 +267,28 @@ reverseWords :: String -> String
 reverseWords = unwords . map reverse . words
 ```
 
-To get a feel of what it does, you can run it before we go over the code.
+코드를 살펴보기 전에 실행해 보면 무슨 일을 하는지 감을 잡을 수 있습니다.
 
 ::: {.hintbox}
-**Pro tip**: To run a program you can either compile it and then run the produced executable file by doing `ghc --make helloworld` and then `./helloworld` or you can use the `runhaskell` command like so: `runhaskell helloworld.hs` and your program will be executed on the fly.
+**유용한 팁**: 프로그램을 실행하려면 `ghc --make helloworld`으로 컴파일한 후 `./helloworld`으로 생성된 실행 파일을 실행하거나, `runhaskell` 명령을 `runhaskell helloworld.hs`처럼 사용하여 즉시 프로그램을 실행할 수 있습니다.
 :::
 
-First, let's take a look at the `reverseWords` function.
-It's just a normal function that takes a string like `"hey there man"` and then calls `words` with it to produce a list of words like `["hey","there","man"]`.
-Then we map `reverse` on the list, getting `["yeh","ereht","nam"]` and then we put that back into one string by using `unwords` and the final result is `"yeh ereht nam"`.
-See how we used function composition here.
-Without function composition, we'd have to write something like `reverseWords st = unwords (map reverse (words st))`.
+먼저 `reverseWords` 함수를 살펴봅시다.
+`"hey there man"` 같은 문자열을 받아 `words`를 호출하고 `["hey","there","man"]` 같은 단어들의 리스트를 만드는 일반 함수입니다.
+그런 다음 리스트에 `reverse`를 매핑해 `["yeh","ereht","nam"]`를 얻고, `unwords`를 이용해 다시 하나의 문자열로 합치면 최종적으로 `"yeh ereht nam"`을 얻습니다.
+여기서 함수 합성을 어떻게 사용했는지 보세요.
+함수 합성 없이 작성한다면 `reverseWords st = unwords (map reverse (words st))`처럼 작성했어야 합니다.
 
-What about `main`?
-First, we get a line from the terminal by performing `getLine` call that line `line`.
-And now, we have a conditional expression.
-Remember that in Haskell, every `if` must have a corresponding `else` because every expression has to have some sort of value.
-We make the `if` so that when a condition is true (in our case, the line that we entered is blank), we perform one I/O action and when it isn't, the I/O action under the `else` is performed.
-That's why in an I/O `do` block, `if`s have to have a form of <code>if *condition* then *I/O action* else *I/O action*.</code>
+`main`은 어떨까요?
+먼저 `getLine`을 수행해 터미널에서 한 줄을 읽고 그 줄을 `line`이라고 명명합니다.
+이제 조건 표현식이 나옵니다.
+하스켈에서는 모든 표현식이 어떤 값을 가져야 하므로 모든 `if`에 대응하는 `else`가 필요하다는 점을 기억하세요.
+조건이 참일 때(이 경우 입력한 줄이 비어 있을 때) 한 I/O 동작을 수행하고, 거짓일 때 `else` 아래의 I/O 동작을 수행하도록 `if`를 만듭니다.
+그렇기 때문에 I/O `do` 블록의 `if`는 <code>if *condition* then *I/O action* else *I/O action*.</code> 형태여야 합니다.
 
-Let's first take a look at what happens under the `else` clause.
-Because, we have to have exactly one I/O action after the `else`, we use a `do` block to glue together two I/O actions into one.
-You could also write that part out as:
+먼저 `else` 절 아래에서 일어나는 일을 살펴봅시다.
+`else` 뒤에는 정확히 하나의 I/O 동작이 있어야 하므로 `do` 블록을 사용해 두 I/O 동작을 하나로 합칩니다.
+그 부분을 다음과 같이 작성할 수도 있습니다.
 
 ```{.haskell:hs}
 else (do
@@ -296,30 +296,30 @@ else (do
     main)
 ```
 
-This makes it more explicit that the `do` block can be viewed as one I/O action, but it's uglier.
-Anyway, inside the `do` block, we call `reverseWords` on the line that we got from `getLine` and then print that out to the terminal.
-After that, we just perform `main`.
-It's called recursively and that's okay, because `main` is itself an I/O action.
-So in a sense, we go back to the start of the program.
+이렇게 하면 `do` 블록이 하나의 I/O 동작임이 더 명확해지지만 보기 좋지 않습니다.
+어쨌든 `do` 블록 내부에서는 `getLine`에서 읽어 온 줄에 `reverseWords`을 호출한 다음 결과를 터미널에 출력합니다.
+그 후에는 `main`을 수행합니다.
+재귀적으로 호출되지만 `main` 자체가 I/O 동작이므로 괜찮습니다.
+따라서 어떤 의미에서는 프로그램의 시작으로 돌아갑니다.
 
-Now what happens when `null line` holds true?
-What's after the `then` is performed in that case.
-If we look up, we'll see that it says `then return ()`.
-If you've done imperative languages like C, Java or Python, you're probably thinking that you know what this `return` does and chances are you've already skipped this really long paragraph.
-Well, here's the thing: **the `return` in Haskell is really nothing like the `return` in most other languages!**
-It has the same name, which confuses a lot of people, but in reality it's quite different.
-In imperative languages, `return` usually ends the execution of a method or subroutine and makes it report some sort of value to whoever called it.
-In Haskell (in I/O actions specifically), it makes an I/O action out of a pure value.
-If you think about the box analogy from before, it takes a value and wraps it up in a box.
-The resulting I/O action doesn't actually do anything, it just has that value encapsulated as its result.
-So in an I/O context, `return "haha"` will have a type of `IO String`.
-What's the point of just transforming a pure value into an I/O action that doesn't do anything?
-Why taint our program with `IO` more than it has to be?
-Well, we needed some I/O action to carry out in the case of an empty input line.
-That's why we just made a bogus I/O action that doesn't do anything by writing `return ()`.
+그렇다면 `null line`이 참이면 어떻게 될까요?
+그 경우 `then` 뒤에 있는 동작이 수행됩니다.
+위 코드를 보면 `then return ()`이라고 쓰여 있습니다.
+C, 자바, 파이썬 같은 명령형 언어를 사용한 적이 있다면 아마 이 `return`가 무엇을 하는지 이미 안다고 생각하여 이 아주 긴 단락을 건너뛰었을지도 모릅니다.
+그런데 중요한 점은 **하스켈의 `return`은 대부분 다른 언어의 `return`과 전혀 다르다는 것입니다!**
+이름이 같아서 많은 사람이 혼란스러워하지만 실제로는 상당히 다릅니다.
+명령형 언어에서 `return`은 보통 메서드나 서브루틴의 실행을 종료하고 호출자에게 값을 반환합니다.
+하스켈에서는(특히 I/O 동작에서) 순수한 값으로부터 I/O 동작을 만듭니다.
+앞서 살펴본 상자 비유를 떠올리면 값을 받아 상자로 감싸는 것입니다.
+결과로 얻는 I/O 동작은 실제로 아무것도 하지 않고 그 값을 결과로 담고 있을 뿐입니다.
+따라서 I/O 문맥에서 `return "haha"`의 타입은 `IO String`입니다.
+순수한 값을 아무 일도 하지 않는 I/O 동작으로 바꾸는 이유가 무엇일까요?
+왜 프로그램에 필요 이상으로 `IO` 표식을 붙일까요?
+빈 입력 줄일 때 수행할 I/O 동작이 필요했기 때문입니다.
+그래서 `return ()`을 작성해 아무 일도 하지 않는 I/O 동작을 만들었습니다.
 
-Using `return` doesn't cause the I/O `do` block to end in execution or anything like that.
-For instance, this program will quite happily carry out all the way to the last line:
+`return`을 사용한다고 해서 I/O `do` 블록의 실행이 종료되는 것은 아닙니다.
+예를 들어 다음 프로그램은 마지막 줄까지 문제없이 실행됩니다.
 
 ```{.haskell:hs}
 main = do
@@ -331,8 +331,8 @@ main = do
     putStrLn line
 ```
 
-All these `return`s do is that they make I/O actions that don't really do anything except have an encapsulated result and that result is thrown away because it isn't bound to a name.
-We can use `return` in combination with `<-` to bind stuff to names.
+이 `return`들은 결과를 담고 있으면서 실제로 아무 일도 하지 않는 I/O 동작을 만들 뿐이며, 이름에 바인딩하지 않았으므로 결과는 버려집니다.
+`return`과 `<-`를 조합하면 값을 이름에 바인딩할 수 있습니다.
 
 ```{.haskell:hs}
 main = do
@@ -341,9 +341,9 @@ main = do
     putStrLn $ a ++ " " ++ b
 ```
 
-So you see, `return` is sort of the opposite to `<-`.
-While `return` takes a value and wraps it up in a box, `<-` takes a box (and performs it) and takes the value out of it, binding it to a name.
-But doing this is kind of redundant, especially since you can use `let` bindings in `do` blocks to bind to names, like so:
+보시다시피 `return`은 `<-`와 어느 정도 반대입니다.
+`return`은 값을 받아 상자로 감싸지만, `<-`는 상자를 받아(동작을 수행하고) 값을 꺼내 이름에 바인딩합니다.
+하지만 이렇게 하는 것은 다소 불필요합니다. 특히 `do` 블록에서 `let` 바인딩으로 다음과 같이 이름에 바인딩할 수 있으니까요.
 
 ```{.haskell:hs}
 main = do
@@ -352,17 +352,17 @@ main = do
     putStrLn $ a ++ " " ++ b
 ```
 
-When dealing with I/O `do` blocks, we mostly use `return` either because we need to create an I/O action that doesn't do anything or because we don't want the I/O action that's made up from a `do` block to have the result value of its last action, but we want it to have a different result value, so we use `return` to make an I/O action that always has our desired result contained and we put it at the end.
+I/O `do` 블록을 다룰 때 `return`은 주로 아무것도 하지 않는 I/O 동작을 만들어야 하거나, `do` 블록으로 만든 I/O 동작의 결과가 마지막 동작의 결과값과 달라야 할 때 사용합니다. 이 경우 `return`을 이용해 원하는 결과를 담은 I/O 동작을 만들고 맨 끝에 넣습니다.
 
 ::: {.hintbox}
-A `do` block can also have just one I/O action.
-In that case, it's the same as just writing the I/O action.
-Some people would prefer writing `then do return ()` in this case because the `else` also has a `do`.
+`do` 블록에는 I/O 동작 하나만 들어갈 수도 있습니다.
+이 경우 해당 I/O 동작만 작성하는 것과 같습니다.
+이 사례에서는 `else`에도 `do`가 있기 때문에 `then do return ()`이라고 쓰는 편을 선호하는 사람도 있습니다.
 :::
 
-Before we move on to files, let's take a look at some functions that are useful when dealing with I/O.
+파일로 넘어가기 전에 I/O를 다룰 때 유용한 함수 몇 가지를 살펴봅시다.
 
-`putStr`{.label .function} is much like `putStrLn` in that it takes a string as a parameter and returns an I/O action that will print that string to the terminal, only `putStr` doesn't jump into a new line after printing out the string while `putStrLn` does.
+`putStr`{.label .function}은 문자열을 매개변수로 받아 그 문자열을 터미널에 출력할 I/O 동작을 반환한다는 점에서 `putStrLn`과 매우 비슷합니다. 다만 `putStr`은 문자를 출력한 다음 새 줄로 넘어가지 않고 `putStrLn`은 새 줄로 넘어갑니다.
 
 ```{.haskell:hs}
 main = do   putStr "Hey, "
@@ -375,10 +375,10 @@ $ runhaskell putstr_test.hs
 Hey, I'm Andy!
 ```
 
-Its type signature is `putStr :: String -> IO ()`, so the result encapsulated within the resulting I/O action is the unit.
-A dud value, so it doesn't make sense to bind it.
+타입 시그니처는 `putStr :: String -> IO ()`이므로 결과 I/O 동작 내부의 값은 유닛입니다.
+의미 없는 값이므로 바인딩해 봐야 소용없습니다.
 
-`putChar`{.label .function} takes a character and returns an I/O action that will print it out to the terminal.
+`putChar`{.label .function}는 문자 하나를 받아 터미널에 출력할 I/O 동작을 반환합니다.
 
 ```{.haskell:hs}
 main = do   putChar 't'
@@ -391,9 +391,9 @@ $ runhaskell putchar_test.hs
 teh
 ```
 
-`putStr` is actually defined recursively with the help of `putChar`.
-The edge condition of `putStr` is the empty string, so if we're printing an empty string, just return an I/O action that does nothing by using `return ()`.
-If it's not empty, then print the first character of the string by doing `putChar` and then print the remainder using `putStr` recursively.
+`putStr`은 실제로 `putChar`의 도움을 받아 재귀적으로 정의됩니다.
+`putStr`의 경계 조건은 빈 문자열입니다. 빈 문자열을 출력할 때는 `return ()`을 사용해 아무 일도 하지 않는 I/O 동작을 반환합니다.
+비어 있지 않다면 `putChar`로 문자열의 첫 문자를 출력하고 재귀적으로 `putStr`을 이용해 나머지를 출력합니다.
 
 ```{.haskell:hs}
 putStr :: String -> IO ()
@@ -403,13 +403,13 @@ putStr (x:xs) = do
     putStr xs
 ```
 
-See how we can use recursion in I/O, just like we can use it in pure code.
-Just like in pure code, we define the edge case and then think what the result actually is.
-It's an action that first outputs the first character and then outputs the rest of the string.
+순수 코드에서처럼 I/O에서도 재귀를 사용할 수 있음을 보세요.
+순수 코드와 마찬가지로 경계 사례를 정의한 다음 실제 결과가 무엇인지 생각합니다.
+첫 번째 문자를 출력하고 이어서 문자열의 나머지를 출력하는 동작입니다.
 
-`print`{.label .function} takes a value of any type that's an instance of `Show` (meaning that we know how to represent it as a string), calls `show` with that value to stringify it and then outputs that string to the terminal.
-Basically, it's just `putStrLn . show`.
-It first runs `show` on a value and then feeds that to `putStrLn`, which returns an I/O action that will print out our value.
+`print`{.label .function}는 `Show`의 인스턴스인 임의 타입의 값(문자열로 표현하는 방법을 아는 값)을 받아 `show`를 호출하여 문자열로 바꾼 다음 터미널에 출력합니다.
+기본적으로 `putStrLn . show`일 뿐입니다.
+먼저 값에 `show`를 실행한 다음 그 결과를 `putStrLn`에 전달하여 값을 출력할 I/O 동작을 반환합니다.
 
 ```{.haskell:hs}
 main = do   print True
@@ -428,9 +428,9 @@ True
 [3,4,3]
 ```
 
-As you can see, it's a very handy function.
-Remember how we talked about how I/O actions are performed only when they fall into `main` or when we try to evaluate them in the GHCi prompt?
-When we type out a value (like `3` or `[1,2,3]`) and press the return key, GHCi actually uses `print` on that value to display it on our terminal!
+보시다시피 아주 편리한 함수입니다.
+I/O 동작은 `main`에 포함되거나 GHCi 프롬프트에서 평가하려 할 때만 수행된다고 설명했던 것을 기억하나요?
+`3`이나 `[1,2,3]` 같은 값을 입력하고 엔터를 누르면 GHCi는 실제로 그 값에 `print`를 사용하여 터미널에 표시합니다!
 
 ```{.haskell:hs}
 ghci> 3
@@ -443,11 +443,11 @@ ghci> print (map (++"!") ["hey","ho","woo"])
 ["hey!","ho!","woo!"]
 ```
 
-When we want to print out strings, we usually use `putStrLn` because we don't want the quotes around them, but for printing out values of other types to the terminal, `print` is used the most.
+문자열을 출력하려 할 때는 따옴표를 함께 출력하고 싶지 않으므로 일반적으로 `putStrLn`을 쓰지만 다른 타입의 값을 터미널에 출력할 때는 `print`를 가장 많이 사용합니다.
 
-`getChar`{.function .label} is an I/O action that reads a character from the input.
-Thus, its type signature is `getChar :: IO Char`, because the result contained within the I/O action is a `Char`.
-Note that due to buffering, reading of the characters won't actually happen until the user mashes the return key.
+`getChar`{.function .label}는 입력에서 문자 하나를 읽는 I/O 동작입니다.
+I/O 동작 내부의 결과가 `Char`이므로 타입 시그니처는 `getChar :: IO Char`입니다.
+버퍼링 때문에 사용자가 엔터를 누르기 전까지는 실제로 문자를 읽지 않는다는 점에 주의하세요.
 
 ```{.haskell:hs}
 main = do
@@ -459,10 +459,10 @@ main = do
         else return ()
 ```
 
-This program looks like it should read a character and then check if it's a space.
-If it is, halt execution and if it isn't, print it to the terminal and then do the same thing all over again.
-Well, it kind of does, only not in the way you might expect.
-Check this out:
+이 프로그램은 문자를 읽고 공백인지 확인하는 것처럼 보입니다.
+공백이라면 실행을 중단하고 아니라면 터미널에 출력한 후 같은 일을 다시 반복합니다.
+대체로 그렇게 동작하지만 예상한 방식과는 조금 다릅니다.
+다음을 보세요.
 
 ```{.plain}
 $ runhaskell getchar_test.hs
@@ -470,18 +470,18 @@ hello sir
 hello
 ```
 
-The second line is the input.
-We input `hello sir` and then press return.
-Due to buffering, the execution of the program will begin only when after we've hit return and not after every inputted character.
-But once we press return, it acts on what we've been putting in so far.
-Try playing with this program to get a feel for it!
+두 번째 줄이 입력입니다.
+`hello sir`를 입력한 뒤 엔터를 누릅니다.
+버퍼링 때문에 문자를 입력할 때마다 실행되는 것이 아니라 엔터를 누른 후에야 프로그램 실행이 시작됩니다.
+하지만 일단 엔터를 누르면 지금까지 입력한 내용을 처리합니다.
+이 프로그램을 가지고 놀면서 감을 잡아 보세요!
 
-The `when`{.label .function} function is found in `Control.Monad` (to get access to it, do `import Control.Monad`).
-It's interesting because in a `do` block it looks like a control flow statement, but it's actually a normal function.
-It takes a boolean value and an I/O action.
-If that boolean value is `True`, it returns the same I/O action that we supplied to it.
-However, if it's `False`, it returns the `return ()`, action, so an I/O action that doesn't do anything.
-Here's how we could rewrite the previous piece of code with which we demonstrated `getChar` by using `when`:
+`when`{.label .function} 함수는 `Control.Monad`에 있습니다(사용하려면 `import Control.Monad`를 실행하세요).
+`do` 블록에서는 제어 흐름 문장처럼 보이지만 실제로는 일반 함수라는 점이 흥미롭습니다.
+불리언 값과 I/O 동작을 받습니다.
+불리언 값이 `True`라면 전달한 것과 동일한 I/O 동작을 반환합니다.
+하지만 `False`라면 `return ()` 동작, 즉 아무 일도 하지 않는 I/O 동작을 반환합니다.
+앞서 `getChar`를 설명할 때 사용한 코드를 `when`으로 다시 작성할 수 있습니다.
 
 ```{.haskell:hs}
 import Control.Monad
@@ -493,12 +493,12 @@ main = do
         main
 ```
 
-So as you can see, it's useful for encapsulating the <code>if *something* then do *some I/O action* else return ()</code> pattern.
+보시다시피 <code>if *something* then do *some I/O action* else return ()</code> 패턴을 캡슐화하는 데 유용합니다.
 
-`sequence`{.label .function} takes a list of I/O actions and returns an I/O action that will perform those actions one after the other.
-The result contained in that I/O action will be a list of the results of all the I/O actions that were performed.
-Its type signature is `sequence :: [IO a] -> IO [a]`.
-Doing this:
+`sequence`{.label .function}는 I/O 동작들의 리스트를 받아 그 동작들을 차례로 수행하는 I/O 동작을 반환합니다.
+그 I/O 동작의 결과는 수행된 모든 I/O 동작의 결과들을 담은 리스트입니다.
+타입 시그니처는 `sequence :: [IO a] -> IO [a]`입니다.
+다음과 같이 하는 것은
 
 ```{.haskell:hs}
 main = do
@@ -508,7 +508,7 @@ main = do
     print [a,b,c]
 ```
 
-Is exactly the same as doing this:.
+다음과 똑같습니다.
 
 ```{.haskell:hs}
 main = do
@@ -516,13 +516,13 @@ main = do
     print rs
 ```
 
-So `sequence [getLine, getLine, getLine]` makes an I/O action that will perform `getLine` three times.
-If we bind that action to a name, the result is a list of all the results, so in our case, a list of three things that the user entered at the prompt.
+따라서 `sequence [getLine, getLine, getLine]`은 `getLine`을 세 번 수행하는 I/O 동작을 만듭니다.
+그 동작을 이름에 바인딩하면 모든 결과의 리스트를 갖게 됩니다. 이 경우에는 사용자가 프롬프트에 입력한 세 항목의 리스트입니다.
 
-A common pattern with `sequence` is when we map functions like `print` or `putStrLn` over lists.
-Doing `map print [1,2,3,4]` won't create an I/O action.
-It will create a list of I/O actions, because that's like writing `[print 1, print 2, print 3, print 4]`.
-If we want to transform that list of I/O actions into an I/O action, we have to sequence it.
+`sequence`를 사용하는 흔한 패턴은 `print`나 `putStrLn` 같은 함수를 리스트에 매핑하는 것입니다.
+`map print [1,2,3,4]`를 수행하면 I/O 동작이 만들어지지는 않습니다.
+`[print 1, print 2, print 3, print 4]`라고 작성한 것과 같기 때문에 I/O 동작들의 리스트를 만듭니다.
+I/O 동작들의 리스트를 하나의 I/O 동작으로 바꾸려면 sequence를 사용해야 합니다.
 
 ```{.haskell:hs}
 ghci> sequence (map print [1,2,3,4,5])
@@ -534,15 +534,15 @@ ghci> sequence (map print [1,2,3,4,5])
 [(),(),(),(),()]
 ```
 
-What's with the `[(),(),(),(),()]` at the end?
-Well, when we evaluate an I/O action in GHCi, it's performed and then its result is printed out, unless that result is `()`, in which case it's not printed out.
-That's why evaluating `putStrLn "hehe"` in GHCi just prints out `hehe` (because the contained result in `putStrLn "hehe"` is `()`).
-But when we do `getLine` in GHCi, the result of that I/O action is printed out, because `getLine` has a type of `IO String`.
+맨 끝의 `[(),(),(),(),()]`은 무엇일까요?
+GHCi에서 I/O 동작을 평가할 때 해당 동작을 수행한 후 결과를 출력합니다. 단 결과가 `()`이라면 출력하지 않습니다.
+그래서 GHCi에서 `putStrLn "hehe"`을 평가하면 `hehe`만 출력합니다(`putStrLn "hehe"`이 담고 있는 결과가 `()`이기 때문입니다).
+하지만 GHCi에서 `getLine`을 수행하면 결과도 출력됩니다. `getLine`의 타입은 `IO String`이기 때문입니다.
 
-Because mapping a function that returns an I/O action over a list and then sequencing it is so common, the utility functions `mapM`{.label .function} and `mapM_`{.label .function} were introduced.
-`mapM` takes a function and a list, maps the function over the list and then sequences it.
-`mapM_` does the same, only it throws away the result later.
-We usually use `mapM_` when we don't care what result our sequenced I/O actions have.
+I/O 동작을 반환하는 함수를 리스트에 매핑한 다음 sequence를 사용하는 일이 아주 흔하므로 편의 함수 `mapM`{.label .function}과 `mapM_`{.label .function}가 도입되었습니다.
+`mapM`은 함수와 리스트를 받아 함수를 리스트에 매핑한 뒤 sequence를 적용합니다.
+`mapM_`도 같은 일을 하되 나중에 결과를 버립니다.
+보통 연결한 I/O 동작들의 결과에 관심이 없을 때 `mapM_`를 사용합니다.
 
 ```{.haskell:hs}
 ghci> mapM print [1,2,3]
@@ -556,9 +556,9 @@ ghci> mapM_ print [1,2,3]
 3
 ```
 
-`forever`{.label .function} takes an I/O action and returns an I/O action that just repeats the I/O action it got forever.
-It's located in `Control.Monad`.
-This little program will indefinitely ask the user for some input and spit it back to him, CAPSLOCKED:
+`forever`{.label .function}는 I/O 동작을 받아 전달받은 동작을 영원히 반복하는 I/O 동작을 반환합니다.
+`Control.Monad`에 있습니다.
+다음 작은 프로그램은 사용자에게 무언가를 입력하라고 무한히 요청하고 대문자로 바꿔 돌려줍니다.
 
 ```{.haskell:hs}
 import Control.Monad
@@ -570,10 +570,10 @@ main = forever $ do
     putStrLn $ map toUpper l
 ```
 
-`forM`{.label .function} (located in `Control.Monad`) is like `mapM`, only that it has its parameters switched around.
-The first parameter is the list and the second one is the function to map over that list, which is then sequenced.
-Why is that useful?
-Well, with some creative use of lambdas and `do` notation, we can do stuff like this:
+`forM`{.label .function}(`Control.Monad`에 위치함)은 `mapM`과 비슷하지만 매개변수 순서가 바뀌었습니다.
+첫 매개변수는 리스트이고 두 번째는 그 리스트에 매핑한 뒤 sequence를 적용할 함수입니다.
+왜 유용할까요?
+람다와 `do` 표기법을 창의적으로 사용하면 다음 같은 작업을 할 수 있습니다.
 
 ```{.haskell:hs}
 import Control.Monad
@@ -587,20 +587,20 @@ main = do
     mapM putStrLn colors
 ```
 
-The `(\a -> do ... )` is a function that takes a number and returns an I/O action.
-We have to surround it with parentheses, otherwise the lambda thinks the last two I/O actions belong to it.
-Notice that we do `return color` in the inside `do` block.
-We do that so that the I/O action which the `do` block defines has the result of our color contained within it.
-We actually didn't have to do that, because `getLine` already has that contained within it.
-Doing `color <- getLine` and then `return color` is just unpacking the result from `getLine` and then repackaging it again, so it's the same as just doing `getLine`.
-The `forM` (called with its two parameters) produces an I/O action, whose result we bind to `colors`.
-`colors` is just a normal list that holds strings.
-At the end, we print out all those colors by doing `mapM putStrLn colors`.
+`(\a -> do ... )`은 숫자를 받아 I/O 동작을 반환하는 함수입니다.
+괄호로 감싸야 합니다. 그러지 않으면 람다는 마지막 두 I/O 동작까지 자기에게 속한다고 생각합니다.
+내부 `do` 블록에서 `return color`을 수행한다는 점에 주목하세요.
+이렇게 해서 `do` 블록이 정의하는 I/O 동작이 우리가 입력한 색상을 결과로 담게 합니다.
+실제로는 이렇게 할 필요가 없었습니다. `getLine`가 이미 그 결과를 담고 있기 때문입니다.
+`color <- getLine`을 실행하고 `return color`을 실행하는 것은 `getLine`에서 결과를 꺼낸 다음 다시 감싸는 것뿐이므로 그냥 `getLine`을 수행하는 것과 같습니다.
+두 매개변수로 호출한 `forM`은 I/O 동작을 만들며, 그 결과를 `colors`에 바인딩합니다.
+`colors`는 문자열을 담은 일반 리스트일 뿐입니다.
+마지막에 `mapM putStrLn colors`을 실행하여 모든 색상을 출력합니다.
 
-You can think of `forM` as meaning: make an I/O action for every element in this list.
-What each I/O action will do can depend on the element that was used to make the action.
-Finally, perform those actions and bind their results to something.
-We don't have to bind it, we can also just throw it away.
+`forM`은 리스트의 각 원소에 대한 I/O 동작을 만들라는 뜻으로 생각하면 됩니다.
+각 I/O 동작이 하는 일은 동작을 만드는 데 사용된 원소에 따라 달라질 수 있습니다.
+마지막으로 동작들을 수행하고 결과들을 무언가에 바인딩합니다.
+꼭 바인딩하지 않아도 되며 결과를 그냥 버려도 됩니다.
 
 ```{.plain}
 $ runhaskell form_test.hs
@@ -619,21 +619,21 @@ red
 orange
 ```
 
-We could have actually done that without `forM`, only with `forM` it's more readable.
-Normally we write `forM` when we want to map and sequence some actions that we define there on the spot using `do` notation.
-In the same vein, we could have replaced the last line with `forM colors putStrLn`.
+실제로 `forM` 없이도 같은 작업을 할 수 있었지만 `forM`을 사용하면 더 읽기 쉽습니다.
+보통 `do` 표기법으로 그 자리에서 정의한 동작들을 매핑하고 sequence를 적용하려고 할 때 `forM`을 작성합니다.
+같은 맥락에서 마지막 줄은 `forM colors putStrLn`으로 대체할 수도 있었습니다.
 
-In this section, we learned the basics of input and output.
-We also found out what I/O actions are, how they enable us to do input and output and when they are actually performed.
-To reiterate, I/O actions are values much like any other value in Haskell.
-We can pass them as parameters to functions and functions can return I/O actions as results.
-What's special about them is that if they fall into the `main` function (or are the result in a GHCi line), they are performed.
-And that's when they get to write stuff on your screen or play Yakety Sax through your speakers.
-Each I/O action can also encapsulate a result with which it tells you what it got from the real world.
+이번 절에서는 입출력의 기초를 배웠습니다.
+I/O 동작이 무엇인지, 어떻게 입출력을 가능하게 하는지, 언제 실제로 수행되는지도 알게 되었습니다.
+다시 강조하면 I/O 동작은 하스켈의 다른 값들과 비슷한 값입니다.
+함수의 매개변수로 전달할 수 있고 함수도 결과로 I/O 동작을 반환할 수 있습니다.
+특별한 점은 `main` 함수에 포함되거나 GHCi에서 입력한 줄의 결과가 되면 수행된다는 것입니다.
+그때 화면에 무언가를 쓰거나 스피커에서 Yakety Sax를 재생할 수 있습니다.
+각 I/O 동작은 현실 세계에서 어떤 것을 가져왔는지 알려 줄 결과도 담을 수 있습니다.
 
-Don't think of a function like `putStrLn` as a function that takes a string and prints it to the screen.
-Think of it as a function that takes a string and returns an I/O action.
-That I/O action will, when performed, print beautiful poetry to your terminal.
+`putStrLn` 같은 함수를 문자열을 받아 화면에 출력하는 함수로 생각하지 마세요.
+문자열을 받아 I/O 동작을 반환하는 함수라고 생각하세요.
+그 I/O 동작은 수행될 때 터미널에 아름다운 시를 출력합니다.
 
 ## Files and streams {#files-and-streams}
 
