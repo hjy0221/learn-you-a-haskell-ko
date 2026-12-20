@@ -2,7 +2,7 @@
 
 **[한국어 교재 웹사이트에서 읽기 (GitHub Pages)](https://hjy0221.github.io/learn-you-a-haskell-ko/chapters.html)**
 
-> 번역 진행 중: 현재 1~11장과 FAQ가 한국어로 번역되었으며, 나머지 3장은 영어 원문입니다. 완역이나 감수를 완료한 판본이 아닙니다.
+> 번역 진행 중: 현재 1~12장과 FAQ가 한국어로 번역되었으며, 나머지 2장은 영어 원문입니다. 완역이나 감수를 완료한 판본이 아닙니다.
 
 - 원저자: Miran Lipovača
 - 원본: [Learn You a Haskell — 커뮤니티 판](https://github.com/learnyouahaskell/learnyouahaskell.github.io)
@@ -24,7 +24,7 @@
 - [x] [9. 입출력](source_md/input-and-output.md)
 - [x] [10. 함수형 문제 해결](source_md/functionally-solving-problems.md)
 - [x] [11. 펑터, 애플리케이티브 펑터와 모노이드](source_md/functors-applicative-functors-and-monoids.md)
-- [ ] [12. 모나드 한 줌](source_md/a-fistful-of-monads.md)
+- [x] [12. 모나드 한 줌](source_md/a-fistful-of-monads.md)
 - [ ] [13. 모나드 조금 더](source_md/for-a-few-monads-more.md)
 - [ ] [14. 지퍼](source_md/zippers.md)
 - [x] [FAQ](source_md/faq.md)
