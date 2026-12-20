@@ -5,7 +5,7 @@ title: "함수의 문법"
 
 ## 패턴 매칭 {#pattern-matching}
 
-![four!](assets/images/syntax-in-functions/pattern.png){.right width=162 height=250}
+![넷!](assets/images/syntax-in-functions/pattern.png){.right width=162 height=250}
 
 이번 장에서는 Haskell의 멋진 문법 구조 몇 가지를 다루겠습니다. 먼저 패턴 매칭(pattern matching)부터 시작합니다.
 패턴 매칭은 어떤 데이터가 따라야 할 패턴을 명시한 다음 데이터가 그 패턴에 맞는지 확인하고, 해당 패턴에 따라 데이터를 분해하는 것입니다.
@@ -260,14 +260,14 @@ ghci> capital "Dracula"
 
 ## 가드, 가드! {#guards-guards}
 
-![guards](assets/images/syntax-in-functions/guards.png){.left width=83 height=180}
+![경비원들](assets/images/syntax-in-functions/guards.png){.left width=83 height=180}
 
 패턴이 값이 특정 형태에 부합하는지 확인하고 그 값을 분해하는 방법이라면, 가드(guard)는 값의 어떤 속성(또는 여러 속성)이 참인지 거짓인지 검사하는 방법입니다.
 이는 if 구문과 매우 비슷하게 들리며 실제로 유사합니다.
 하지만 조건이 여러 개 있을 때 가드는 훨씬 읽기 쉽고 패턴과도 잘 어울립니다.
 
 문법을 설명하기보다 바로 가드를 사용한 함수를 만들어 봅시다.
-주어진 [density](https://en.wikipedia.org/wiki/Density)에 따라 다르게 응답하는 단순한 함수를 만들겠습니다.
+주어진 [밀도](https://en.wikipedia.org/wiki/Density)에 따라 다르게 응답하는 단순한 함수를 만들겠습니다.
 밀도(또는 비질량)는 어떤 물질의 단위 부피당 질량입니다(여기서는 리터당 그램).
 공기의 밀도가 1.2g/L이므로 어떤 물질의 밀도가 1.2보다 작다면 공기 중에 떠오릅니다.
 물의 밀도인 1000g/L보다 크다면 물에 가라앉습니다.
@@ -367,7 +367,7 @@ GT
 때로는 그런 방식이 더 읽기 쉽습니다.
 :::
 
-## Where!? {#where}
+## 어디에? (Where!?) {#where}
 
 앞 절에서 밀도를 계산하고 그에 따라 응답하는 함수를 다음과 같이 정의했습니다:
 
@@ -454,7 +454,7 @@ calcDensities xs = [density m v | (m, v) <- xs]
 `where` 바인딩은 중첩할 수도 있습니다.
 함수를 만들고 그 `where` 블록에 보조 함수를 정의한 다음, 그 보조 함수들에도 각각 자신의 `where` 블록에 보조 함수를 만들어 주는 것은 일반적인 관용구입니다.
 
-## Let it be {#let-it-be}
+## 그대로 두세요 (Let it be) {#let-it-be}
 
 `where` 바인딩과 매우 비슷한 것이 `let` 바인딩입니다.
 `where` 바인딩은 함수 끝에서 변수에 값을 바인딩할 수 있게 하는 문법 구조이며, 모든 가드를 포함해 함수 전체에서 그 변수를 볼 수 있습니다.
@@ -471,7 +471,7 @@ cylinder r h =
     in  sideArea + 2 * topArea
 ```
 
-![let it be](assets/images/syntax-in-functions/letitbe.png){.right width=215 height=240}
+![그대로 두세요](assets/images/syntax-in-functions/letitbe.png){.right width=215 height=240}
 
 형태는 `let <bindings> in <expression>`입니다.
 `let` 부분에서 정의한 이름은 `in` 부분 뒤의 표현식에서 접근할 수 있습니다.
@@ -571,7 +571,7 @@ ghci> boot
 
 ## Case 표현식 {#case-expressions}
 
-![case](assets/images/syntax-in-functions/case.png){.right width=185 height=164}
+![상자](assets/images/syntax-in-functions/case.png){.right width=185 height=164}
 
 많은 명령형 언어(C, C++, Java 등)에 case 문법이 있습니다. 그런 언어로 프로그래밍해 보았다면 아마 이것이 무엇인지 알 것입니다.
 어떤 변수를 가져와 그 변수의 특정 값에 대응하는 코드 블록을 실행하고, 대응할 case를 설정하지 않은 값의 경우에 대비해 모든 경우를 처리하는 코드 블록도 포함하는 것입니다.
