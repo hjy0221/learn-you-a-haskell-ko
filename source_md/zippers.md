@@ -3,7 +3,7 @@ chapter: 14
 title: "지퍼"
 ---
 
-![hi im chet](assets/images/zippers/60sdude.png){.right width=122 height=407}
+![안녕, 나는 쳇이야](assets/images/zippers/60sdude.png){.right width=122 height=407}
 
 하스켈의 순수성은 여러 가지 이점을 가져다주지만, 어떤 문제는 비순수 언어와 다른 방식으로 접근해야 합니다.
 참조 투명성 때문에 하스켈에서 두 값이 같은 것을 나타낸다면 어느 쪽을 사용해도 마찬가지입니다.
@@ -62,7 +62,7 @@ freeTree =
 
 이 트리를 그림으로 나타내면 다음과 같습니다:
 
-![polly says her back hurts](assets/images/zippers/pollywantsa.png){.center width=780 height=504}
+![폴리가 허리가 아프다고 하네요](assets/images/zippers/pollywantsa.png){.center width=780 height=504}
 
 트리에 있는 `W`이 보이나요?
 이를 `P`로 바꾸고 싶다고 합시다.
@@ -136,7 +136,7 @@ ghci> elemAt [R,L] newTree
 
 ## 빵 부스러기의 흔적 {#a-trail-of-breadcrumbs}
 
-![whoop dee doo](assets/images/zippers/bread.png){.right width=321 height=250}
+![야호](assets/images/zippers/bread.png){.right width=321 height=250}
 
 좋습니다. 서브트리에 초점을 맞추기 위해 항상 트리의 루트에서 따라가는 방향 리스트보다 나은 방법을 원합니다.
 트리의 루트에서 시작하여 왼쪽 또는 오른쪽으로 한 걸음씩 움직이고 빵 부스러기를 남겨 두면 도움이 될까요?
@@ -172,7 +172,7 @@ ghci> goLeft (goRight (freeTree, []))
 (Node 'W' (Node 'C' Empty Empty) (Node 'R' Empty Empty),[L,R])
 ```
 
-![almostthere](assets/images/zippers/almostzipper.png){.left width=399 height=224}
+![거의 다 왔어요](assets/images/zippers/almostzipper.png){.left width=399 height=224}
 
 좋습니다. 이제 루트에 `'W'`, 왼쪽 서브트리의 루트에 `'C'`, 오른쪽 서브트리의 루트에 `'R'`이 있는 트리를 얻었습니다.
 먼저 오른쪽, 다음 왼쪽으로 갔으므로 빵 부스러기는 `[L,R]`입니다.
@@ -258,7 +258,7 @@ goUp (t, LeftCrumb x r:bs) = (Node x t r, bs)
 goUp (t, RightCrumb x l:bs) = (Node x l t, bs)
 ```
 
-![asstronaut](assets/images/zippers/asstronaut.png){.left width=511 height=433}
+![우주비행사 말장난](assets/images/zippers/asstronaut.png){.left width=511 height=433}
 
 트리 `t`에 초점을 맞추고 있으며 가장 최근 `Crumb`이 무엇인지 확인합니다.
 `LeftCrumb`이라면 우리 트리 `t`가 왼쪽 서브트리인 새 트리를 구성하고 방문하지 않았던 오른쪽 서브트리와 원소에 관한 정보로 `Node`의 나머지를 채웁니다.
@@ -359,13 +359,13 @@ topMost z = topMost (goUp z)
 
 지퍼는 거의 모든 자료구조에 사용할 수 있으므로 리스트의 부분 리스트에 초점을 맞추는 데도 사용할 수 있다는 것은 놀랍지 않습니다.
 리스트는 트리와 상당히 비슷합니다. 트리의 노드에는 원소(또는 원소가 없음)와 여러 서브트리가 있는 반면 리스트의 노드에는 원소 하나와 부분 리스트 하나만 있습니다.
-우리가 [implemented our own lists](making-our-own-types-and-typeclasses.html#recursive-data-structures)을 했을 때 자료형을 다음과 같이 정의했습니다:
+우리가 [자체 리스트를 구현](making-our-own-types-and-typeclasses.html#recursive-data-structures)했을 때 자료형을 다음과 같이 정의했습니다:
 
 ```{.haskell:hs}
 data List a = Empty | Cons a (List a) deriving (Show, Read, Eq, Ord)
 ```
 
-![the best damn thing](assets/images/zippers/picard.png){.right width=355 height=380}
+![정말 최고인 것](assets/images/zippers/picard.png){.right width=355 height=380}
 
 이것을 이진 트리의 정의와 비교하면 각 노드에 서브트리가 하나뿐인 트리로 리스트를 볼 수 있다는 것을 쉽게 이해할 수 있습니다.
 
@@ -478,7 +478,7 @@ myDisk =
 
 ### 파일 시스템을 위한 지퍼 
 
-![spongedisk](assets/images/zippers/spongedisk.png){.right width=243 height=271}
+![스펀지 디스크](assets/images/zippers/spongedisk.png){.right width=243 height=271}
 
 이제 파일 시스템이 있으니 그 안을 자유롭게 돌아다니면서 파일과 폴더를 추가하고 수정하며 제거할 수 있는 지퍼만 있으면 됩니다.
 이진 트리 및 리스트에서처럼 방문하지 않기로 한 모든 것의 정보가 담긴 빵 부스러기를 남길 것입니다.
@@ -541,7 +541,7 @@ nameIs name (File fileName _) = name == fileName
 그 파일은 현재 초점을 맞춘 폴더에 있어야 합니다.
 이 함수는 모든 곳을 검색하지 않고 현재 폴더만 살펴봅니다.
 
-![wow cool great](assets/images/zippers/cool.png){.left width=205 height=197}
+![와, 멋지네요](assets/images/zippers/cool.png){.left width=205 height=197}
 
 먼저 `break`로 폴더 내의 항목 리스트를 찾는 파일 앞에 있는 항목들과 뒤에 있는 항목들로 나눕니다.
 기억하시겠지만 `break`는 술어와 리스트를 받아 두 리스트의 쌍을 반환합니다.
@@ -631,7 +631,7 @@ goLeft :: Zipper a -> Zipper a
 goLeft (Node x l r, bs) = (l, LeftCrumb x r:bs)
 ```
 
-![falling for you](assets/images/zippers/bigtree.png){.right width=247 height=367}
+![당신에게 빠지고 있어요](assets/images/zippers/bigtree.png){.right width=247 height=367}
 
 하지만 출발하는 트리가 빈 트리라면 어떨까요?
 즉 `Node`가 아니라 `Empty`라면요?
@@ -701,7 +701,7 @@ gchi> let newFocus = (freeTree,[]) -: goLeft -: goRight
 ```
 
 하지만 이제는 `Zipper a` 대신 `Maybe (Zipper a)`를 반환하므로 이처럼 함수를 연결하는 것은 작동하지 않습니다.
-모나드 장에서 [dealing with our tightrope walker](a-fistful-of-monads.html#walk-the-line) 때 비슷한 문제를 겪었습니다.
+모나드 장에서 [줄타기 곡예사를 다루었을 때](a-fistful-of-monads.html#walk-the-line) 비슷한 문제를 겪었습니다.
 그 역시 한 걸음씩 걸었으며 균형을 잡는 장대 한쪽에 새가 잔뜩 내려앉아 떨어질 수도 있었으므로 각 걸음은 실패할 가능성이 있었습니다.
 
 이제는 우리가 직접 설계한 미로를 걸어야 하는 처지가 되었으니 우리 차례입니다.
