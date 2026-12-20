@@ -1,87 +1,87 @@
 ---
 chapter: 10
-title: "Functionally Solving Problems"
+title: "함수형 문제 해결"
 ---
 
-In this chapter, we'll take a look at a few interesting problems and how to think functionally to solve them as elegantly as possible.
-We probably won't be introducing any new concepts, we'll just be flexing our newly acquired Haskell muscles and practicing our coding skills.
-Each section will present a different problem.
-First we'll describe the problem, then we'll try and find out what the best (or least bad) way of solving it is.
+이번 장에서는 몇 가지 흥미로운 문제를 살펴보고 가능한 한 우아하게 해결하기 위해 어떻게 함수형으로 사고할지 알아보겠습니다.
+새로운 개념은 아마 소개하지 않을 것입니다. 이제까지 기른 하스켈 실력을 발휘하고 코딩 솜씨를 연습하겠습니다.
+각 절에서는 서로 다른 문제를 제시합니다.
+먼저 문제를 설명하고 가장 좋은(또는 가장 덜 나쁜) 해결 방법을 찾아보겠습니다.
 
-## Reverse Polish notation calculator {#reverse-polish-notation-calculator}
+## 역폴란드 표기법 계산기 {#reverse-polish-notation-calculator}
 
-Usually when we write mathematical expressions in school, we write them in an infix manner.
-For instance, we write `10 - (4 + 3) * 2`.
-`+`, `*` and `-` are infix operators, just like the infix functions we met in Haskell (`+`, `` `elem` ``, etc.).
-This makes it handy because we, as humans, can parse it easily in our minds by looking at such an expression.
-The downside to it is that we have to use parentheses to denote precedence.
+학교에서 수학식을 쓸 때는 보통 중위 표기법을 사용합니다.
+예를 들어 `10 - (4 + 3) * 2`처럼 씁니다.
+`+`, `*`, `-`는 하스켈에서 만났던 중위 함수(`+`, `` `elem` `` 등)와 같은 중위 연산자입니다.
+사람은 이런 식을 보고 머릿속에서 쉽게 분석할 수 있으므로 편리합니다.
+단점은 연산 우선순위를 나타내기 위해 괄호를 사용해야 한다는 것입니다.
 
-[Reverse Polish notation](https://en.wikipedia.org/wiki/Reverse_Polish_notation) is another way of writing down mathematical expressions.
-Initially it looks a bit weird, but it's actually pretty easy to understand and use because there's no need for parentheses and it's very easy to punch into a calculator.
-While most modern calculators use infix notation, some people still swear by RPN calculators.
-This is what the previous infix expression looks like in RPN: `10 4 3 + 2 * -`.
-How do we calculate what the result of that is?
-Well, think of a stack.
-You go over the expression from left to right.
-Every time a number is encountered, push it onto the stack.
-When we encounter an operator, take the two numbers that are on top of the stack (we also say that we *pop* them), use the operator and those two and then push the resulting number back onto the stack.
-When you reach the end of the expression, you should be left with a single number if the expression was well-formed and that number represents the result.
+[Reverse Polish notation](https://en.wikipedia.org/wiki/Reverse_Polish_notation)(역폴란드 표기법)은 수학식을 적는 또 다른 방식입니다.
+처음에는 좀 이상해 보이지만 괄호가 필요 없고 계산기에 입력하기도 매우 쉬우므로 실제로는 이해하고 사용하기 쉽습니다.
+현대 계산기 대부분이 중위 표기법을 사용하지만 여전히 RPN 계산기를 애용하는 사람들도 있습니다.
+앞의 중위 표기식을 RPN으로 쓰면 `10 4 3 + 2 * -`입니다.
+어떻게 그 결과를 계산할까요?
+스택을 생각해 보세요.
+식을 왼쪽에서 오른쪽으로 훑습니다.
+숫자를 만날 때마다 스택에 넣습니다(push).
+연산자를 만나면 스택 맨 위의 숫자 두 개를 꺼내고(*pop*한다고도 합니다), 그 두 숫자에 연산자를 적용한 뒤 결과를 다시 스택에 넣습니다.
+식의 끝에 도달했을 때 올바른 식이었다면 숫자가 하나만 남으며 그 수가 결과입니다.
 
 ![this expression](assets/images/functionally-solving-problems/rpn.png){.center width=626 height=224}
 
-Let's go over the expression `10 4 3 + 2 * -` together!
-First we push `10` onto the stack and the stack is now `10`.
-The next item is `4`, so we push it to the stack as well.
-The stack is now `10, 4`.
-We do the same with `3` and the stack is now `10, 4, 3`.
-And now, we encounter an operator, namely `+`!
-We pop the two top numbers from the stack (so now the stack is just `10`), add those numbers together and push that result to the stack.
-The stack is now `10, 7`.
-We push `2` to the stack, the stack for now is `10, 7, 2`.
-We've encountered an operator again, so let's pop `7` and `2` off the stack, multiply them and push that result to the stack.
-Multiplying `7` and `2` produces a `14`, so the stack we have now is `10, 14`.
-Finally, there's a `-`.
-We pop `10` and `14` from the stack, subtract `14` from `10` and push that back.
-The number on the stack is now `-4` and because there are no more numbers or operators in our expression, that's our result!
+`10 4 3 + 2 * -` 식을 함께 살펴봅시다!
+먼저 `10`을 스택에 넣으면 스택은 `10`입니다.
+다음 항목은 `4`이므로 역시 스택에 넣습니다.
+이제 스택은 `10, 4`입니다.
+`3`에도 같은 일을 하면 스택은 `10, 4, 3`이 됩니다.
+그리고 이제 연산자, 즉 `+`를 만납니다!
+스택 위쪽의 숫자 두 개를 꺼내고(이제 스택에는 `10`만 남습니다), 두 수를 더한 결과를 다시 넣습니다.
+이제 스택은 `10, 7`입니다.
+`2`를 넣으면 스택은 `10, 7, 2`입니다.
+다시 연산자를 만났으므로 `7`과 `2`를 스택에서 꺼내 곱하고 그 결과를 스택에 넣읍시다.
+`7`과 `2`를 곱하면 `14`이므로 이제 스택은 `10, 14`입니다.
+마지막으로 `-`가 있습니다.
+스택에서 `10`과 `14`를 꺼내 `10`에서 `14`를 빼고 결과를 다시 넣습니다.
+스택에 있는 숫자는 이제 `-4`이며 식에 숫자나 연산자가 더 이상 없으므로 이것이 결과입니다!
 
-Now that we know how we'd calculate any RPN expression by hand, let's think about how we could make a Haskell function that takes as its parameter a string that contains an RPN expression, like `"10 4 3 + 2 * -"` and gives us back its result.
+이제 RPN 식을 손으로 계산하는 방법을 알았으니 `"10 4 3 + 2 * -"` 같은 RPN 식이 들어 있는 문자열을 인자로 받아 결과를 반환하는 하스켈 함수를 어떻게 만들지 생각해 봅시다.
 
-What would the type of that function be?
-We want it to take a string as a parameter and produce a number as its result.
-So it will probably be something like `solveRPN :: (Num a) => String -> a`.
+함수의 타입은 무엇일까요?
+문자열을 인자로 받아 숫자를 결과로 만들어야 합니다.
+따라서 아마 `solveRPN :: (Num a) => String -> a`과 같은 형태일 것입니다.
 
 ::: {.hintbox}
-**Pro tip:** it really helps to first think what the type declaration of a function should be before concerning ourselves with the implementation and then write it down.
-In Haskell, a function's type declaration tells us a whole lot about the function, due to the very strong type system.
+**전문가의 팁:** 구현을 고민하기 전에 함수의 타입 선언이 무엇이어야 할지 먼저 생각하고 적어 두면 정말 도움이 됩니다.
+하스켈은 매우 강력한 타입 시스템을 갖추고 있으므로 함수의 타입 선언만으로도 그 함수에 대해 아주 많은 것을 알 수 있습니다.
 :::
 
 ![HA HA HA](assets/images/functionally-solving-problems/calculator.png){.left width=220 height=190}
 
-Cool.
-When implementing a solution to a problem in Haskell, it's also good to think back on how you did it by hand and maybe try to see if you can gain any insight from that.
-Here we see that we treated every number or operator that was separated by a space as a single item.
-So it might help us if we start by breaking a string like `"10 4 3 + 2 * -"` into a list of items like `["10","4","3","+","2","*","-"]`.
+좋습니다.
+하스켈로 문제의 해결책을 구현할 때는 직접 손으로 풀었던 방법을 되돌아보고 어떤 통찰을 얻을 수 있는지 알아보는 것도 좋습니다.
+여기서는 공백으로 구분된 숫자나 연산자를 각각 하나의 항목으로 취급했습니다.
+그러므로 `"10 4 3 + 2 * -"` 같은 문자열을 `["10","4","3","+","2","*","-"]` 같은 항목 리스트로 나누는 것부터 시작하면 도움이 될 것입니다.
 
-Next up, what did we do with that list of items in our head?
-We went over it from left to right and kept a stack as we did that.
-Does the previous sentence remind you of anything?
-Remember, in the section about [folds](higher-order-functions.html#folds), we said that pretty much any function where you traverse a list from left to right or right to left one element by element and build up (accumulate) some result (whether it's a number, a list, a stack, whatever) can be implemented with a fold.
+다음으로 머릿속에서 그 항목 리스트로 무엇을 했나요?
+왼쪽에서 오른쪽으로 살펴보면서 스택을 유지했습니다.
+앞 문장이 무엇을 떠올리게 하나요?
+[folds](higher-order-functions.html#folds) 절에서 리스트를 왼쪽에서 오른쪽으로 또는 오른쪽에서 왼쪽으로 한 원소씩 순회하면서 어떤 결과(숫자, 리스트, 스택 등 무엇이든)를 만들어 누적하는 거의 모든 함수는 폴드로 구현할 수 있다고 했습니다.
 
-In this case, we're going to use a left fold, because we go over the list from left to right.
-The accumulator value will be our stack and hence, the result from the fold will also be a stack, only as we've seen, it will only have one item.
+이번에는 리스트를 왼쪽에서 오른쪽으로 훑으므로 왼쪽 폴드를 사용하겠습니다.
+누산기 값은 스택이 될 것이므로 폴드의 결과도 스택입니다. 다만 앞에서 보았듯 항목은 하나만 남습니다.
 
-One more thing to think about is, well, how are we going to represent the stack?
-I propose we use a list.
-Also I propose that we keep the top of our stack at the head of the list.
-That's because adding to the head (beginning) of a list is much faster than adding to the end of it.
-So if we have a stack of, say, `10, 4, 3`, we'll represent that as the list `[3,4,10]`.
+한 가지 더 생각해 볼 것은 스택을 어떻게 표현할지입니다.
+리스트를 사용하자고 제안합니다.
+그리고 스택의 맨 위를 리스트의 머리에 두도록 합시다.
+리스트의 끝에 추가하는 것보다 머리(시작 부분)에 추가하는 것이 훨씬 빠르기 때문입니다.
+따라서 가령 `10, 4, 3`이라는 스택은 리스트 `[3,4,10]`로 나타냅니다.
 
-Now we have enough information to roughly sketch our function.
-It's going to take a string, like, `"10 4 3 + 2 * -"` and break it down into a list of items by using `words` to get `["10","4","3","+","2","*","-"]`.
-Next, we'll do a left fold over that list and end up with a stack that has a single item, so `[-4]`.
-We take that single item out of the list and that's our final result!
+이제 함수의 대략적인 윤곽을 그리기에 충분한 정보가 있습니다.
+`"10 4 3 + 2 * -"` 같은 문자열을 받아 `words`로 항목 리스트 `["10","4","3","+","2","*","-"]`으로 나눕니다.
+다음으로 그 리스트에 왼쪽 폴드를 수행하면 단일 항목만 가진 스택, 즉 `[-4]`를 얻습니다.
+그 단일 항목을 리스트에서 꺼내면 최종 결과입니다!
 
-So here's a sketch of that function:
+함수의 대략적인 모습입니다.
 
 ```{.haskell:hs}
 import Data.List
@@ -91,15 +91,15 @@ solveRPN expression = head (foldl foldingFunction [] (words expression))
     where   foldingFunction stack item = ...
 ```
 
-We take the expression and turn it into a list of items.
-Then we fold over that list of items with the folding function.
-Mind the `[]`, which represents the starting accumulator.
-The accumulator is our stack, so `[]` represents an empty stack, which is what we start with.
-After getting the final stack with a single item, we call `head` on that list to get the item out and then we apply `read`.
+식을 받아 항목 리스트로 바꿉니다.
+그런 다음 폴딩 함수로 항목 리스트를 폴드합니다.
+초기 누산기를 나타내는 `[]`에 주목하세요.
+누산기는 스택이므로 `[]`는 시작할 때 사용하는 빈 스택을 나타냅니다.
+항목이 하나만 있는 최종 스택을 얻고 나면 리스트에 `head`를 호출해 항목을 꺼내고 `read`를 적용합니다.
 
-So all that's left now is to implement a folding function that will take a stack, like `[4,10]`, and an item, like `"3"` and return a new stack `[3,4,10]`.
-If the stack is `[4,10]` and the item `"*"`, then it will have to return `[40]`.
-But before that, let's turn our function into [point-free style](higher-order-functions.html#composition) because it has a lot of parentheses that are kind of freaking me out:
+이제 `[4,10]` 같은 스택과 `"3"` 같은 항목을 받아 새 스택 `[3,4,10]`을 반환하는 폴딩 함수만 구현하면 됩니다.
+스택이 `[4,10]`이고 항목이 `"*"`라면 `[40]`을 반환해야 합니다.
+하지만 그 전에 너무 많은 괄호가 저를 불안하게 하므로 함수를 [point-free style](higher-order-functions.html#composition)(포인트 프리 스타일)로 바꿉시다.
 
 ```{.haskell:hs}
 import Data.List
@@ -109,10 +109,10 @@ solveRPN = head . foldl foldingFunction [] . words
     where   foldingFunction stack item = ...
 ```
 
-Ah, there we go.
-Much better.
-So, the folding function will take a stack and an item and return a new stack.
-We'll use pattern matching to get the top items of a stack and to pattern match against operators like `"*"` and `"-"`.
+아하, 됐습니다.
+훨씬 낫군요.
+폴딩 함수는 스택과 항목을 받아 새 스택을 반환합니다.
+패턴 매칭으로 스택의 맨 위 항목들을 얻고 `"*"` 및 `"-"` 같은 연산자와 패턴 매칭하겠습니다.
 
 ```{.haskell:hs}
 solveRPN :: (Num a, Read a) => String -> a
@@ -123,33 +123,33 @@ solveRPN = head . foldl foldingFunction [] . words
             foldingFunction xs numberString = read numberString:xs
 ```
 
-We laid this out as four patterns.
-The patterns will be tried from top to bottom.
-First the folding function will see if the current item is `"*"`.
-If it is, then it will take a list like `[3,4,9,3]` and call its first two elements `x` and `y` respectively.
-So in this case, `x` would be `3` and `y` would be `4`.
-`ys` would be `[9,3]`.
-It will return a list that's just like `ys`, only it has `x` and `y` multiplied as its head.
-So with this we pop the two topmost numbers off the stack, multiply them and push the result back onto the stack.
-If the item is not `"*"`, the pattern matching will fall through and `"+"` will be checked, and so on.
+네 가지 패턴으로 작성했습니다.
+패턴은 위에서 아래로 시도됩니다.
+먼저 폴딩 함수는 현재 항목이 `"*"`인지 검사합니다.
+맞다면 `[3,4,9,3]` 같은 리스트에서 처음 두 원소를 각각 `x`와 `y`라고 부릅니다.
+따라서 여기서는 `x`가 `3`, `y`가 `4`입니다.
+`ys`는 `[9,3]`이 됩니다.
+`ys`과 같지만 `x`와 `y`를 곱한 값을 머리로 갖는 리스트를 반환합니다.
+이렇게 스택에서 맨 위의 두 숫자를 꺼내 곱하고 결과를 다시 스택에 넣습니다.
+항목이 `"*"`가 아니면 패턴 매칭이 다음으로 넘어가 `"+"`를 검사하고, 계속 이런 식으로 진행합니다.
 
-If the item is none of the operators, then we assume it's a string that represents a number.
-If it's a number, we just call `read` on that string to get a number from it and return the previous stack but with that number pushed to the top.
+항목이 어떤 연산자도 아니라면 숫자를 표현하는 문자열이라고 가정합니다.
+숫자라면 해당 문자열에 `read`를 호출하여 숫자를 얻고, 이전 스택의 맨 위에 그 숫자를 넣은 것을 반환합니다.
 
-And that's it!
-Also noticed that we added an extra class constraint of `Read a` to the function declaration, because we call `read` on our string to get the number.
-So this declaration means that the result can be of any type that's part of the `Num` and `Read` typeclasses (like `Int`, `Float`, etc.).
+이것으로 끝입니다!
+문자열에서 숫자를 얻기 위해 `read`를 호출하므로 함수 선언에 `Read a` 클래스 제약을 추가했다는 점에도 주목하세요.
+즉 이 선언은 결과가 `Num`과 `Read` 타입 클래스에 모두 속하는 어떤 타입(`Int`, `Float` 등)이든 될 수 있다는 뜻입니다.
 
-For the list of items `["2","3","+"]`, our function will start folding from the left.
-The initial stack will be `[]`.
-It will call the folding function with `[]` as the stack (accumulator) and `"2"` as the item.
-Because that item is not an operator, it will be `read` and the added to the beginning of `[]`.
-So the new stack is now `[2]` and the folding function will be called with `[2]` as the stack and `["3"]` as the item, producing a new stack of `[3,2]`.
-Then, it's called for the third time with `[3,2]` as the stack and `"+"` as the item.
-This causes these two numbers to be popped off the stack, added together and pushed back.
-The final stack is `[5]`, which is the number that we return.
+항목 리스트 `["2","3","+"]`에 대해 함수는 왼쪽부터 폴드합니다.
+초기 스택은 `[]`입니다.
+`[]`를 스택(누산기)으로, `"2"`를 항목으로 폴딩 함수를 호출합니다.
+이 항목은 연산자가 아니므로 `read`로 읽혀 `[]`의 앞에 추가됩니다.
+따라서 새 스택은 이제 `[2]`이고, `[2]`를 스택으로, `["3"]`를 항목으로 폴딩 함수를 호출하여 새 스택 `[3,2]`을 생성합니다.
+그런 다음 `[3,2]`을 스택으로, `"+"`를 항목으로 세 번째 호출을 합니다.
+두 숫자를 스택에서 꺼내 더하고 다시 넣게 됩니다.
+최종 스택은 `[5]`이고 여기에 있는 숫자를 반환합니다.
 
-Let's play around with our function:
+함수를 가지고 놀아 봅시다.
 
 ```{.haskell:hs}
 ghci> solveRPN "10 4 3 + 2 * -"
@@ -166,14 +166,14 @@ ghci> solveRPN "90 3 -"
 87
 ```
 
-Cool, it works!
-One nice thing about this function is that it can be easily modified to support various other operators.
-They don't even have to be binary operators.
-For instance, we can make an operator `"log"` that just pops one number off the stack and pushes back its logarithm.
-We can also make ternary operators that pop three numbers off the stack and push back a result or operators like `"sum"` which pop off all the numbers and push back their sum.
+멋집니다. 동작합니다!
+이 함수의 좋은 점 하나는 다른 여러 연산자를 지원하도록 쉽게 수정할 수 있다는 것입니다.
+꼭 이항 연산자일 필요도 없습니다.
+예를 들어 스택에서 숫자 하나만 꺼내 로그를 다시 넣는 `"log"` 연산자를 만들 수 있습니다.
+숫자 세 개를 꺼내 결과를 넣는 삼항 연산자나 모든 숫자를 꺼내 합계를 넣는 `"sum"` 같은 연산자도 만들 수 있습니다.
 
-Let's modify our function to take a few more operators.
-For simplicity's sake, we'll change its type declaration so that it returns a number of type `Float`.
+함수가 몇 가지 연산자를 더 받아들이도록 수정해 봅시다.
+간결성을 위해 함수가 `Float` 타입의 숫자를 반환하도록 타입 선언을 바꾸겠습니다.
 
 ```{.haskell:hs}
 import Data.List
@@ -190,10 +190,10 @@ solveRPN = head . foldl foldingFunction [] . words
             foldingFunction xs numberString = read numberString:xs
 ```
 
-Wow, great!
-`/` is division of course and `**` is floating point exponentiation.
-With the logarithm operator, we just pattern match against a single element and the rest of the stack because we only need one element to perform its natural logarithm.
-With the sum operator, we just return a stack that has only one element, which is the sum of the stack so far.
+우와, 훌륭합니다!
+`/`는 당연히 나눗셈이고 `**`는 부동 소수점 거듭제곱입니다.
+로그 연산자에서는 자연로그를 구할 원소 하나만 필요하므로 원소 하나와 스택의 나머지 부분에 대해 패턴 매칭합니다.
+합계 연산자에서는 현재까지의 스택의 합계인 원소 단 하나만 가진 스택을 반환합니다.
 
 ```{.haskell:hs}
 ghci> solveRPN "2.7 ln"
@@ -206,40 +206,40 @@ ghci> solveRPN "10 2 ^"
 100.0
 ```
 
-Notice that we can include floating point numbers in our expression because `read` knows how to read them.
+`read`는 부동 소수점 숫자를 읽을 줄 알기 때문에 식에 그런 숫자도 넣을 수 있다는 점에 주목하세요.
 
 ```{.haskell:hs}
 ghci> solveRPN "43.2425 0.5 ^"
 6.575903
 ```
 
-I think that making a function that can calculate arbitrary floating point RPN expressions and has the option to be easily extended in 10 lines is pretty awesome.
+임의의 부동 소수점 RPN 식을 계산할 수 있고 쉽게 확장할 수도 있는 함수를 10줄로 만들었다니 정말 대단하다고 생각합니다.
 
-One thing to note about this function is that it's not really fault-tolerant.
-When given input that doesn't make sense, it will just crash everything.
-We'll make a fault-tolerant version of this with a type declaration of `solveRPN :: String -> Maybe Float` once we get to know monads (they're not scary, trust me!).
-We could make one right now, but it would be a bit tedious because it would involve a lot of checking for `Nothing` on every step.
-If you're feeling up to the challenge though, you can go ahead and try it!
-Hint: you can use `reads` to see if a read was successful or not.
+한 가지 주의할 점은 이 함수는 오류를 견디도록 만들어지지 않았다는 것입니다.
+말이 되지 않는 입력을 받으면 전부 중단됩니다.
+모나드를 알게 되면(무섭지 않습니다. 저를 믿으세요!) 타입 선언이 `solveRPN :: String -> Maybe Float`인 오류 내성 버전을 만들겠습니다.
+지금도 만들 수 있지만 매 단계마다 `Nothing`인지 검사하는 작업이 많이 필요해 조금 번거로울 것입니다.
+도전해 보고 싶다면 지금 해 보세요!
+힌트: 읽기에 성공했는지 확인하기 위해 `reads`를 사용할 수 있습니다.
 
-## Heathrow to London {#heathrow-to-london}
+## 히스로에서 런던까지 {#heathrow-to-london}
 
-Our next problem is this: your plane has just landed in England and you rent a car.
-You have a meeting really soon and you have to get from Heathrow Airport to London as fast as you can (but safely!).
+다음 문제는 이렇습니다. 당신의 비행기가 영국에 착륙했고 차를 빌렸습니다.
+곧 회의가 있어 히스로 공항에서 런던까지 가능한 한 빠르게(하지만 안전하게!) 가야 합니다.
 
-There are two main roads going from Heathrow to London and there's a number of regional roads crossing them.
-It takes you a fixed amount of time to travel from one crossroads to another.
-It's up to you to find the optimal path to take so that you get to London as fast as you can!
-You start on the left side and can either cross to the other main road or go forward.
+히스로에서 런던으로 가는 주요 도로 두 개가 있고 이를 가로지르는 여러 지역 도로가 있습니다.
+한 교차로에서 다른 교차로까지 가는 데에는 일정한 시간이 걸립니다.
+런던에 최대한 빨리 도착하도록 최적 경로를 찾아야 합니다!
+왼쪽에서 출발해 다른 주요 도로로 건너가거나 앞으로 갈 수 있습니다.
 
 ![Heathrow - London](assets/images/functionally-solving-problems/roads.png){.center width=780 height=237}
 
-As you can see in the picture, the shortest path from Heathrow to London in this case is to start on main road B, cross over, go forward on A, cross over again and then go forward twice on B.
-If we take this path, it takes us 75 minutes.
-Had we chosen any other path, it would take more than that.
+그림에서 볼 수 있듯이 이 경우 히스로에서 런던까지의 최단 경로는 주요 도로 B에서 시작하여 건너가고, A에서 앞으로 가고, 다시 건너간 다음 B에서 두 번 앞으로 가는 것입니다.
+이 경로를 선택하면 75분이 걸립니다.
+다른 어떤 경로를 선택해도 더 오래 걸립니다.
 
-Our job is to make a program that takes input that represents a road system and print out what the shortest path across it is.
-Here's what the input would look like for this case:
+우리의 일은 도로 체계를 나타내는 입력을 받아 최단 경로가 무엇인지 출력하는 프로그램을 만드는 것입니다.
+이 경우 입력은 다음과 같은 모습일 것입니다.
 
 ```{.plain}
 50
@@ -256,168 +256,168 @@ Here's what the input would look like for this case:
 0
 ```
 
-To mentally parse the input file, read it in threes and mentally split the road system into sections.
-Each section is composed of road A, road B and a crossing road.
-To have it neatly fit into threes, we say that there's a last crossing section that takes 0 minutes to drive over.
-That's because we don't care where we arrive in London, as long as we're in London.
+입력 파일을 머릿속에서 해석하려면 세 개씩 읽고 도로 체계를 구간으로 나누어 생각하세요.
+각 구간은 도로 A, 도로 B, 그리고 연결 도로로 구성됩니다.
+세 개씩 깔끔하게 나누기 위해 마지막 연결 구간을 건너는 데 0분이 걸린다고 정합니다.
+런던에 도착하기만 하면 런던 어디에 도착하는지는 상관없기 때문입니다.
 
-Just like we did when solving the RPN calculator problem, we're going to solve this problem in three steps:
+RPN 계산기 문제를 해결할 때처럼 이 문제도 세 단계로 해결하겠습니다.
 
-* Forget Haskell for a minute and think about how we'd solve the problem by hand
-* Think about how we're going to represent our data in Haskell
-* Figure out how to operate on that data in Haskell so that we produce at a solution
+* 잠시 하스켈을 잊고 손으로 문제를 어떻게 풀지 생각하기
+* 하스켈에서 데이터를 어떻게 표현할지 생각하기
+* 해답을 얻기 위해 하스켈에서 데이터를 어떻게 다룰지 알아내기
 
-In the RPN calculator section, we first figured out that when calculating an expression by hand, we'd keep a sort of stack in our minds and then go over the expression one item at a time.
-We decided to use a list of strings to represent our expression.
-Finally, we used a left fold to walk over the list of strings while keeping a stack to produce a solution.
+RPN 계산기 절에서는 먼저 손으로 식을 계산할 때 머릿속에 일종의 스택을 유지하며 식을 한 항목씩 훑는다는 것을 알아냈습니다.
+식을 나타내기 위해 문자열 리스트를 사용하기로 했습니다.
+마지막으로 왼쪽 폴드를 사용하여 스택을 유지하면서 문자열 리스트를 순회해 해답을 얻었습니다.
 
-Okay, so how would we figure out the shortest path from Heathrow to London by hand?
-Well, we can just sort of look at the whole picture and try to guess what the shortest path is and hopefully we'll make a guess that's right.
-That solution works for very small inputs, but what if we have a road that has 10,000 sections?
-Yikes!
-We also won't be able to say for certain that our solution is the optimal one, we can just sort of say that we're pretty sure.
+좋습니다. 그렇다면 히스로에서 런던까지의 최단 경로를 손으로 어떻게 구할까요?
+그냥 전체 그림을 보며 무엇이 최단 경로일지 추측하고 그 추측이 맞기를 바랄 수는 있습니다.
+이 해결책은 아주 작은 입력에는 통하지만 도로가 10,000개의 구간으로 이루어져 있다면요?
+으악!
+우리의 해답이 최적이라고 확신할 수도 없습니다. 그저 꽤 확실하다고 말할 수 있을 뿐입니다.
 
-That's not a good solution then.
-Here's a simplified picture of our road system:
+그건 좋은 해결책이 아니겠군요.
+도로 체계를 단순화한 그림이 여기 있습니다.
 
 ![roads](assets/images/functionally-solving-problems/roads_simple.png){.center width=686 height=245}
 
-Alright, can you figure out what the shortest path to the first crossroads (the first blue dot on A, marked *A1*) on road A is?
-That's pretty trivial.
-We just see if it's shorter to go directly forward on A or if it's shorter to go forward on B and then cross over.
-Obviously, it's cheaper to go forward via B and then cross over because that takes 40 minutes, whereas going directly via A takes 50 minutes.
-What about crossroads *B1*?
-Same thing.
-We see that it's a lot cheaper to just go directly via B (incurring a cost of 10 minutes), because going via A and then crossing over would take us a whole 80 minutes!
+좋습니다. 도로 A의 첫 교차로(A의 첫 파란 점, *A1*이라고 표시된 곳)까지의 최단 경로를 알아낼 수 있나요?
+아주 간단합니다.
+A로 바로 전진하는 것과 B로 전진한 뒤 건너가는 것 중 어느 쪽이 짧은지 확인하기만 하면 됩니다.
+당연히 B로 전진하고 건너가는 편이 더 저렴합니다. 40분이 걸리는 반면 A로 직접 가면 50분이 걸리니까요.
+교차로 *B1*은 어떨까요?
+마찬가지입니다.
+B로 직접 가는 것이 훨씬 저렴합니다(10분의 비용이 발생합니다). A를 거쳐 건너가면 무려 80분이 걸리기 때문입니다!
 
-Now we know what the cheapest path to *A1* is (go via B and then cross over, so we'll say that's `B, C` with a cost of 40) and we know what the cheapest path to *B1* is (go directly via B, so that's just `B`, going at 10).
-Does this knowledge help us at all if we want to know the cheapest path to the next crossroads on both main roads?
-Gee golly, it sure does!
+이제 *A1*까지의 최소 비용 경로(B로 가서 건너가므로 `B, C`이라 하고 비용은 40입니다)와 *B1*까지의 최소 비용 경로(B로 바로 가므로 그냥 `B`이며 비용은 10입니다)를 알고 있습니다.
+양쪽 주요 도로의 다음 교차로까지 최저 비용 경로를 알고 싶을 때 이 지식이 도움이 될까요?
+물론이고말고요!
 
-Let's see what the shortest path to *A2* would be.
-To get to *A2*, we'll either go directly to *A2* from *A1* or we'll go forward from *B1* and then cross over (remember, we can only move forward or cross to the other side).
-And because we know the cost to *A1* and *B1*, we can easily figure out what the best path to *A2* is.
-It costs 40 to get to *A1* and then 5 to get from *A1* to *A2*, so that's `B, C, A` for a cost of 45.
-It costs only 10 to get to *B1*, but then it would take an additional 110 minutes to go to *B2* and then cross over!
-So obviously, the cheapest path to *A2* is `B, C, A`.
-In the same way, the cheapest way to *B2* is to go forward from *A1* and then cross over.
+*A2*까지의 최단 경로를 살펴봅시다.
+*A2*에 도착하려면 *A1*에서 *A2*로 직접 가거나 *B1*에서 전진한 다음 건너갑니다(앞으로 가거나 반대편으로 건너갈 수만 있음을 기억하세요).
+*A1*과 *B1*까지의 비용을 알고 있으므로 *A2*까지의 최적 경로도 쉽게 구할 수 있습니다.
+*A1*에 가는 데 40, *A1*에서 *A2*로 가는 데 5가 걸리므로 경로는 `B, C, A`이고 비용은 45입니다.
+*B1*에 도착하는 데는 10밖에 들지 않지만 *B2*로 가서 건너가는 데 추가로 110분이 걸립니다!
+따라서 *A2*까지 최저 비용 경로는 명백히 `B, C, A`입니다.
+같은 방식으로 *B2*에 가는 최저 비용 경로는 *A1*에서 전진한 뒤 건너가는 것입니다.
 
 ::: {.hintbox}
-**Maybe you're asking yourself**: but what about getting to *A2* by first crossing over at *B1* and then going on forward?
-Well, we already covered crossing from *B1* to *A1* when we were looking for the best way to *A1*, so we don't have to take that into account in the next step as well.
+**이렇게 궁금해할 수도 있습니다.** *B1*에서 먼저 건너간 다음 전진해서 *A2*에 도착하는 것은 어떨까요?
+*A1*까지의 최적 경로를 찾을 때 이미 *B1*에서 *A1*로 건너가는 경우를 고려했으므로 다음 단계에서 또 고려할 필요는 없습니다.
 :::
 
-Now that we have the best path to *A2* and *B2*, we can repeat this indefinitely until we reach the end.
-Once we've gotten the best paths for *A4* and *B4*, the one that's cheaper is the optimal path!
+이제 *A2*와 *B2*까지의 최적 경로를 구했으므로 끝에 도달할 때까지 이 과정을 반복할 수 있습니다.
+*A4*와 *B4*까지의 최적 경로를 얻으면 둘 중 비용이 적은 것이 최적 경로입니다!
 
-So in essence, for the second section, we just repeat the step we did at first, only we take into account what the previous best paths on A and B.
-We could say that we also took into account the best paths on A and on B in the first step, only they were both empty paths with a cost of 0.
+즉 두 번째 구간에서는 첫 번째 단계에서 했던 일을 반복하되 A와 B의 이전 최적 경로를 고려합니다.
+첫 단계에서도 A와 B의 최적 경로를 고려했다고 말할 수 있습니다. 다만 둘 다 비용이 0인 빈 경로였을 뿐입니다.
 
-Here's a summary.
-To get the best path from Heathrow to London, we do this: first we see what the best path to the next crossroads on main road A is.
-The two options are going directly forward or starting at the opposite road, going forward and then crossing over.
-We remember the cost and the path.
-We use the same method to see what the best path to the next crossroads on main road B is and remember that.
-Then, we see if the path to the next crossroads on A is cheaper if we go from the previous A crossroads or if we go from the previous B crossroads and then cross over.
-We remember the cheaper path and then we do the same for the crossroads opposite of it.
-We do this for every section until we reach the end.
-Once we've reached the end, the cheapest of the two paths that we have is our optimal path!
+요약해 봅시다.
+히스로에서 런던까지 최적 경로를 구하려면 먼저 주요 도로 A의 다음 교차로까지 최적 경로를 확인합니다.
+선택지는 직접 전진하는 것과 반대편 도로에서 출발하여 전진한 뒤 건너오는 것입니다.
+비용과 경로를 기억해 둡니다.
+같은 방법으로 주요 도로 B의 다음 교차로까지 최적 경로를 구하고 기억합니다.
+그런 다음 A의 다음 교차로까지 이전 A 교차로에서 출발하는 것이 저렴한지, 이전 B 교차로에서 출발하여 건너오는 것이 저렴한지 확인합니다.
+비용이 적은 경로를 기억해 두고 반대편 교차로에도 같은 일을 합니다.
+끝에 도달할 때까지 모든 구간에서 반복합니다.
+끝에 도달하면 두 경로 중 비용이 더 적은 경로가 최적 경로입니다!
 
-So in essence, we keep one shortest path on the A road and one shortest path on the B road and when we reach the end, the shorter of those two is our path.
-We now know how to figure out the shortest path by hand.
-If you had enough time, paper and pencils, you could figure out the shortest path through a road system with any number of sections.
+결국 A 도로의 최단 경로 하나와 B 도로의 최단 경로 하나를 유지하고, 끝에 이르면 둘 중 더 짧은 것이 우리가 찾는 경로입니다.
+이제 최단 경로를 손으로 구하는 방법을 알았습니다.
+충분한 시간과 종이, 연필이 있다면 구간이 몇 개든 도로 체계의 최단 경로를 알아낼 수 있습니다.
 
-Next step!
-How do we represent this road system with Haskell's data types?
-One way is to think of the starting points and crossroads as nodes of a graph that point to other crossroads.
-If we imagine that the starting points actually point to each other with a road that has a length of one, we see that every crossroads (or node) points to the node on the other side and also to the next one on its side.
-Except for the last nodes, they just point to the other side.
+다음 단계입니다!
+이 도로 체계를 하스켈 데이터 타입으로 어떻게 나타낼까요?
+한 방법은 출발점과 교차로를 다른 교차로를 가리키는 그래프의 노드라고 생각하는 것입니다.
+출발점끼리 길이가 1인 도로로 서로 가리킨다고 상상하면 모든 교차로(노드)가 반대편 노드와 같은 편의 다음 노드를 가리킵니다.
+마지막 노드만 제외하면요. 마지막 노드는 반대편만 가리킵니다.
 
 ```{.haskell:hs}
 data Node = Node Road Road | EndNode Road
 data Road = Road Int Node
 ```
 
-A node is either a normal node and has information about the road that leads to the other main road and the road that leads to the next node or an end node, which only has information about the road to the other main road.
-A road keeps information about how long it is and which node it points to.
-For instance, the first part of the road on the A main road would be `Road 50 a1` where `a1` would be a node `Node x y`, where `x` and `y` are roads that point to *B1* and *A2*.
+노드는 반대편 주요 도로로 이어지는 도로와 다음 노드로 이어지는 도로의 정보를 가진 일반 노드이거나, 반대편 도로로 이어지는 도로 정보만 가진 끝 노드입니다.
+도로는 길이가 얼마인지와 어떤 노드를 가리키는지에 대한 정보를 유지합니다.
+예를 들어 주요 도로 A의 첫 부분은 `Road 50 a1`이고, `a1`은 `Node x y` 노드이며 `x`와 `y`는 각각 *B1*과 *A2*를 가리키는 도로입니다.
 
-Another way would be to use `Maybe` for the road parts that point forward.
-Each node has a road part that point to the opposite road, but only those nodes that aren't the end ones have road parts that point forward.
+또 다른 방법은 앞으로 이어지는 도로 부분에 `Maybe`를 사용하는 것입니다.
+모든 노드는 반대편 도로를 가리키는 도로 부분을 가지지만 끝 노드가 아닌 노드만 앞으로 이어지는 도로 부분을 가집니다.
 
 ```{.haskell:hs}
 data Node = Node Road (Maybe Road)
 data Road = Road Int Node
 ```
 
-This is an alright way to represent the road system in Haskell and we could certainly solve this problem with it, but maybe we could come up with something simpler?
-If we think back to our solution by hand, we always just checked the lengths of three road parts at once: the road part on the A road, its opposite part on the B road and part C, which touches those two parts and connects them.
-When we were looking for the shortest path to *A1* and *B1*, we only had to deal with the lengths of the first three parts, which have lengths of 50, 10 and 30.
-We'll call that one section.
-So the road system that we use for this example can be easily represented as four sections: `50, 10, 30`, `5, 90, 20`, `40, 2, 25`, and `10, 8, 0`.
+하스켈로 도로 체계를 표현하는 괜찮은 방법이고 확실히 이것으로 문제를 해결할 수 있지만 더 단순한 것을 생각해 낼 수 있지 않을까요?
+손으로 풀었던 방법을 되돌아보면 항상 세 도로 부분의 길이를 한꺼번에 검사했습니다. A 도로의 부분, B 도로의 반대편 부분, 그리고 그 두 부분에 닿아 이어 주는 부분 C입니다.
+*A1*과 *B1*까지 최단 경로를 찾을 때는 길이가 50, 10, 30인 처음 세 부분만 다루면 되었습니다.
+이것을 하나의 구간이라고 부릅시다.
+따라서 예제에서 쓰는 도로 체계는 `50, 10, 30`, `5, 90, 20`, `40, 2, 25`, `10, 8, 0`라는 네 구간으로 쉽게 나타낼 수 있습니다.
 
-It's always good to keep our data types as simple as possible, although not any simpler!
+데이터 타입은 항상 가능한 한 단순하게 유지하는 것이 좋습니다. 다만 지나치게 단순하지는 않게요!
 
 ```{.haskell:hs}
 data Section = Section { getA :: Int, getB :: Int, getC :: Int } deriving (Show)
 type RoadSystem = [Section]
 ```
 
-This is pretty much perfect!
-It's as simple as it goes and I have a feeling it'll work perfectly for implementing our solution.
-`Section` is a simple algebraic data type that holds three integers for the lengths of its three road parts.
-We introduce a type synonym as well, saying that `RoadSystem` is a list of sections.
+이것은 거의 완벽합니다!
+이보다 더 단순할 수 없고 우리의 해답을 구현하는 데도 완벽할 것 같은 느낌이 듭니다.
+`Section`은 세 도로 부분의 길이를 나타내는 정수 세 개를 담는 간단한 대수적 데이터 타입입니다.
+타입 동의어도 도입하여 `RoadSystem`은 구간들의 리스트라고 선언합니다.
 
 ::: {.hintbox}
-We could also use a triple of `(Int, Int, Int)` to represent a road section.
-Using tuples instead of making your own algebraic data types is good for some small localized stuff, but it's usually better to make a new type for things like this.
-It gives the type system more information about what's what.
-We can use `(Int, Int, Int)` to represent a road section or a vector in 3D space and we can operate on those two, but that allows us to mix them up.
-If we use `Section` and `Vector` data types, then we can't accidentally add a vector to a section of a road system.
+도로 구간을 나타내기 위해 `(Int, Int, Int)`이라는 삼중 튜플을 사용할 수도 있습니다.
+직접 대수적 데이터 타입을 만드는 대신 튜플을 사용하는 것은 작고 국소적인 작업에 좋지만 이런 것에는 보통 새로운 타입을 만드는 편이 낫습니다.
+타입 시스템에 각 값이 무엇인지 더 많은 정보를 제공합니다.
+`(Int, Int, Int)`으로 도로 구간 또는 3차원 공간의 벡터를 나타내고 둘을 다룰 수는 있지만 서로 혼동할 가능성이 생깁니다.
+`Section`과 `Vector` 데이터 타입을 사용하면 실수로 도로 체계의 구간에 벡터를 더할 수 없습니다.
 :::
 
-Our road system from Heathrow to London can now be represented like this:
+이제 히스로에서 런던까지의 도로 체계를 다음과 같이 표현할 수 있습니다.
 
 ```{.haskell:hs}
 heathrowToLondon :: RoadSystem
 heathrowToLondon = [Section 50 10 30, Section 5 90 20, Section 40 2 25, Section 10 8 0]
 ```
 
-All we need to do now is to implement the solution that we came up with previously in Haskell.
-What should the type declaration for a function that calculates a shortest path for any given road system be?
-It should take a road system as a parameter and return a path.
-We'll represent a path as a list as well.
-Let's introduce a `Label` type that's just an enumeration of either `A`, `B` or `C`.
-We'll also make a type synonym: `Path`.
+이제 앞서 생각해 낸 해결책을 하스켈로 구현하기만 하면 됩니다.
+주어진 도로 체계에서 최단 경로를 계산하는 함수의 타입 선언은 무엇이어야 할까요?
+도로 체계를 인자로 받아 경로를 반환해야 합니다.
+경로 역시 리스트로 표현하겠습니다.
+`A`, `B` 또는 `C` 중 하나를 나타내는 열거 타입인 `Label`을 도입합시다.
+타입 동의어 `Path`도 만들겠습니다.
 
 ```{.haskell:hs}
 data Label = A | B | C deriving (Show)
 type Path = [(Label, Int)]
 ```
 
-Our function, we'll call it `optimalPath` should thus have a type declaration of `optimalPath :: RoadSystem -> Path`.
-If called with the road system `heathrowToLondon`, it should return the following path:
+`optimalPath`라고 부를 함수의 타입 선언은 따라서 `optimalPath :: RoadSystem -> Path`가 되어야 합니다.
+도로 체계 `heathrowToLondon`로 호출하면 다음 경로를 반환해야 합니다.
 
 ```{.haskell:hs}
 [(B,10),(C,30),(A,5),(C,20),(B,2),(B,8)]
 ```
 
-We're going to have to walk over the list with the sections from left to right and keep the optimal path on A and optimal path on B as we go along.
-We'll accumulate the best path as we walk over the list, left to right.
-What does that sound like?
-Ding, ding, ding!
-That's right, A LEFT FOLD!
+구간 리스트를 왼쪽에서 오른쪽으로 순회하면서 A의 최적 경로와 B의 최적 경로를 유지해야 합니다.
+리스트를 왼쪽에서 오른쪽으로 훑으며 최적 경로를 누적합니다.
+무엇과 비슷하게 들리나요?
+딩, 딩, 딩!
+맞습니다. 왼쪽 폴드입니다!
 
-When doing the solution by hand, there was a step that we repeated over and over again.
-It involved checking the optimal paths on A and B so far and the current section to produce the new optimal paths on A and B.
-For instance, at the beginning the optimal paths were `[]` and `[]` for A and B respectively.
-We examined the section `Section 50 10 30` and concluded that the new optimal path to *A1* is `[(B,10),(C,30)]` and the optimal path to *B1* is `[(B,10)]`.
-If you look at this step as a function, it takes a pair of paths and a section and produces a new pair of paths.
-The type is `(Path, Path) -> Section -> (Path, Path)`.
-Let's go ahead and implement this function, because it's bound to be useful.
+손으로 해결했을 때 반복해서 수행하는 단계가 있었습니다.
+현재까지 A와 B에서의 최적 경로와 현재 구간을 확인해 A와 B의 새로운 최적 경로를 만드는 것이었습니다.
+예를 들어 처음에 최적 경로는 A와 B에 대해 각각 `[]`와 `[]`였습니다.
+`Section 50 10 30` 구간을 조사하고 *A1*의 새로운 최적 경로는 `[(B,10),(C,30)]`이며 *B1*의 최적 경로는 `[(B,10)]`이라고 결론 내렸습니다.
+이 단계를 함수로 살펴보면 경로 쌍과 구간을 받아 새 경로 쌍을 생성합니다.
+타입은 `(Path, Path) -> Section -> (Path, Path)`입니다.
+분명 유용할 것이므로 이 함수를 구현합시다.
 
 ::: {.hintbox}
-**Hint:** it will be useful because `(Path, Path) -> Section -> (Path, Path)` can be used as the binary function for a left fold, which has to have a type of `a -> b -> a`
+**힌트:** `(Path, Path) -> Section -> (Path, Path)`을 타입이 `a -> b -> a`이어야 하는 왼쪽 폴드의 이항 함수로 사용할 수 있기 때문에 유용합니다.
 :::
 
 ```{.haskell:hs}
@@ -440,49 +440,49 @@ roadStep (pathA, pathB) (Section a b c) =
 
 ![this is you](assets/images/functionally-solving-problems/guycar.png){.right width=420 height=381}
 
-What's going on here?
-First, calculate the optimal price on road A based on the best so far on A and we do the same for B.
-We do `sum $ map snd pathA`, so if `pathA` is something like `[(A,100),(C,20)]`, `priceA` becomes `120`.
-`forwardPriceToA` is the price that we would pay if we went to the next crossroads on A if we went there directly from the previous crossroads on A.
-It equals the best price to our previous A, plus the length of the A part of the current section.
-`crossPriceToA` is the price that we would pay if we went to the next A by going forward from the previous B and then crossing over.
-It's the best price to the previous B so far plus the B length of the section plus the C length of the section.
-We determine `forwardPriceToB` and `crossPriceToB` in the same manner.
+무슨 일이 일어나고 있나요?
+먼저 현재까지 A의 최적 경로를 기준으로 A 도로의 최적 비용을 계산하고 B에도 같은 일을 합니다.
+`sum $ map snd pathA`을 수행하므로 `pathA`가 `[(A,100),(C,20)]`과 비슷하다면 `priceA`는 `120`이 됩니다.
+`forwardPriceToA`는 A의 이전 교차로에서 A의 다음 교차로로 직접 갈 경우 지불하는 비용입니다.
+이전 A 교차로까지의 최적 비용에 현재 구간의 A 부분 길이를 더한 것과 같습니다.
+`crossPriceToA`는 이전 B 교차로에서 전진한 다음 건너가 A의 다음 교차로에 갈 경우 지불하는 비용입니다.
+이전 B까지의 현재 최적 비용에 구간의 B 길이와 C 길이를 더한 것입니다.
+같은 방식으로 `forwardPriceToB`와 `crossPriceToB`를 결정합니다.
 
-Now that we know what the best way to A and B is, we just need to make the new paths to A and B based on that.
-If it's cheaper to go to A by just going forwards, we set `newPathToA` to be `(A,a):pathA`.
-Basically we prepend the `Label` `A` and the section length `a` to the optimal path path on A so far.
-Basically, we say that the best path to the next A crossroads is the path to the previous A crossroads and then one section forward via A.
-Remember, `A` is just a label, whereas `a` has a type of `Int`.
-Why do we prepend instead of doing `pathA ++ [(A,a)]`?
-Well, adding an element to the beginning of a list (also known as consing) is much faster than adding it to the end.
-This means that the path will be the wrong way around once we fold over a list with this function, but it's easy to reverse the list later.
-If it's cheaper to get to the next A crossroads by going forward from road B and then crossing over, then `newPathToA` is the old path to B that then goes forward and crosses to A.
-We do the same thing for `newPathToB`, only everything's mirrored.
+이제 A와 B에 도착하는 최적 방법을 알았으므로 이를 바탕으로 A와 B의 새 경로를 만들면 됩니다.
+그냥 전진하여 A에 가는 것이 더 저렴하면 `newPathToA`를 `(A,a):pathA`로 설정합니다.
+기본적으로 `Label`인 `A`와 구간 길이 `a`를 현재까지 A의 최적 경로 앞에 추가합니다.
+즉 다음 A 교차로까지의 최적 경로는 이전 A 교차로까지의 경로에서 A를 통해 한 구간 전진하는 것입니다.
+`A`는 단지 레이블이고 `a`의 타입은 `Int`라는 것을 기억하세요.
+왜 `pathA ++ [(A,a)]`를 하는 대신 앞에 추가할까요?
+리스트 앞에 원소를 추가하는 것(cons라고도 합니다)이 끝에 추가하는 것보다 훨씬 빠르기 때문입니다.
+이 함수를 이용하여 리스트를 폴드하면 경로가 역순이 되지만 나중에 뒤집기는 쉽습니다.
+B 도로에서 전진한 뒤 건너가는 것이 다음 A 교차로에 도착하는 데 더 저렴하다면 `newPathToA`은 이전 B 경로에서 전진하고 A로 건너오는 경로가 됩니다.
+`newPathToB`에도 똑같은 일을 하되 모든 것이 반대입니다.
 
-Finally, we return `newPathToA` and `newPathToB` in a pair.
+마지막으로 `newPathToA`와 `newPathToB`를 쌍으로 반환합니다.
 
-Let's run this function on the first section of `heathrowToLondon`.
-Because it's the first section, the best paths on A and B parameter will be a pair of empty lists.
+이 함수를 `heathrowToLondon`의 첫 구간에 실행해 봅시다.
+첫 구간이므로 A와 B의 최적 경로를 나타내는 인자는 빈 리스트의 쌍입니다.
 
 ```{.haskell:hs}
 ghci> roadStep ([], []) (head heathrowToLondon)
 ([(C,30),(B,10)],[(B,10)])
 ```
 
-Remember, the paths are reversed, so read them from right to left.
-From this we can read that the best path to the next A is to start on B and then cross over to A and that the best path to the next B is to just go directly forward from the starting point at B.
+경로는 역순이므로 오른쪽부터 왼쪽으로 읽어야 함을 기억하세요.
+다음 A까지의 최적 경로는 B에서 출발하고 A로 건너가는 것이고, 다음 B까지의 최적 경로는 B의 출발점에서 직접 앞으로 가는 것임을 알 수 있습니다.
 
 ::: {.hintbox}
-**Optimization tip:** when we do `priceA = sum $ map snd pathA`, we're calculating the price from the path on every step.
-We wouldn't have to do that if we implemented `roadStep` as a `(Path, Path, Int, Int) -> Section -> (Path, Path, Int, Int)` function where the integers represent the best price on A and B.
+**최적화 팁:** `priceA = sum $ map snd pathA`을 하면 매 단계에서 경로로부터 비용을 계산합니다.
+`roadStep`을 `(Path, Path, Int, Int) -> Section -> (Path, Path, Int, Int)` 함수로 구현하고 정수 값들이 A와 B의 최적 비용을 나타내도록 하면 그렇게 할 필요가 없습니다.
 :::
 
-Now that we have a function that takes a pair of paths and a section and produces a new optimal path, we can just easily do a left fold over a list of sections.
-`roadStep` is called with `([],[])` and the first section and returns a pair of optimal paths to that section.
-Then, it's called with that pair of paths and the next section and so on.
-When we've walked over all the sections, we're left with a pair of optimal paths and the shorter of them is our answer.
-With this in mind, we can implement `optimalPath`.
+이제 경로 쌍과 구간을 받아 새 최적 경로를 만드는 함수가 있으므로 구간 리스트에 쉽게 왼쪽 폴드를 수행할 수 있습니다.
+`roadStep`은 `([],[])`와 첫 구간으로 호출되어 해당 구간까지의 최적 경로 쌍을 반환합니다.
+그런 다음 그 경로 쌍과 다음 구간으로 호출되는 식입니다.
+모든 구간을 순회하고 나면 최적 경로 쌍이 남고 더 짧은 것이 정답입니다.
+이를 염두에 두고 `optimalPath`를 구현할 수 있습니다.
 
 ```{.haskell:hs}
 optimalPath :: RoadSystem -> Path
@@ -493,27 +493,27 @@ optimalPath roadSystem =
             else reverse bestBPath
 ```
 
-We left fold over `roadSystem` (remember, it's a list of sections) with the starting accumulator being a pair of empty paths.
-The result of that fold is a pair of paths, so we pattern match on the pair to get the paths themselves.
-Then, we check which one of these was cheaper and return it.
-Before returning it, we also reverse it, because the optimal paths so far were reversed due to us choosing consing over appending.
+빈 경로 쌍을 초기 누산기로 사용하여 `roadSystem`(구간의 리스트라는 것을 기억하세요)을 왼쪽 폴드합니다.
+폴드 결과는 경로 쌍이므로 그 쌍에 패턴 매칭하여 경로 자체를 얻습니다.
+그런 다음 어느 쪽이 더 저렴한지 확인하여 반환합니다.
+반환하기 전에 뒤집기도 합니다. 끝에 덧붙이는 대신 앞에 추가하는 것을 선택했기 때문에 현재까지 최적 경로가 역순이었으니까요.
 
-Let's test this!
+테스트해 봅시다!
 
 ```{.haskell:hs}
 ghci> optimalPath heathrowToLondon
 [(B,10),(C,30),(A,5),(C,20),(B,2),(B,8),(C,0)]
 ```
 
-This is the result that we were supposed to get!
-Awesome!
-It differs from our expected result a bit because there's a step `(C,0)` at the end, which means that we cross over to the other road once we're in London, but because that crossing doesn't cost anything, this is still the correct result.
+예상했던 결과입니다!
+훌륭합니다!
+마지막에 `(C,0)` 단계가 있어 런던에 도착한 뒤 반대쪽 도로로 건너간다는 점에서 예상과 조금 다르지만 건너는 데 비용이 들지 않으므로 여전히 정확한 결과입니다.
 
-We have the function that finds an optimal path based on, now we just have to read a textual representation of a road system from the standard input, convert it into a type of `RoadSystem`, run that through our `optimalPath` function and print the path.
+이제 최적 경로를 찾는 함수가 있으니, 표준 입력으로 도로 체계의 텍스트 표현을 읽어 `RoadSystem` 타입으로 변환하고 `optimalPath` 함수에 전달한 다음 경로를 출력하기만 하면 됩니다.
 
-First off, let's make a function that takes a list and splits it into groups of the same size.
-We'll call it `groupsOf`.
-For a parameter of `[1..10]`, `groupsOf 3` should return `[[1,2,3],[4,5,6],[7,8,9],[10]]`.
+먼저 리스트를 받아 같은 크기의 그룹으로 나누는 함수를 만듭시다.
+`groupsOf`라고 부르겠습니다.
+인자 `[1..10]`에 대해 `groupsOf 3`은 `[[1,2,3],[4,5,6],[7,8,9],[10]]`를 반환해야 합니다.
 
 ```{.haskell:hs}
 groupsOf :: Int -> [a] -> [[a]]
@@ -522,10 +522,10 @@ groupsOf _ [] = []
 groupsOf n xs = take n xs : groupsOf n (drop n xs)
 ```
 
-A standard recursive function.
-For an `xs` of `[1..10]` and an `n` of `3`, this equals `[1,2,3] : groupsOf 3 [4,5,6,7,8,9,10]`.
-When the recursion is done, we get our list in groups of three.
-And here's our `main` function, which reads from the standard input, makes a `RoadSystem` out of it and prints out the shortest path:
+전형적인 재귀 함수입니다.
+`xs`가 `[1..10]`이고 `n`이 `3`일 때 이는 `[1,2,3] : groupsOf 3 [4,5,6,7,8,9,10]`와 같습니다.
+재귀가 끝나면 세 개씩 묶인 리스트를 얻습니다.
+표준 입력을 읽고 `RoadSystem`을 만든 다음 최단 경로를 출력하는 `main` 함수는 다음과 같습니다.
 
 ```{.haskell:hs}
 import Data.List
@@ -541,15 +541,15 @@ main = do
     putStrLn $ "The price is: " ++ show pathPrice
 ```
 
-First, we get all the contents from the standard input.
-Then, we call `lines` with our contents to convert something like `"50\n10\n30\n...` to `["50","10","30"..` and then we map `read` to that to convert it to a list of numbers.
-We call `groupsOf 3` on it so that we turn it to a list of lists of length 3.
-We map the lambda `(\[a,b,c] -> Section a b c)` over that list of lists.
-As you can see, the lambda just takes a list of length 3 and turns it into a section.
-So `roadSystem` is now our system of roads and it even has the correct type, namely `RoadSystem` (or `[Section]`).
-We call `optimalPath` with that and then get the path and the price in a nice textual representation and print it out.
+먼저 표준 입력에서 전체 내용을 가져옵니다.
+그런 다음 내용에 `lines`를 호출하여 `"50\n10\n30\n...` 같은 것을 `["50","10","30"..`으로 변환하고 `read`를 매핑해 숫자 리스트로 변환합니다.
+`groupsOf 3`을 호출하여 길이가 3인 리스트들의 리스트로 바꿉니다.
+그 리스트들의 리스트에 람다 `(\[a,b,c] -> Section a b c)`를 매핑합니다.
+보시다시피 람다는 길이가 3인 리스트를 받아 구간으로 바꾸기만 합니다.
+따라서 `roadSystem`은 이제 우리의 도로 체계이며 타입도 올바르게 `RoadSystem`(또는 `[Section]`)입니다.
+이를 인자로 `optimalPath`를 호출한 뒤 경로와 비용을 보기 좋은 텍스트 표현으로 바꾸어 출력합니다.
 
-We save the following text
+다음 텍스트를 저장합니다.
 
 ```{.plain}
 50
@@ -566,7 +566,7 @@ We save the following text
 0
 ```
 
-in a file called `paths.txt` and then feed it to our program.
+`paths.txt`이라는 파일에 저장한 다음 프로그램에 입력으로 전달합니다.
 
 ```{.plain}
 $ cat paths.txt | runhaskell heathrow.hs
@@ -574,7 +574,7 @@ The best path to take is: BCACBBC
 The price is: 75
 ```
 
-Works like a charm!
-You can use your knowledge of the `Data.Random` module to generate a much longer system of roads, which you can then feed to what we just wrote.
-If you get stack overflows, try using `foldl'` instead of `foldl`, because `foldl'` is strict.
+아주 잘 작동합니다!
+`Data.Random` 모듈에 대해 배운 지식을 사용하여 훨씬 더 긴 도로 체계를 생성한 다음 방금 작성한 프로그램에 전달할 수 있습니다.
+스택 오버플로가 발생하면 `foldl` 대신 `foldl'`을 사용해 보세요. `foldl'`은 엄격하기 때문입니다.
 
