@@ -34,18 +34,6 @@ Miran Lipovača의 함수형 프로그래밍 입문서 **Learn You a Haskell for
 
 오역, 용어 불일치, 오탈자 또는 링크 오류를 발견하면 [이슈](https://github.com/hjy0221/learn-you-a-haskell-ko/issues)에 제보하거나 [Pull Request](https://github.com/hjy0221/learn-you-a-haskell-ko/pulls)를 보내 주세요. 번역 원고는 `source_md/`에 있습니다.
 
-### 로컬 빌드
-
-[GHCup](https://www.haskell.org/ghcup/)으로 GHC와 Cabal을 설치한 뒤 저장소에서 실행합니다. 사이트는 [Hakyll](https://jaspervdj.be/hakyll/)로 생성됩니다.
-
-```bash
-cabal update
-cabal run site -- build
-cabal run site -- watch
-```
-
-빌드 결과는 `_site/`에 생성되며, 미리보기는 http://localhost:8000 에서 볼 수 있습니다.
-
 ## 원작 및 라이선스
 
 - 원저자: **Miran Lipovača**
