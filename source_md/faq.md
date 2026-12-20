@@ -8,6 +8,15 @@ title: "자주 묻는 질문(FAQ)"
 
 물론입니다. [크리에이티브 커먼즈](https://creativecommons.org/licenses/by-nc-sa/3.0/){rel=license} 라이선스로 제공되므로, 기쁜 마음으로 비상업적 목적으로 공유하고 수정할 수 있습니다.
 
+## 이 책을 다른 언어로도 읽을 수 있나요? {#is-this-book-available-in-other-languages}
+
+네! 독자들이 이 책을 여러 언어로 번역했습니다.
+
+* [폴란드어](https://haskell.drugimozg.eu/lyah/pl/){rel=nofollow}
+* [포르투갈어(브라질)](https://wendrxw.github.io/learnyouahaskell_ptbr/){rel=nofollow}
+
+직접 번역하셨나요? 원본 프로젝트의 [토론 게시판](https://github.com/learnyouahaskell/learnyouahaskell.github.io/discussions){rel=nofollow}에 알려 주시면 목록에 추가해 드립니다.
+
 ## 추천하는 다른 Haskell 학습 자료가 있나요?
 
 훌륭한 Haskell 튜토리얼이 많이 있지만, 공식 [Haskell](https://www.haskell.org/documentation/){rel=nofollow} 문서도 꼭 소개하고 싶습니다. 입문부터 중급 수준의 주제까지 체계적으로 구성된 학습 자료를 제공합니다.
