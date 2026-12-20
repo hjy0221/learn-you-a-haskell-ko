@@ -5,7 +5,7 @@ title: "시작하기"
 
 ## 준비, 시작! {#ready-set-go}
 
-![egg](assets/images/starting-out/startingout.png){.right width=214 height=187}
+![달걀](assets/images/starting-out/startingout.png){.right width=214 height=187}
 좋습니다. 이제 시작해 봅시다!
 여러분이 소개 글 따위는 읽지 않는 끔찍한 사람이라서 소개를 건너뛰었다면, 적어도 소개의 마지막 절은 읽어 두는 것이 좋습니다. 튜토리얼에 필요한 것과 함수를 불러오는 방법에 대해 설명하기 때문입니다.
 먼저 GHC의 대화형 모드를 실행하고 몇 가지 함수를 호출해 Haskell의 가장 기본적인 감각을 익히겠습니다.
@@ -120,7 +120,7 @@ GHCi가 말하는 것은 `"llama"`이 숫자가 아니므로 5와 더하는 방�
 숫자와 함께 쓰이지 않는 대부분의 함수는 *전위(prefix)* 함수입니다.
 그 함수들을 살펴봅시다.
 
-![phoen](assets/images/starting-out/ringring.png){.right width=160 height=161}
+![불사조](assets/images/starting-out/ringring.png){.right width=160 height=161}
 함수는 보통 전위 형태이므로 앞으로는 함수가 전위라고 명시하지 않고 당연히 전위라고 가정하겠습니다.
 대부분의 명령형 언어에서는 함수 이름을 쓰고 그 뒤의 괄호 안에 인수를 보통 쉼표로 구분해 적어 함수를 호출합니다.
 Haskell에서는 함수 이름 뒤에 공백을 두고 인수를 공백으로 구분해 적습니다.
@@ -244,7 +244,7 @@ doubleSmallNumber x = if x <= 100
                         else x
 ```
 
-![this is you](assets/images/starting-out/baby.png){.left width=140 height=211}
+![바로 여러분입니다](assets/images/starting-out/baby.png){.left width=140 height=211}
 
 여기서 Haskell의 if 구문을 처음 소개했습니다.
 다른 언어에서 if 구문을 접한 적이 있을 것입니다.
@@ -282,7 +282,7 @@ conanO'Brien = "It's a-me, Conan O'Brien!"
 
 ## 리스트 소개 {#an-intro-to-lists}
 
-![BUY A DOG](assets/images/starting-out/list.png){.left width=150 height=103}
+![개를 사세요](assets/images/starting-out/list.png){.left width=150 height=103}
 현실 세계의 쇼핑 목록처럼 Haskell의 리스트는 매우 유용합니다.
 가장 많이 사용되는 자료구조이며, 수많은 문제를 모델링하고 해결하기 위해 여러 다양한 방식으로 활용할 수 있습니다.
 리스트는 정말 멋집니다.
@@ -426,7 +426,7 @@ ghci> init [5,4,3,2,1]
 
 리스트를 괴물이라고 생각하면 각 부분은 다음과 같습니다.
 
-![list monster](assets/images/starting-out/listmonster.png){.center width=580 height=290}
+![리스트 괴물](assets/images/starting-out/listmonster.png){.center width=580 height=290}
 
 그런데 빈 리스트의 머리를 가져오려고 하면 어떻게 될까요?
 
@@ -534,7 +534,7 @@ False
 
 ## 텍사스의 범위(range) {#texas-ranges}
 
-![draw](assets/images/starting-out/cowboy.png){.right width=200 height=258}
+![그림](assets/images/starting-out/cowboy.png){.right width=200 height=258}
 1부터 20까지의 모든 수를 담은 리스트를 원한다면 어떨까요?
 물론 전부 입력할 수 있지만, 프로그래밍 언어에 탁월함을 요구하는 신사들을 위한 해결책은 분명 아닙니다.
 대신 범위(range)를 사용하겠습니다.
@@ -622,10 +622,10 @@ ghci> take 10 (repeat 5)
 
 ## 나는 리스트 컴프리헨션 {#im-a-list-comprehension}
 
-![frog](assets/images/starting-out/kermit.png){.left width=180 height=156}
+![개구리](assets/images/starting-out/kermit.png){.left width=180 height=156}
 수학 수업을 들은 적이 있다면 아마 *조건제시법(set comprehension)*을 접했을 것입니다.
 이는 보통 일반적인 집합으로부터 더 구체적인 집합을 만드는 데 사용됩니다.
-처음 열 개의 짝수 자연수를 담은 집합을 만드는 기본적인 조건제시법은 ![set notation](assets/images/starting-out/setnotation.png)입니다.
+처음 열 개의 짝수 자연수를 담은 집합을 만드는 기본적인 조건제시법은 ![집합 표기법](assets/images/starting-out/setnotation.png)입니다.
 세로줄 앞부분을 출력 함수라고 하며 `x`는 변수, `N`은 입력 집합, `x <= 10`는 조건식(predicate)입니다.
 즉 그 집합은 조건식을 만족하는 모든 자연수의 두 배를 포함합니다.
 
@@ -764,7 +764,7 @@ ghci> [ [ x | x <- xs, even x ] | xs <- xxs]
 
 ## 튜플 {#tuples}
 
-![tuples](assets/images/starting-out/tuple.png){.right width=160 height=162}
+![튜플](assets/images/starting-out/tuple.png){.right width=160 height=162}
 
 어떤 면에서 튜플은 리스트와 비슷합니다. 여러 값을 하나의 값에 저장하는 방법입니다.
 하지만 몇 가지 근본적인 차이가 있습니다.
@@ -871,7 +871,7 @@ ghci> zip [1..] ["apple", "orange", "cherry", "mango"]
 [(1,"apple"),(2,"orange"),(3,"cherry"),(4,"mango")]
 ```
 
-![look at meee](assets/images/starting-out/pythag.png){.center width=350 height=315}
+![나를 봐 주세요!](assets/images/starting-out/pythag.png){.center width=350 height=315}
 
 튜플과 리스트 컴프리헨션을 결합하는 문제입니다. 모든 변의 길이가 정수이고 10 이하인 직각삼각형 중 둘레가 24인 것은 무엇일까요?
 먼저 모든 변의 길이가 10 이하인 삼각형에 해당하는 조합을 생성해 봅시다:
