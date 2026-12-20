@@ -3,7 +3,7 @@ chapter: 6
 title: "고차 함수"
 ---
 
-![sun](assets/images/higher-order-functions/sun.png){.right width=203 height=183}
+![태양](assets/images/higher-order-functions/sun.png){.right width=203 height=183}
 
 Haskell의 함수는 함수를 매개변수로 받거나 반환값으로 돌려줄 수 있습니다.
 이 두 가지 중 하나라도 하는 함수를 고차 함수(higher-order function)라고 합니다.
@@ -33,7 +33,7 @@ ghci> (max 4) 5
 5
 ```
 
-![haskell curry](assets/images/higher-order-functions/curry.png){.left width=160 height=238}
+![하스켈 커리](assets/images/higher-order-functions/curry.png){.left width=160 height=238}
 
 두 값 사이에 공백을 두는 것은 곧 **함수 적용(function application)**입니다.
 공백은 일종의 연산자와 같으며 가장 높은 우선순위를 갖습니다.
@@ -155,7 +155,7 @@ applyTwice :: (a -> a) -> a -> a
 applyTwice f x = f (f x)
 ```
 
-![rocktopus](assets/images/higher-order-functions/bonus.png){.right width=166 height=190}
+![록 음악을 연주하는 문어](assets/images/higher-order-functions/bonus.png){.right width=166 height=190}
 
 먼저 타입 선언을 살펴보세요.
 이전에는 `->`가 본래 오른쪽 결합이므로 괄호가 필요하지 않았습니다.
@@ -339,7 +339,7 @@ ghci> filter (`elem` ['A'..'Z']) "i Laugh At you Because u R All The Same"
 `map`과 `filter`를 사용할지 리스트 컴프리헨션을 사용할지에 정해진 규칙은 없습니다. 코드와 문맥에 따라 어느 것이 더 읽기 쉬운지 판단하면 됩니다.
 리스트 컴프리헨션에서 여러 조건식을 적용하는 것과 같은 `filter` 방식은 여러 차례 필터링하거나 논리 함수 `&&`로 조건식들을 결합하는 것입니다.
 
-[previous chapter](recursion.html)에서 만든 퀵 정렬 함수를 기억하나요?
+[앞 장](recursion.html)에서 만든 퀵 정렬 함수를 기억하나요?
 리스트 컴프리헨션을 사용해 피벗보다 작거나 같은 원소와 더 큰 원소를 걸러냈습니다.
 `filter`를 사용하면 같은 기능을 더 읽기 쉬운 방식으로 구현할 수 있습니다:
 
@@ -352,7 +352,7 @@ quicksort (x:xs) =
     in  smallerSorted ++ [x] ++ biggerSorted
 ```
 
-![map](assets/images/higher-order-functions/map.png){.left width=210 height=115}
+![지도](assets/images/higher-order-functions/map.png){.left width=210 height=115}
 
 매핑과 필터링은 모든 함수형 프로그래머의 가장 기본적인 도구입니다.
 음.
@@ -487,7 +487,7 @@ ghci> (listOfFuncs !! 4) 5
 
 ## 람다 {#lambdas}
 
-![lambda](assets/images/higher-order-functions/lambda.png){.right width=203 height=230}
+![람다](assets/images/higher-order-functions/lambda.png){.right width=203 height=230}
 
 람다(lambda)는 기본적으로 한 번만 필요한 함수를 사용하기 위한 익명 함수입니다.
 보통 고차 함수에 전달하려는 목적만으로 람다를 만듭니다.
@@ -506,7 +506,7 @@ numLongChains = length (filter (\xs -> length xs > 15) (map chain [1..100]))
 람다는 표현식이므로 그렇게 전달할 수 있습니다.
 표현식 `(\xs -> length xs > 15)`는 전달받은 리스트의 길이가 15보다 긴지 알려 주는 함수를 반환합니다.
 
-![lamb](assets/images/higher-order-functions/lamb.png){.left width=200 height=134}
+![어린 양](assets/images/higher-order-functions/lamb.png){.left width=200 height=134}
 
 커링과 부분 적용이 어떻게 동작하는지 익숙하지 않은 사람들은 필요 없는 경우에도 람다를 사용하는 일이 많습니다.
 예를 들어 `map (+3) [1,6,3,2]`와 `map (\x -> x + 3) [1,6,3,2]`는 서로 같습니다. `(+3)`와 `(\x -> x + 3)`가 모두 숫자를 받아 3을 더하는 함수이기 때문입니다.
@@ -559,7 +559,7 @@ flip' f = \x y -> f y x
 
 ## 폴드의 세계 {#folds}
 
-![folded bird](assets/images/higher-order-functions/origami.png){.right width=220 height=221}
+![접힌 새](assets/images/higher-order-functions/origami.png){.right width=220 height=221}
 
 재귀를 다룰 때 리스트에 적용하는 여러 재귀 함수에서 공통된 패턴을 발견했습니다.
 보통 빈 리스트에 대한 예외 사례를 정의합니다.
@@ -593,7 +593,7 @@ ghci> sum' [3,5,2,1]
 11
 ```
 
-![foldl](assets/images/higher-order-functions/foldl.png){.left width=172 height=348}
+![왼쪽 폴드](assets/images/higher-order-functions/foldl.png){.left width=172 height=348}
 
 이 폴드가 어떻게 진행되는지 자세히 살펴봅시다.
 `\acc x -> acc + x`은 이항 함수입니다.
@@ -668,7 +668,7 @@ map' f xs = foldr (\x acc -> f x : acc) [] xs
 물론 왼쪽 폴드로도 이 함수를 구현할 수 있습니다.
 `map' f xs = foldl (\acc x -> acc ++ [f x]) [] xs`라고 쓰면 됩니다. 하지만 `++` 함수는 `:`보다 비용이 훨씬 크므로 리스트에서 새로운 리스트를 구축할 때는 보통 오른쪽 폴드를 씁니다.
 
-![fold this up!](assets/images/higher-order-functions/washmachine.png){.right width=250 height=205}
+![이것을 접어 보세요!](assets/images/higher-order-functions/washmachine.png){.right width=250 height=205}
 
 리스트를 뒤집으면 왼쪽 폴드와 같은 방식으로 오른쪽 폴드를 수행할 수 있고 그 반대도 가능합니다.
 때로는 그렇게 할 필요조차 없습니다.
@@ -832,7 +832,7 @@ ghci> sum (map sqrt [1..130])
 f $ x = f x
 ```
 
-![dollar](assets/images/higher-order-functions/dollar.png){.left width=180 height=136}
+![달러](assets/images/higher-order-functions/dollar.png){.left width=180 height=136}
 
 대체 뭐죠?
 이 쓸모없어 보이는 연산자는 무엇일까요?
@@ -875,7 +875,7 @@ ghci> map ($ 3) [(4+), (10*), (^2), sqrt]
 f . g = \x -> f (g x)
 ```
 
-![notes](assets/images/higher-order-functions/notes.png){.left width=230 height=198}
+![음표](assets/images/higher-order-functions/notes.png){.left width=230 height=198}
 
 타입 선언에 주의하세요.
 `f`는 `g`의 반환값과 같은 타입의 값을 매개변수로 받아야 합니다.
