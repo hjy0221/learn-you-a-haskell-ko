@@ -5,7 +5,7 @@ title: "타입과 타입 클래스"
 
 ## 타입을 믿으세요 {#believe-the-type}
 
-![moo](assets/images/types-and-typeclasses/cow.png){.left width=180 height=127}
+![음메](assets/images/types-and-typeclasses/cow.png){.left width=180 height=127}
 
 앞서 Haskell에는 정적 타입 시스템이 있다고 언급했습니다.
 모든 표현식의 타입을 컴파일 시점에 알 수 있어서 더 안전한 코드를 작성할 수 있습니다.
@@ -40,7 +40,7 @@ ghci> :t 4 == 5
 4 == 5 :: Bool
 ```
 
-![bomb](assets/images/types-and-typeclasses/bomb.png){.right width=171 height=144}
+![폭탄](assets/images/types-and-typeclasses/bomb.png){.right width=171 height=144}
 표현식에 대해 `:t`를 실행하면 표현식 뒤에 `::`과 해당 타입을 출력한다는 것을 알 수 있습니다.
 `::`은 "~ 타입을 갖는다"라고 읽습니다.
 명시적인 타입 이름은 항상 첫 글자가 대문자입니다.
@@ -155,7 +155,7 @@ ghci> :t head
 head :: [a] -> a
 ```
 
-![box](assets/images/types-and-typeclasses/box.png){.left width=130 height=93}
+![상자](assets/images/types-and-typeclasses/box.png){.left width=130 height=93}
 흠!
 여기 있는 `a`는 무엇일까요?
 타입인가요?
@@ -184,7 +184,7 @@ fst :: (a, b) -> a
 
 ## 타입 클래스 기초 {#typeclasses-101}
 
-![class](assets/images/types-and-typeclasses/classes.png){.right width=210 height=158}
+![클래스](assets/images/types-and-typeclasses/classes.png){.right width=210 height=158}
 
 타입 클래스(typeclass)는 어떤 동작을 정의하는 일종의 인터페이스입니다.
 어떤 타입이 타입 클래스에 속한다면 타입 클래스가 기술하는 동작을 지원하고 구현한다는 뜻입니다.
