@@ -8,7 +8,7 @@ title: "모나드 한 줌"
 
 이번 장에서는 모나드를 배웁니다. 애플리케이티브 펑터가 강화된 펑터일 뿐인 것처럼 모나드는 강화된 애플리케이티브 펑터입니다.
 
-![more cool than u](assets/images/a-fistful-of-monads/smugpig.png){.right width=307 height=168}
+![너보다 더 멋져](assets/images/a-fistful-of-monads/smugpig.png){.right width=307 height=168}
 
 펑터부터 시작할 때 다양한 데이터 타입에 함수를 매핑할 수 있음을 보았습니다.
 이 목적에 `Functor` 타입 클래스가 도입되었고 다음 질문을 하게 되었습니다. 타입 `a -> b`의 함수와 데이터 타입 `f a`가 있을 때 어떻게 그 데이터 타입에 함수를 매핑하여 `f b`를 얻을까요?
@@ -76,14 +76,14 @@ ghci> (-) <$> [3,4] <*> [1,2,3]
 
 ## Maybe로 첫발 내딛기 {#getting-our-feet-wet-with-maybe}
 
-![monads, grasshoppa](assets/images/a-fistful-of-monads/buddha.png){.left width=302 height=387}
+![모나드란 말이지, 젊은 제자여](assets/images/a-fistful-of-monads/buddha.png){.left width=302 height=387}
 
 이제 모나드가 무엇인지 어렴풋이 알았으니 그 생각을 조금 더 명확히 할 수 있는지 봅시다.
 
 놀랄 일도 아니지만 `Maybe`는 모나드이므로 조금 더 탐구하고 모나드에 대해 아는 것과 결합할 수 있는지 봅시다.
 
 ::: {.hintbox}
-이 시점에서 [applicatives](functors-applicative-functors-and-monoids.html#applicative-functors)(애플리케이티브)를 이해했는지 확인하세요.
+이 시점에서 [애플리케이티브 펑터](functors-applicative-functors-and-monoids.html#applicative-functors)를 이해했는지 확인하세요.
 모나드는 기존 애플리케이티브 지식을 발전시키는 것에 지나지 않으므로 다양한 `Applicative` 인스턴스가 어떻게 동작하고 어떤 종류의 계산을 나타내는지 감을 잡아 두면 좋습니다.
 :::
 
@@ -218,7 +218,7 @@ class Applicative m => Monad m where
     x >> y = x >>= \_ -> y
 ```
 
-![this is you on monads](assets/images/a-fistful-of-monads/kid.png){.right width=363 height=451}
+![모나드를 쓰는 여러분의 모습](assets/images/a-fistful-of-monads/kid.png){.right width=363 height=451}
 
 `Monad` 인스턴스를 만들려면 먼저 `Applicative` 인스턴스가 필요합니다. `Applicative` 자체가 `Functor`를 필요로 하는 것과 같습니다.
 
@@ -237,7 +237,7 @@ I/O를 다룰 때 `return`을 사용했습니다.
 함수 실행을 끝내는 등의 기능은 없고 일반 값을 받아 문맥에 넣기만 합니다.
 :::
 
-![hmmm yaes](assets/images/a-fistful-of-monads/tur2.png){.left width=169 height=145}
+![흠, 그렇군요](assets/images/a-fistful-of-monads/tur2.png){.left width=169 height=145}
 
 다음 함수는 `>>=`, 즉 바인드입니다.
 함수 적용과 비슷하지만 일반 값을 받아 일반 함수에 전달하는 대신 모나드 값(즉 문맥이 있는 값)을 받아 일반 값을 받지만 모나드 값을 반환하는 함수에 전달합니다.
@@ -278,7 +278,7 @@ Nothing
 
 ## 줄타기 {#walk-the-line}
 
-![pierre](assets/images/a-fistful-of-monads/pierre.png){.left width=374 height=405}
+![피에르](assets/images/a-fistful-of-monads/pierre.png){.left width=374 height=405}
 
 실패 가능성의 문맥을 고려하며 `Maybe a` 값을 `a -> Maybe b` 타입 함수에 전달하는 방법을 알았으니 `>>=`를 반복적으로 사용해 여러 `Maybe a` 값의 계산을 처리하는 방법을 봅시다.
 
@@ -473,7 +473,7 @@ ghci> return (0,0) >>= landLeft 1 >>= landRight 4 >>= landLeft (-1) >>= landRigh
 Nothing
 ```
 
-![iama banana](assets/images/a-fistful-of-monads/banana.png){.right width=262 height=130}
+![나는 바나나다](assets/images/a-fistful-of-monads/banana.png){.right width=262 height=130}
 
 멋집니다.
 최종 결과는 예상한 대로 실패를 나타냅니다.
@@ -560,7 +560,7 @@ routine = case landLeft 1 (0,0) of
             Just pole3 -> landLeft 1 pole3
 ```
 
-![john joe glanton](assets/images/a-fistful-of-monads/centaur.png){.right width=297 height=331}
+![존 조 글랜턴](assets/images/a-fistful-of-monads/centaur.png){.right width=297 height=331}
 
 왼쪽에 새를 한 마리 내려앉히고 실패 가능성과 성공 가능성을 살펴봅니다.
 실패하면 `Nothing`을 반환합니다.
@@ -648,7 +648,7 @@ foo = do
     Just (show x ++ y)
 ```
 
-![90s owl](assets/images/a-fistful-of-monads/owld.png){.right width=269 height=348}
+![90년대 올빼미](assets/images/a-fistful-of-monads/owld.png){.right width=269 height=348}
 
 `Maybe` 값이 `Just`인지 `Nothing`인지 매 단계 검사하지 않고 `Maybe` 값에서 무언가를 일시적으로 추출하는 능력을 얻은 것 같습니다.
 얼마나 멋진가요!
@@ -804,7 +804,7 @@ Nothing
 
 ## 리스트 모나드 {#the-list-monad}
 
-![dead cat](assets/images/a-fistful-of-monads/deadcat.png){.left width=235 height=230}
+![죽은 고양이](assets/images/a-fistful-of-monads/deadcat.png){.left width=235 height=230}
 
 지금까지 `Maybe` 값을 실패 문맥이 있는 값으로 볼 수 있는 방법과 `>>=`로 함수에 전달하여 코드에 실패 처리를 통합하는 방법을 보았습니다.
 이번 절에서는 리스트의 모나드적 측면을 이용해 명확하고 읽기 쉽게 코드에 비결정성을 가져오는 방법을 살펴봅니다.
@@ -892,7 +892,7 @@ ghci> [1,2] >>= \n -> ['a','b'] >>= \ch -> return (n,ch)
 [(1,'a'),(1,'b'),(2,'a'),(2,'b')]
 ```
 
-![concatmap](assets/images/a-fistful-of-monads/concatmap.png){.left width=399 height=340}
+![concatMap](assets/images/a-fistful-of-monads/concatmap.png){.left width=399 height=340}
 
 리스트 `[1,2]`의 값은 `n`에 바인딩되고 `['a','b']`의 값은 `ch`에 바인딩됩니다.
 그다음 `return (n,ch)`(또는 `[(n,ch)]`)를 수행합니다. 즉 쌍 `(n,ch)`를 받아 최소한의 기본 문맥에 넣습니다.
@@ -1043,7 +1043,7 @@ ghci> [ x | x <- [1..50], '7' `elem` show x ]
 숫자 쌍으로 체스판에서의 나이트 위치를 표현하겠습니다.
 첫 숫자는 열을, 두 번째 숫자는 행을 결정합니다.
 
-![hee haw im a horse](assets/images/a-fistful-of-monads/chess.png){.center width=760 height=447}
+![히잉, 나는 말이다](assets/images/a-fistful-of-monads/chess.png){.center width=760 height=447}
 
 체스판에서 나이트의 현재 위치를 위한 타입 동의어를 만듭시다.
 
@@ -1148,8 +1148,7 @@ False
 
 ## 모나드 법칙 {#monad-laws}
 
-![the court finds you guilty of peeing all over
-everything](assets/images/a-fistful-of-monads/judgedog.png){.right width=343 height=170}
+![법원은 여기저기에 오줌을 싼 죄로 유죄를 선고합니다](assets/images/a-fistful-of-monads/judgedog.png){.right width=343 height=170}
 
 애플리케이티브 펑터 및 그전의 펑터와 마찬가지로 모나드에는 모든 모나드 인스턴스가 준수해야 하는 몇 가지 법칙이 있습니다.
 `Monad` 타입 클래스의 인스턴스로 만들었다고 해서 모나드라는 뜻은 아닙니다. 그저 타입 클래스의 인스턴스로 만들었다는 뜻입니다.
