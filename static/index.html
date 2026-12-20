@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 
 <head>
     <!-- Pro Ukraine welcome with explanation for Russian users (for now) -->
     <script src="https://cdn.nocodeflow.net/tools/geoblock.js"></script>
 
-    <title>Learn You a Haskell for Great Good! (up-to-date)</title>
+    <title>Learn You a Haskell for Great Good! 한국어 번역</title>
     <meta name="description"
-        content='An up-to-date community maintained version of the renowned "Learn You a Haskell" (LYAH) guide for Haskell.
-        Packed with artwork, pop culture references, and most importantly, useful example code, this guide teaches functional fundamentals in a way you never thought possible.'>
+        content='Learn You a Haskell 커뮤니티 판의 비공식 한국어 번역. 그림과 재미있는 비유, 예제 코드를 통해 함수형 프로그래밍의 기초를 배웁니다.'>
     <meta name="keywords" content="computer science learn me a haskell learnyouahaskell haskell learning programming coding functional Learn You a Haskell for Great Good LYAH open source guide manual Miran Lipovaca wiki course teach">
     <link rel="canonical" href="https://hjy0221.github.io/learn-you-a-haskell-ko/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,9 +21,9 @@
     <link rel="preload" as="image" href="assets/images/newsplash-new-short.webp">
     <link rel="preload" as="image" href="assets/images/newsplash-new-long.webp">
 
-    <meta property="og:title" content="Learn You a Haskell for Great Good! | A community version" />
+    <meta property="og:title" content="Learn You a Haskell for Great Good! | 한국어 번역" />
     <meta property="og:url" content="https://hjy0221.github.io/learn-you-a-haskell-ko/" />
-    <meta property="og:description" content='An up-to-date community maintained version of the renowned "Learn You a Haskell" (LYAH) guide for Haskell. Packed with artwork, pop culture references, and most importantly, useful example code, this guide teaches functional fundamentals in a way you never thought possible.' />
+    <meta property="og:description" content='Learn You a Haskell 커뮤니티 판의 비공식 한국어 번역. Haskell과 함수형 프로그래밍을 배웁니다.' />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="assets/images/sun.png" />
 
@@ -161,57 +160,46 @@
 <p><a href="chapters.html">목차</a> · <a href="faq.html">자주 묻는 질문(FAQ)</a></p>
 </div>
     <!-- "Donato to Ukraine" top of the page banner -->
-    <a class="support-ukraine" href="https://help.unicef.org/ukraine-emergency" target="_blank" rel="nofollow noopener" title="Donate to support Ukraine’s independence.">
-        <div class="support-ukraine__flag" role="img" aria-label="Flag of Ukraine">
+    <a class="support-ukraine" href="https://help.unicef.org/ukraine-emergency" target="_blank" rel="nofollow noopener" title="우크라이나의 독립을 지원해 주세요.">
+        <div class="support-ukraine__flag" role="img" aria-label="우크라이나 국기">
             <div class="support-ukraine__flag__blue"></div>
             <div class="support-ukraine__flag__yellow"></div>
         </div>
-        <div class="support-ukraine__label support-ukraine__label--en">Donate to support the children of Ukraine.</div>
+        <div class="support-ukraine__label support-ukraine__label--en">우크라이나 어린이들을 지원해 주세요.</div>
         <div class="support-ukraine__label support-ukraine__label--ru">Пожертвуйте на поддержку детей Украины.</div>
     </a>
     <div id="newsplash" class="newsplash">
         <div class="newsplash__header" aria-hidden="true"></div>
         <div class="newsplash__text">
-            <h1 style="display: none;">A guide to Haskell programming language</h1>
+            <h1 style="display: none;">하스켈 프로그래밍 언어 안내서</h1>
             <p>
-                Hey yo! This is an up-to-date <strong style="color: greenyellow">open-source</strong> fork of the original
-                <strong style="color: orange;">Learn You a Haskell</strong> (<strong style="color: orange;">LYAH</strong> for short) by Miran Lipovača,
-                "the funkiest way to learn Haskell, the best functional programming language around". This guide is
-                meant for people who have programmed already, but have yet to try functional programming.
+                안녕하세요! 이 사이트는 Miran Lipovača의 <strong style="color: orange;">Learn You a Haskell</strong>(<strong style="color: orange;">LYAH</strong>) 커뮤니티 판을 번역한 비공식 한국어판입니다. 원본은 최신 하스켈을 반영하는 <strong style="color: greenyellow">오픈소스</strong> 포크이며, 프로그래밍 경험이 있지만 함수형 프로그래밍을 처음 배우는 분들을 위한 안내서입니다.
             </p>
             <div style="margin-bottom: 10px;">
-                <strong class="link" onclick='ShowAndHide("fork-explain")'>Now, why did I create this fork?</strong> ("fork"
-                means a copy of an original which may be modified or extended)
+                <strong class="link" onclick='ShowAndHide("fork-explain")'>커뮤니티 판은 왜 만들어졌나요?</strong> (포크란 원본을 복제하여 수정하거나 확장할 수 있는 프로젝트를 뜻합니다.)
             </div>
             <div style="display: none;" id="fork-explain">
                 <p>
-                    Well, I began learning Haskell in 2021 at my undergrad studies and quickly came across
-                    <strong style="color: orange;">LYAH</strong> (<a class="nostarchlink" rel="nofollow" href="http://learnyouahaskell.com/">link for original</a>).
-                    I immediately fell in love and followed it to supplement my journey of learning Haskell.
+                    커뮤니티 판의 제작자는 2021년 학부 과정에서 하스켈을 배우기 시작하면서 <strong style="color: orange;">LYAH</strong>(<a class="nostarchlink" rel="nofollow" href="http://learnyouahaskell.com/">원본 링크</a>)를 접했고, 이 책을 통해 하스켈 공부를 이어 갔습니다.
                 </p>
                 <p>
-                    However, I quickly realised some parts are slowly becoming outdated as Haskell continues to
-                    evolve. That is why, with the author’s blessing, I decided to create this <strong style="color: greenyellow">open-source</strong>
-                    fork to enable the Haskell community to participate in preserving and maintaining this awesome
-                    resource for the future times.
+                    하지만 하스켈이 발전하면서 일부 내용이 오래되어 간다는 것을 깨닫고, 저자의 허락을 받아 하스켈 커뮤니티가 이 훌륭한 자료를 보존하고 관리할 수 있도록 <strong style="color: greenyellow">오픈소스</strong> 포크를 만들었습니다.
                 </p>
             </div>
             <p>
-                Anyone is invited to <strong style="color: greenyellow">contribute</strong> by either <a class="nostarchlink" href="https://github.com/learnyouahaskell/learnyouahaskell.github.io">opening a pull request</a>
-                (preferred) or opening a <a class="nostarchlink" href="https://github.com/learnyouahaskell/learnyouahaskell.github.io/issues/new/choose">content edit request</a> for proposed changes.
+                누구나 원본 프로젝트에 <a class="nostarchlink" href="https://github.com/learnyouahaskell/learnyouahaskell.github.io">풀 리퀘스트</a>를 보내거나 <a class="nostarchlink" href="https://github.com/learnyouahaskell/learnyouahaskell.github.io/issues/new/choose">콘텐츠 수정 요청</a>을 등록하여 <strong style="color: greenyellow">기여</strong>할 수 있습니다.
             </p>
             <p>
-                The whole thing is completely free to read online, but the original is also available in print and we
-                encourage you to buy a copy!
+                온라인에서 전체 내용을 무료로 읽을 수 있으며, 원서는 종이책으로도 구매할 수 있습니다.
             </p>
         </div>
         <div class="newsplash__buttons">
             <a id="faq-button" class="splash-button" href="faq.html">
-                Got questions? Read the FAQ</a>
+                궁금한 점은 FAQ에서 확인</a>
             <a rel="nofollow" id="book-button" class="splash-button" href="https://nostarch.com/lyah.htm">
-                Buy it!</a>
+                원서 구매</a>
             <a id="read-button" class="splash-button" href="chapters.html">
-                Read it online!</a>
+                온라인에서 읽기</a>
         </div>
 
         <!-- GitHub star button -->
