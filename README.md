@@ -6,7 +6,7 @@
 
 - 원저자: Miran Lipovača
 - 원본: [Learn You a Haskell — 커뮤니티 판](https://github.com/learnyouahaskell/learnyouahaskell.github.io)
-- 기준 커밋: [7304da4](https://github.com/learnyouahaskell/learnyouahaskell.github.io/commit/7304da44e940950dbefcf27ca482f86342e2eef2)
+- 기준 커밋: [07fb8cb](https://github.com/learnyouahaskell/learnyouahaskell.github.io/commit/07fb8cbfcc57630ed0dcb1256a87da0c36fc1331) (2026-12-20 원본 최신 커밋; FAQ와 README의 다국어 번역 안내 반영)
 - 변경 사항: 한국어 번역 (AI 초벌 번역, 감수 전), 한국어 번역 상태 안내
 - 라이선스: [CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/). 원저자 및 커뮤니티 기여자의 저작권을 존중하며 비상업적 이용 및 동일 조건 변경 허락을 준수합니다.
 - 원본 저자 및 커뮤니티와 별개의 비공식 번역입니다.
@@ -35,6 +35,8 @@
 - 이미지 파일은 원본 그대로 유지하고 영문 대체 텍스트 및 일부 영문 링크 문구를 한국어로 정리했습니다.
 - 13장의 폴드 절로 향하는 상대 경로를 GitHub Pages 프로젝트 경로에 맞춰 수정했습니다.
 - 한국어 페이지의 언어 속성 및 목차 안내를 수정했습니다. 본문은 AI 초벌 번역으로, 모든 문장의 의미와 기술적 정확성을 전문가가 감수한 판본은 아닙니다.
+
+- 다른 언어 번역 목록은 [FAQ](https://hjy0221.github.io/learn-you-a-haskell-ko/faq.html#is-this-book-available-in-other-languages)에서 볼 수 있습니다.
 
 ## 로컬 빌드 (M1 MacBook)
 
@@ -72,11 +74,16 @@ The whole thing is completely free to read online, but the original is also avai
 
 *This is still a work in progress. Happy for any suggestions or feedback!*
 
+## Translations
+
+Readers have translated the book into other languages: see the list in the [FAQ](https://learnyouahaskell.github.io/faq.html#is-this-book-available-in-other-languages).
+Made a translation of your own? Tell us about it in the [discussions](https://github.com/learnyouahaskell/learnyouahaskell.github.io/discussions) and we'll add it to the list.
+
 ## TODOs:
 - [ ] refactor web code
 - [ ] make UI more modern (whilst retaining as much of the original "feel" as possible)
 - [x] make content pages mobile-friendly (*still needs work)
-- [ ] make index page mobile-friendly
+- [x] make index page mobile-friendly
 - [x] prepare "content edit request" interface on GitHub
 - [ ] add exercises
 - [ ] update content (just overall, the outdated parts)
