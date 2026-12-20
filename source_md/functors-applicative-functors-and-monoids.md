@@ -323,32 +323,32 @@ instance Functor Maybe where
 `fmap`를 사용하면 내부에서 매핑 외의 다른 일은 일어나지 않으며 매핑이 가능한 것, 즉 펑터처럼 동작한다는 사실을 알 수 있습니다.
 해당 타입에 대한 `fmap` 구현을 살펴보고 `Maybe`가 첫 번째 법칙을 지키는지 검사할 때 사용한 방법으로 두 번째 법칙이 성립하는 방식을 알아낼 수 있습니다.
 
-If you want, we can check out how the second functor law holds for `Maybe`.
-If we do `fmap (f . g)` over `Nothing`, we get `Nothing`, because doing a `fmap` with any function over `Nothing` returns `Nothing`.
-If we do `fmap f (fmap g Nothing)`, we get `Nothing`, for the same reason.
-OK, seeing how the second law holds for `Maybe` if it's a `Nothing` value is pretty easy, almost trivial.
+원한다면 `Maybe`에 두 번째 펑터 법칙이 어떻게 성립하는지 확인해 봅시다.
+`Nothing`에 `fmap (f . g)`를 적용하면 `Nothing`을 얻습니다. 어떤 함수로든 `Nothing`에 `fmap`를 적용하면 `Nothing`을 반환하기 때문입니다.
+`fmap f (fmap g Nothing)`을 수행하면 같은 이유로 `Nothing`을 얻습니다.
+좋습니다. `Maybe`가 `Nothing` 값일 때 두 번째 법칙이 성립함을 확인하는 것은 아주 쉽고 거의 자명합니다.
 
-How about if it's a <code>Just *something*</code> value?
-Well, if we do `fmap (f . g) (Just x)`, we see from the implementation that it's implemented as `Just ((f . g) x)`, which is, of course, `Just (f (g x))`.
-If we do `fmap f (fmap g (Just x))`, we see from the implementation that `fmap g (Just x)` is `Just (g x)`.
-Ergo, `fmap f (fmap g (Just x))` equals `fmap f (Just (g x))` and from the implementation we see that this equals `Just (f (g x))`.
+<code>Just *something*</code> 값이라면 어떨까요?
+`fmap (f . g) (Just x)`를 수행하면 구현에서 `Just ((f . g) x)`로 정의되어 있으며, 이것은 당연히 `Just (f (g x))`임을 알 수 있습니다.
+`fmap f (fmap g (Just x))`를 수행하면 구현에서 `fmap g (Just x)`는 `Just (g x)`임을 알 수 있습니다.
+그러므로 `fmap f (fmap g (Just x))`는 `fmap f (Just (g x))`과 같고 구현에 따르면 이것은 `Just (f (g x))`와 같습니다.
 
-If you're a bit confused by this proof, don't worry.
-Be sure that you understand how [function composition](higher-order-functions.html#composition) works.
-Many times, you can intuitively see how these laws hold because the types act like containers or functions.
-You can also just try them on a bunch of different values of a type and be able to say with some certainty that a type does indeed obey the laws.
+이 증명이 조금 혼란스럽더라도 걱정하지 마세요.
+[function composition](higher-order-functions.html#composition)(함수 합성)이 어떻게 동작하는지 확실히 이해하세요.
+타입이 컨테이너나 함수처럼 동작하므로 이 법칙들이 어떻게 성립하는지 직관적으로 알 수 있는 경우가 많습니다.
+타입의 여러 값으로 법칙을 시험해 보고 그 타입이 실제로 법칙을 따른다고 어느 정도 확신할 수도 있습니다.
 
-Let's take a look at a pathological example of a type constructor being an instance of the `Functor` typeclass but not really being a functor, because it doesn't satisfy the laws.
-Let's say that we have a type:
+`Functor` 타입 클래스의 인스턴스이지만 법칙을 만족하지 않으므로 실제 펑터는 아닌 타입 생성자의 병적인 예를 살펴봅시다.
+다음과 같은 타입이 있다고 합시다.
 
 ```{.haskell:hs}
 data CMaybe a = CNothing | CJust Int a deriving (Show)
 ```
 
-The C here stands for *counter*.
-It's a data type that looks much like `Maybe a`, only the `Just` part holds two fields instead of one.
-The first field in the `CJust` value constructor will always have a type of `Int`, and it will be some sort of counter and the second field is of type `a`, which comes from the type parameter and its type will, of course, depend on the concrete type that we choose for `CMaybe a`.
-Let's play with our new type to get some intuition for it.
+여기서 C는 *counter*(카운터)를 뜻합니다.
+`Maybe a`와 아주 비슷하지만 `Just` 부분이 필드 하나 대신 둘을 갖는 데이터 타입입니다.
+`CJust` 값 생성자의 첫 번째 필드는 항상 `Int` 타입이며 일종의 카운터가 됩니다. 두 번째 필드는 타입 매개변수에서 가져온 `a` 타입이며 당연히 `CMaybe a`에 대해 선택한 구체적 타입에 따라 그 타입이 달라집니다.
+새 타입을 가지고 놀며 직관을 얻어 봅시다.
 
 ```{.haskell:hs}
 ghci> CNothing
@@ -363,8 +363,8 @@ ghci> CJust 100 [1,2,3]
 CJust 100 [1,2,3]
 ```
 
-If we use the `CNothing` constructor, there are no fields, and if we use the `CJust` constructor, the first field is an integer and the second field can be any type.
-Let's make this an instance of `Functor` so that every time we use `fmap`, the function gets applied to the second field, whereas the first field gets increased by 1.
+`CNothing` 생성자를 사용하면 필드가 없고 `CJust` 생성자를 사용하면 첫 필드는 정수이며 두 번째 필드는 어떤 타입이든 될 수 있습니다.
+이것을 `Functor`의 인스턴스로 만들어서 `fmap`를 사용할 때마다 함수가 두 번째 필드에 적용되고 첫 번째 필드는 1 증가하도록 합시다.
 
 ```{.haskell:hs}
 instance Functor CMaybe where
@@ -372,8 +372,8 @@ instance Functor CMaybe where
     fmap f (CJust counter x) = CJust (counter+1) (f x)
 ```
 
-This is kind of like the instance implementation for `Maybe`, except that when we do `fmap` over a value that doesn't represent an empty box (a `CJust` value), we don't just apply the function to the contents, we also increase the counter by 1.
-Everything seems cool so far, we can even play with this a bit:
+`Maybe`의 인스턴스 구현과 비슷합니다. 다만 빈 상자를 나타내지 않는 값(`CJust` 값)에 `fmap`를 수행하면 내용에 함수를 적용할 뿐 아니라 카운터도 1 증가시킵니다.
+지금까지는 모두 괜찮아 보입니다. 조금 가지고 놀 수도 있습니다.
 
 ```{.haskell:hs}
 ghci> fmap (++"ha") (CJust 0 "ho")
@@ -384,8 +384,8 @@ ghci> fmap (++"blah") CNothing
 CNothing
 ```
 
-Does this obey the functor laws?
-In order to see that something doesn't obey a law, it's enough to find just one counter-example.
+이것은 펑터 법칙을 지킬까요?
+어떤 것이 법칙을 따르지 않음을 보이려면 반례 하나만 찾으면 충분합니다.
 
 ```{.haskell:hs}
 ghci> fmap id (CJust 0 "haha")
@@ -394,57 +394,57 @@ ghci> id (CJust 0 "haha")
 CJust 0 "haha"
 ```
 
-Ah!
-We know that the first functor law states that if we map `id` over a functor, it should be the same as just calling `id` with the same functor, but as we've seen from this example, this is not true for our `CMaybe` functor.
-Even though it's part of the `Functor` typeclass, it doesn't obey the functor laws and is therefore not a functor.
-If someone used our `CMaybe` type as a functor, they would expect it to obey the functor laws like a good functor.
-But `CMaybe` fails at being a functor even though it pretends to be one, so using it as a functor might lead to some faulty code.
-When we use a functor, it shouldn't matter if we first compose a few functions and then map them over the functor or if we just map each function over a functor in succession.
-But with `CMaybe`, it matters, because it keeps track of how many times it's been mapped over.
-Not cool!
-If we wanted `CMaybe` to obey the functor laws, we'd have to make it so that the `Int` field stays the same when we use `fmap`.
+아하!
+첫 번째 펑터 법칙은 펑터에 `id`를 매핑하는 것이 같은 펑터로 `id`를 호출하는 것과 같아야 한다고 말하지만 예에서 보았듯 우리 `CMaybe` 펑터에서는 사실이 아닙니다.
+`Functor` 타입 클래스에 속하기는 하지만 펑터 법칙을 따르지 않으므로 펑터가 아닙니다.
+누군가 우리 `CMaybe` 타입을 펑터로 사용한다면 제대로 된 펑터처럼 펑터 법칙을 준수하리라고 기대할 것입니다.
+그러나 `CMaybe`는 펑터인 척하면서 실제로는 펑터가 되지 못하므로 펑터로 사용하면 잘못된 코드가 생길 수 있습니다.
+펑터를 사용할 때 여러 함수를 먼저 합성하여 펑터에 매핑하는 것과 각 함수를 차례로 펑터에 매핑하는 것 사이에는 차이가 없어야 합니다.
+하지만 `CMaybe`는 매핑된 횟수를 추적하기 때문에 차이가 있습니다.
+별로 좋지 않네요!
+`CMaybe`가 펑터 법칙을 따르게 하고 싶다면 `fmap`를 사용할 때 `Int` 필드가 그대로 유지되도록 해야 합니다.
 
-At first, the functor laws might seem a bit confusing and unnecessary, but then we see that if we know that a type obeys both laws, we can make certain assumptions about how it will act.
-If a type obeys the functor laws, we know that calling `fmap` on a value of that type will only map the function over it, nothing more.
-This leads to code that is more abstract and extensible, because we can use laws to reason about behaviors that any functor should have and make functions that operate reliably on any functor.
+처음에는 펑터 법칙이 조금 혼란스럽고 불필요해 보일 수 있지만, 어떤 타입이 두 법칙을 준수한다는 것을 알면 그 동작에 대해 일정한 가정을 할 수 있음을 알게 됩니다.
+타입이 펑터 법칙을 준수하면 그 타입의 값에 `fmap`를 호출하는 것은 오직 함수 매핑만 수행한다는 것을 압니다.
+법칙을 이용해 모든 펑터가 가져야 할 동작을 추론하고 어떤 펑터에서든 신뢰할 수 있게 작동하는 함수를 만들 수 있으므로 코드가 더 추상적이고 확장 가능해집니다.
 
-All the `Functor` instances in the standard library obey these laws, but you can check for yourself if you don't believe me.
-And the next time you make a type an instance of `Functor`, take a minute to make sure that it obeys the functor laws.
-Once you've dealt with enough functors, you kind of intuitively see the properties and behaviors that they have in common and it's not hard to intuitively see if a type obeys the functor laws.
-But even without the intuition, you can always just go over the implementation line by line and see if the laws hold or try to find a counter-example.
+표준 라이브러리의 모든 `Functor` 인스턴스는 이 법칙들을 준수합니다. 믿기지 않는다면 직접 확인해 보세요.
+다음에 어떤 타입을 `Functor`의 인스턴스로 만들 때 펑터 법칙을 준수하는지 잠시 확인하세요.
+충분히 많은 펑터를 다루고 나면 공통된 성질과 동작을 직관적으로 알 수 있고 어떤 타입이 펑터 법칙을 지키는지도 직관적으로 알아보기 어렵지 않습니다.
+직관이 없더라도 언제든 구현을 한 줄씩 검토해 법칙이 성립하는지 확인하거나 반례를 찾아볼 수 있습니다.
 
-We can also look at functors as things that output values in a context.
-For instance, `Just 3` outputs the value `3` in the context that it might or not output any values at all.
-`[1,2,3]` outputs three values---`1`, `2`, and `3`, the context is that there may be multiple values or no values.
-The function `(+3)` will output a value, depending on which parameter it is given.
+펑터를 어떤 문맥 속에서 값을 출력하는 것이라고 볼 수도 있습니다.
+예를 들어 `Just 3`은 값을 전혀 출력하지 않을 수도 있다는 문맥 속에서 `3`을 출력합니다.
+`[1,2,3]`은 세 값, 즉 `1`, `2`, `3`을 출력합니다. 문맥은 값이 여러 개일 수도 없을 수도 있다는 것입니다.
+함수 `(+3)`은 주어진 인자에 따라 값을 출력합니다.
 
-If you think of functors as things that output values, you can think of mapping over functors as attaching a transformation to the output of the functor that changes the value.
-When we do `fmap (+3) [1,2,3]`, we attach the transformation `(+3)` to the output of `[1,2,3]`, so whenever we look at a number that the list outputs, `(+3)` will be applied to it.
-Another example is mapping over functions.
-When we do `fmap (+3) (*3)`, we attach the transformation `(+3)` to the eventual output of `(*3)`.
-Looking at it this way gives us some intuition as to why using `fmap` on functions is just composition (`fmap (+3) (*3)` equals `(+3) . (*3)`, which equals `\x -> ((x*3)+3)`), because we take a function like `(*3)` then we attach the transformation `(+3)` to its output.
-The result is still a function, only when we give it a number, it will be multiplied by three and then it will go through the attached transformation where it will be added to three.
-This is what happens with composition.
+펑터를 값을 출력하는 것으로 생각하면 펑터 위에 매핑하는 것은 펑터의 출력에 값을 변경하는 변환을 붙이는 것으로 생각할 수 있습니다.
+`fmap (+3) [1,2,3]`을 수행하면 `[1,2,3]`의 출력에 변환 `(+3)`을 붙이므로 리스트가 출력하는 숫자를 볼 때마다 `(+3)`가 적용됩니다.
+또 다른 예는 함수에 매핑하는 것입니다.
+`fmap (+3) (*3)`를 수행하면 `(*3)`의 최종 출력에 변환 `(+3)`을 붙입니다.
+이 관점으로 보면 함수에 `fmap`를 사용하는 것이 왜 단순한 합성인지(`fmap (+3) (*3)`는 `(+3) . (*3)`와 같고 이는 `\x -> ((x*3)+3)`와 같습니다) 직관적으로 알 수 있습니다. `(*3)` 같은 함수를 취해 그 출력에 변환 `(+3)`을 붙이기 때문입니다.
+결과는 여전히 함수이지만 숫자를 주면 3을 곱한 뒤 붙여 놓은 변환을 거치며 3이 더해집니다.
+이것이 합성에서 일어나는 일입니다.
 
-## Applicative functors {#applicative-functors}
+## 애플리케이티브 펑터 {#applicative-functors}
 
 ![disregard this analogy](assets/images/functors-applicative-functors-and-monoids/present.png){.right width=302 height=284}
 
-In this section, we'll take a look at applicative functors, which are beefed up functors, represented in Haskell by the `Applicative` typeclass, found in the `Control.Applicative` module.
+이번 절에서는 강화된 펑터인 애플리케이티브 펑터를 살펴봅니다. 하스켈에서는 `Control.Applicative` 모듈에 있는 `Applicative` 타입 클래스로 나타냅니다.
 
-As you know, functions in Haskell are curried by default, which means that a function that seems to take several parameters actually takes just one parameter and returns a function that takes the next parameter and so on.
-If a function is of type `a -> b -> c`, we usually say that it takes two parameters and returns a `c`, but actually it takes an `a` and returns a function `b -> c`.
-That's why we can call a function as `f x y` or as `(f x) y`.
-This mechanism is what enables us to partially apply functions by just calling them with too few parameters, which results in functions that we can then pass on to other functions.
+알다시피 하스켈의 함수는 기본적으로 커링되어 있습니다. 즉 매개변수를 여러 개 받는 것처럼 보이는 함수가 실제로는 하나만 받고 다음 매개변수를 받는 함수를 반환하는 식입니다.
+함수의 타입이 `a -> b -> c`라면 보통 두 매개변수를 받아 `c`를 반환한다고 하지만 실제로는 `a`를 받아 `b -> c` 함수를 반환합니다.
+따라서 `f x y` 또는 `(f x) y`처럼 함수를 호출할 수 있습니다.
+이 메커니즘 덕분에 필요한 것보다 적은 매개변수로 함수를 호출하여 부분 적용할 수 있고, 그 결과로 얻은 함수를 다른 함수에 전달할 수 있습니다.
 
-So far, when we were mapping functions over functors, we usually mapped functions that take only one parameter.
-But what happens when we map a function like `*`, which takes two parameters, over a functor?
-Let's take a look at a couple of concrete examples of this.
-If we have `Just 3` and we do `fmap (*) (Just 3)`, what do we get?
-From the instance implementation of `Maybe` for `Functor`, we know that if it's a <code>Just *something*</code> value, it will apply the function to the <code>*something*</code> inside the `Just`.
-Therefore, doing `fmap (*) (Just 3)` results in `Just ((*) 3)`, which can also be written as `Just (* 3)` if we use sections.
-Interesting!
-We get a function wrapped in a `Just`!
+지금까지 펑터에 함수를 매핑할 때 보통 매개변수를 하나만 받는 함수를 매핑했습니다.
+그런데 두 매개변수를 받는 `*` 같은 함수를 펑터에 매핑하면 무슨 일이 일어날까요?
+몇 가지 구체적 예를 봅시다.
+`Just 3`가 있고 `fmap (*) (Just 3)`를 하면 무엇을 얻을까요?
+`Functor`에 대한 `Maybe` 인스턴스 구현을 보면 <code>Just *something*</code> 값이라면 `Just` 내부의 <code>*something*</code>에 함수를 적용합니다.
+따라서 `fmap (*) (Just 3)`의 결과는 `Just ((*) 3)`이며 섹션을 사용하면 `Just (* 3)`로도 쓸 수 있습니다.
+흥미롭군요!
+`Just`로 감싼 함수를 얻습니다!
 
 ```{.haskell:hs}
 ghci> :t fmap (++) (Just "hey")
@@ -457,12 +457,12 @@ ghci> :t fmap (\x y z -> x + y / z) [3,4,5,6]
 fmap (\x y z -> x + y / z) [3,4,5,6] :: (Fractional a) => [a -> a -> a]
 ```
 
-If we map `compare`, which has a type of `(Ord a) => a -> a -> Ordering` over a list of characters, we get a list of functions of type `Char -> Ordering`, because the function `compare` gets partially applied with the characters in the list.
-It's not a list of `(Ord a) => a -> Ordering` function, because the first `a` that got applied was a `Char` and so the second `a` has to decide to be of type `Char`.
+타입이 `(Ord a) => a -> a -> Ordering`인 `compare`를 문자 리스트에 매핑하면 `Char -> Ordering` 타입의 함수 리스트를 얻습니다. `compare` 함수가 리스트의 문자들로 부분 적용되기 때문입니다.
+`(Ord a) => a -> Ordering` 함수의 리스트는 아닙니다. 처음 적용된 `a`가 `Char`였으므로 두 번째 `a`도 `Char` 타입이어야 하기 때문입니다.
 
-We see how by mapping "multi-parameter" functions over functors, we get functors that contain functions inside them.
-So now what can we do with them?
-Well for one, we can map functions that take these functions as parameters over them, because whatever is inside a functor will be given to the function that we're mapping over it as a parameter.
+펑터에 '여러 매개변수를 받는' 함수를 매핑하여 내부에 함수를 담은 펑터를 얻는 방법을 보았습니다.
+이제 이것으로 무엇을 할 수 있을까요?
+우선 그런 함수들을 매개변수로 받는 함수를 매핑할 수 있습니다. 펑터 내부의 무엇이든 매핑되는 함수에 매개변수로 주어지기 때문입니다.
 
 ```{.haskell:hs}
 ghci> let a = fmap (*) [1,2,3,4]
@@ -472,16 +472,16 @@ ghci> fmap (\f -> f 9) a
 [9,18,27,36]
 ```
 
-But what if we have a functor value of `Just (3 *)` and a functor value of `Just 5` and we want to take out the function from `Just (3 *)` and map it over `Just 5`?
-With normal functors, we're out of luck, because all they support is just mapping normal functions over existing functors.
-Even when we mapped `\f -> f 9` over a functor that contained functions inside it, we were just mapping a normal function over it.
-But we can't map a function that's inside a functor over another functor with what `fmap` offers us.
-We could pattern-match against the `Just` constructor to get the function out of it and then map it over `Just 5`, but we're looking for a more general and abstract way of doing that, which works across functors.
+그러나 `Just (3 *)` 펑터 값과 `Just 5` 펑터 값이 있고 `Just (3 *)`에서 함수를 꺼내 `Just 5`에 매핑하고 싶다면 어떨까요?
+일반 펑터로는 할 수 없습니다. 기존 펑터에 일반 함수를 매핑하는 것만 지원하니까요.
+함수를 내부에 담은 펑터에 `\f -> f 9`를 매핑했을 때조차 일반 함수를 매핑한 것뿐입니다.
+하지만 `fmap`가 제공하는 기능으로는 펑터 내부의 함수를 다른 펑터에 매핑할 수 없습니다.
+`Just` 생성자에 패턴 매칭해 함수를 꺼낸 다음 `Just 5`에 매핑할 수는 있지만 우리는 여러 펑터에서 동작하는 더 일반적이고 추상적인 방법을 찾고 있습니다.
 
-Meet the `Applicative` typeclass.
-It lies in the `Control.Applicative` module and it defines two methods, `pure` and `<*>`.
-It doesn't provide a default implementation for any of them, so we have to define them both if we want something to be an applicative functor.
-The class is defined like so:
+`Applicative` 타입 클래스를 만나 봅시다.
+`Control.Applicative` 모듈에 있으며 두 메서드 `pure`와 `<*>`를 정의합니다.
+어느 쪽도 기본 구현을 제공하지 않으므로 어떤 것을 애플리케이티브 펑터로 만들려면 둘 다 정의해야 합니다.
+클래스는 다음과 같이 정의됩니다.
 
 ```{.haskell:hs}
 class (Functor f) => Applicative f where
@@ -489,33 +489,33 @@ class (Functor f) => Applicative f where
     (<*>) :: f (a -> b) -> f a -> f b
 ```
 
-This simple three line class definition tells us a lot!
-Let's start at the first line.
-It starts the definition of the `Applicative` class and it also introduces a class constraint.
-It says that if we want to make a type constructor part of the `Applicative` typeclass, it has to be in `Functor` first.
-That's why if we know that if a type constructor is part of the `Applicative` typeclass, it's also in `Functor`, so we can use `fmap` on it.
+이 간단한 세 줄의 클래스 정의가 많은 것을 알려 줍니다!
+첫 줄부터 시작합시다.
+`Applicative` 클래스의 정의를 시작하고 클래스 제약도 도입합니다.
+타입 생성자를 `Applicative` 타입 클래스의 일부로 만들려면 먼저 `Functor`에 속해야 한다는 뜻입니다.
+따라서 타입 생성자가 `Applicative` 타입 클래스의 일부라면 `Functor`에도 속한다는 것을 알 수 있으므로 `fmap`를 사용할 수 있습니다.
 
-The first method it defines is called `pure`.
-Its type declaration is `pure :: a -> f a`.
-`f` plays the role of our applicative functor instance here.
-Because Haskell has a very good type system and because everything a function can do is take some parameters and return some value, we can tell a lot from a type declaration and this is no exception.
-`pure` should take a value of any type and return an applicative functor with that value inside it.
-When we say *inside it*, we're using the box analogy again, even though we've seen that it doesn't always stand up to scrutiny.
-But the `a -> f a` type declaration is still pretty descriptive.
-We take a value and we wrap it in an applicative functor that has that value as the result inside it.
+정의된 첫 번째 메서드는 `pure`라고 합니다.
+타입 선언은 `pure :: a -> f a`입니다.
+여기에서 `f`는 애플리케이티브 펑터 인스턴스의 역할을 합니다.
+하스켈의 타입 시스템은 아주 훌륭하고 함수가 하는 일은 매개변수를 받아 값을 반환하는 것이 전부이므로 타입 선언에서 많은 것을 알 수 있습니다. 이것도 예외는 아닙니다.
+`pure`는 어떤 타입의 값이든 받아 그 값을 내부에 담은 애플리케이티브 펑터를 반환해야 합니다.
+*내부에*라고 말할 때 우리는 상자 비유가 항상 면밀한 검토를 견뎌 내지는 못한다는 사실을 알면서도 다시 상자 비유를 사용하고 있습니다.
+그래도 `a -> f a` 타입 선언은 설명력이 꽤 좋습니다.
+값을 받아 그 값을 결과로 내부에 담은 애플리케이티브 펑터로 감쌉니다.
 
-A better way of thinking about `pure` would be to say that it takes a value and puts it in some sort of default (or pure) context---a minimal context that still yields that value.
+`pure`에 대해 더 좋은 사고 방식은 값을 받아 일종의 기본(또는 순수) 문맥, 즉 여전히 그 값을 산출하는 최소한의 문맥에 넣는다고 보는 것입니다.
 
-The `<*>` function is really interesting.
-It has a type declaration of `f (a -> b) -> f a -> f b`.
-Does this remind you of anything?
-Of course, `fmap :: (a -> b) -> f a -> f b`.
-It's a sort of beefed up `fmap`.
-Whereas `fmap` takes a function and a functor and applies the function inside the functor, `<*>` takes a functor that has a function in it and another functor and sort of extracts that function from the first functor and then maps it over the second one.
-When I say *extract*, I actually sort of mean *run* and then extract, maybe even *sequence*.
-We'll see why soon.
+`<*>` 함수는 매우 흥미롭습니다.
+타입 선언은 `f (a -> b) -> f a -> f b`입니다.
+뭔가 떠오르나요?
+물론 `fmap :: (a -> b) -> f a -> f b`입니다.
+일종의 강화된 `fmap`입니다.
+`fmap`는 함수와 펑터를 받아 펑터 내부에 함수를 적용하지만, `<*>`는 함수를 담은 펑터와 다른 펑터를 받아 첫 펑터에서 함수를 꺼내 두 번째 펑터에 매핑하는 것과 비슷합니다.
+*꺼낸다*는 것은 사실 *실행한 다음* 추출하는 것, 어쩌면 *순차적으로 실행하는 것*에 가깝습니다.
+곧 이유를 보겠습니다.
 
-Let's take a look at the `Applicative` instance implementation for `Maybe`.
+`Maybe`의 `Applicative` 인스턴스 구현을 살펴봅시다.
 
 ```{.haskell:hs}
 instance Applicative Maybe where
@@ -524,25 +524,25 @@ instance Applicative Maybe where
     (Just f) <*> something = fmap f something
 ```
 
-Again, from the class definition we see that the `f` that plays the role of the applicative functor should take one concrete type as a parameter, so we write `instance Applicative Maybe where` instead of writing `instance Applicative (Maybe a) where`.
+다시 클래스 정의에서 애플리케이티브 펑터 역할을 하는 `f`는 구체적 타입 하나를 매개변수로 받아야 하므로 `instance Applicative (Maybe a) where` 대신 `instance Applicative Maybe where`라고 씁니다.
 
-First off, `pure`.
-We said earlier that it's supposed to take something and wrap it in an applicative functor.
-We wrote `pure = Just`, because value constructors like `Just` are normal functions.
-We could have also written `pure x = Just x`.
+우선 `pure`입니다.
+어떤 것을 받아 애플리케이티브 펑터로 감싸야 한다고 앞서 말했습니다.
+`Just` 같은 값 생성자는 일반 함수이므로 `pure = Just`라고 썼습니다.
+`pure x = Just x`라고 쓸 수도 있었습니다.
 
-Next up, we have the definition for `<*>`.
-We can't extract a function out of a `Nothing`, because it has no function inside it.
-So we say that if we try to extract a function from a `Nothing`, the result is a `Nothing`.
-If you look at the class definition for `Applicative`, you'll see that there's a `Functor` class constraint, which means that we can assume that both of `<*>`'s parameters are functors.
-If the first parameter is not a `Nothing`, but a `Just` with some function inside it, we say that we then want to map that function over the second parameter.
-This also takes care of the case where the second parameter is `Nothing`, because doing `fmap` with any function over a `Nothing` will return a `Nothing`.
+다음은 `<*>`의 정의입니다.
+`Nothing`에는 내부에 함수가 없으므로 함수를 꺼낼 수 없습니다.
+따라서 `Nothing`에서 함수를 꺼내려 하면 결과는 `Nothing`이라고 말합니다.
+`Applicative`의 클래스 정의를 보면 `Functor` 클래스 제약이 있으므로 `<*>`의 두 매개변수 모두 펑터라고 가정할 수 있습니다.
+첫 번째 매개변수가 `Nothing`이 아니라 내부에 함수를 담은 `Just`라면 그 함수를 두 번째 매개변수에 매핑하려 한다고 명시합니다.
+두 번째 매개변수가 `Nothing`인 경우도 처리합니다. 어떤 함수로든 `Nothing`에 `fmap`를 수행하면 `Nothing`을 반환하기 때문입니다.
 
-So for `Maybe`, `<*>` extracts the function from the left value if it's a `Just` and maps it over the right value.
-If any of the parameters is `Nothing`, `Nothing` is the result.
+따라서 `Maybe`에서 `<*>`는 왼쪽 값이 `Just`라면 그로부터 함수를 추출하여 오른쪽 값에 매핑합니다.
+매개변수 중 하나라도 `Nothing`이면 결과는 `Nothing`입니다.
 
-OK cool great.
-Let's give this a whirl.
+좋습니다.
+한번 실행해 봅시다.
 
 ```{.haskell:hs}
 ghci> Just (+3) <*> Just 9
@@ -557,14 +557,14 @@ ghci> Nothing <*> Just "woot"
 Nothing
 ```
 
-We see how doing `pure (+3)` and `Just (+3)` is the same in this case.
-Use `pure` if you're dealing with `Maybe` values in an applicative context (i.e. using them with `<*>`), otherwise stick to `Just`.
-The first four input lines demonstrate how the function is extracted and then mapped, but in this case, they could have been achieved by just mapping unwrapped functions over functors.
-The last line is interesting, because we try to extract a function from a `Nothing` and then map it over something, which of course results in a `Nothing`.
+이 경우 `pure (+3)`과 `Just (+3)`가 같음을 알 수 있습니다.
+애플리케이티브 문맥에서 `Maybe` 값을 다룬다면(즉 `<*>`와 함께 쓴다면) `pure`를 사용하고 그렇지 않으면 `Just`를 사용하세요.
+처음 네 입력 줄은 함수를 추출한 다음 매핑하는 모습을 보여 주지만 이 경우에는 감싸지 않은 함수를 펑터에 매핑하는 것만으로도 가능했습니다.
+마지막 줄은 흥미롭습니다. `Nothing`에서 함수를 추출해 무언가에 매핑하려고 하는데 당연히 `Nothing`이 됩니다.
 
-With normal functors, you can just map a function over a functor and then you can't get the result out in any general way, even if the result is a partially applied function.
-Applicative functors, on the other hand, allow you to operate on several functors with a single function.
-Check out this piece of code:
+일반 펑터에서는 함수를 펑터에 매핑한 뒤 결과가 부분 적용된 함수라 해도 일반적인 방법으로 꺼낼 수 없습니다.
+반면 애플리케이티브 펑터는 하나의 함수로 여러 펑터를 다룰 수 있게 합니다.
+이 코드를 보세요.
 
 ```{.haskell:hs}
 ghci> pure (+) <*> Just 3 <*> Just 5
@@ -577,30 +577,30 @@ Nothing
 
 ![whaale](assets/images/functors-applicative-functors-and-monoids/whale.png){.right width=214 height=177}
 
-What's going on here?
-Let's take a look, step by step.
-`<*>` is left-associative, which means that `pure (+) <*> Just 3 <*> Just 5` is the same as `(pure (+) <*> Just 3) <*> Just 5`.
-First, the `+` function is put in a functor, which is in this case a `Maybe` value that contains the function.
-So at first, we have `pure (+)`, which is `Just (+)`.
-Next, `Just (+) <*> Just 3` happens.
-The result of this is `Just (3+)`.
-This is because of partial application.
-Only applying `3` to the `+` function results in a function that takes one parameter and adds 3 to it.
-Finally, `Just (3+) <*> Just 5` is carried out, which results in a `Just 8`.
+무슨 일이 일어나고 있나요?
+단계별로 살펴봅시다.
+`<*>`는 좌결합이므로 `pure (+) <*> Just 3 <*> Just 5`는 `(pure (+) <*> Just 3) <*> Just 5`과 같습니다.
+먼저 `+` 함수를 펑터에 넣습니다. 여기서는 함수를 담은 `Maybe` 값입니다.
+따라서 처음에는 `pure (+)`가 있고 이는 `Just (+)`입니다.
+다음에는 `Just (+) <*> Just 3`이 일어납니다.
+결과는 `Just (3+)`입니다.
+부분 적용 때문입니다.
+`+` 함수에 `3`만 적용하면 매개변수 하나를 받아 3을 더하는 함수가 나옵니다.
+마지막으로 `Just (3+) <*> Just 5`이 수행되어 `Just 8`이 됩니다.
 
-Isn't this awesome?!
-Applicative functors and the applicative style of doing `pure f <*> x <*> y <*> ...` allow us to take a function that expects parameters that aren't necessarily wrapped in functors and use that function to operate on several values that are in functor contexts.
-The function can take as many parameters as we want, because it's always partially applied step by step between occurrences of `<*>`.
+멋지지 않나요?!
+애플리케이티브 펑터와 `pure f <*> x <*> y <*> ...`라는 애플리케이티브 스타일을 쓰면 펑터로 감싸져 있지 않아도 되는 매개변수를 기대하는 함수로 펑터 문맥에 있는 여러 값을 다룰 수 있습니다.
+`<*>` 사이에서 단계적으로 부분 적용되므로 함수는 원하는 만큼 매개변수를 받을 수 있습니다.
 
-This becomes even more handy and apparent if we consider the fact that `pure f <*> x` equals `fmap f x`.
-This is one of the applicative laws.
-We'll take a closer look at them later, but for now, we can sort of intuitively see that this is so.
-Think about it, it makes sense.
-Like we said before, `pure` puts a value in a default context.
-If we just put a function in a default context and then extract and apply it to a value inside another applicative functor, we did the same as just mapping that function over that applicative functor.
-Instead of writing `pure f <*> x <*> y <*> ...`, we can write `fmap f x <*> y <*> ...`.
-This is why `Control.Applicative` exports a function called `<$>`, which is just `fmap` as an infix operator.
-Here's how it's defined:
+`pure f <*> x`가 `fmap f x`와 같다는 사실을 고려하면 더 편리하고 분명해집니다.
+이는 애플리케이티브 법칙 중 하나입니다.
+나중에 자세히 살펴보겠지만 지금도 직관적으로 알 수 있습니다.
+생각해 보면 말이 됩니다.
+앞서 말했듯 `pure`는 값을 기본 문맥에 넣습니다.
+함수를 기본 문맥에 넣고 추출하여 다른 애플리케이티브 펑터 내부의 값에 적용한다면 그 펑터에 함수를 매핑하는 것과 같습니다.
+`pure f <*> x <*> y <*> ...` 대신 `fmap f x <*> y <*> ...`라고 쓸 수 있습니다.
+그래서 `Control.Applicative`은 `fmap`의 중위 연산자 버전인 `<$>`라는 함수를 내보냅니다.
+정의는 다음과 같습니다.
 
 ```{.haskell:hs}
 (<$>) :: (Functor f) => (a -> b) -> f a -> f b
@@ -608,47 +608,47 @@ f <$> x = fmap f x
 ```
 
 ::: {.hintbox}
-**Yo!**
-Quick reminder: type variables are independent of parameter names or other value names.
-The `f` in the function declaration here is a type variable with a class constraint saying that any type constructor that replaces `f` should be in the `Functor` typeclass.
-The `f` in the function body denotes a function that we map over `x`.
-The fact that we used `f` to represent both of those doesn't mean that they somehow represent the same thing.
+**잠깐!**
+타입 변수는 매개변수 이름이나 다른 값 이름과 독립적입니다.
+여기 함수 선언의 `f`는 `f`를 대체하는 타입 생성자가 `Functor` 타입 클래스에 속해야 한다는 클래스 제약이 붙은 타입 변수입니다.
+함수 본문의 `f`는 `x`에 매핑하는 함수를 나타냅니다.
+둘 다 `f`로 표시했다고 해서 같은 것을 나타내는 것은 아닙니다.
 :::
 
-By using `<$>`, the applicative style really shines, because now if we want to apply a function `f` between three applicative functors, we can write `f <$> x <*> y <*> z`.
-If the parameters weren't applicative functors but normal values, we'd write `f x y z`.
+`<$>`를 사용하면 애플리케이티브 스타일이 정말 빛을 발합니다. 이제 세 애플리케이티브 펑터 사이에 함수 `f`를 적용하려면 `f <$> x <*> y <*> z`라고 쓸 수 있습니다.
+매개변수가 애플리케이티브 펑터가 아니라 일반 값이었다면 `f x y z`라고 썼을 것입니다.
 
-Let's take a closer look at how this works.
-We have a value of `Just "johntra"` and a value of `Just "volta"` and we want to join them into one `String` inside a `Maybe` functor.
-We do this:
+어떻게 동작하는지 자세히 봅시다.
+`Just "johntra"` 값과 `Just "volta"` 값이 있고 이를 `Maybe` 펑터 안에 있는 하나의 `String`으로 합치고 싶습니다.
+다음과 같이 합니다.
 
 ```{.haskell:hs}
 ghci> (++) <$> Just "johntra" <*> Just "volta"
 Just "johntravolta"
 ```
 
-Before we see how this happens, compare the above line with this:
+어떻게 이루어지는지 보기 전에 위 줄을 다음과 비교하세요.
 
 ```{.haskell:hs}
 ghci> (++) "johntra" "volta"
 "johntravolta"
 ```
 
-Awesome!
-To use a normal function on applicative functors, just sprinkle some `<$>` and `<*>` about and the function will operate on applicatives and return an applicative.
-How cool is that?
+훌륭합니다!
+일반 함수를 애플리케이티브 펑터에 사용하려면 `<$>`와 `<*>`를 조금 뿌려 주기만 하면 함수가 애플리케이티브들에 작용하고 애플리케이티브를 반환합니다.
+얼마나 멋진가요?
 
-Anyway, when we do `(++) <$> Just "johntra" <*> Just "volta"`, first `(++)`, which has a type of `(++) :: [a] -> [a] -> [a]` gets mapped over `Just "johntra"`, resulting in a value that's the same as `Just ("johntra"++)` and has a type of `Maybe ([Char] -> [Char])`.
-Notice how the first parameter of `(++)` got eaten up and how the `a`s turned into `Char`s.
-And now `Just ("johntra"++) <*> Just "volta"` happens, which takes the function out of the `Just` and maps it over `Just "volta"`, resulting in `Just "johntravolta"`.
-Had any of the two values been `Nothing`, the result would have also been `Nothing`.
+어쨌든 `(++) <$> Just "johntra" <*> Just "volta"`를 하면 먼저 타입이 `(++) :: [a] -> [a] -> [a]`인 `(++)`가 `Just "johntra"`에 매핑되어 `Just ("johntra"++)`와 같고 타입이 `Maybe ([Char] -> [Char])`인 값이 나옵니다.
+`(++)`의 첫 매개변수가 소비되고 `a`가 `Char`로 바뀐 것에 주목하세요.
+이제 `Just ("johntra"++) <*> Just "volta"`이 일어나 `Just`에서 함수를 꺼내 `Just "volta"`에 매핑하여 `Just "johntravolta"`을 얻습니다.
+두 값 중 하나라도 `Nothing`이었다면 결과도 `Nothing`이었을 것입니다.
 
-So far, we've only used `Maybe` in our examples and you might be thinking that applicative functors are all about `Maybe`.
-There are loads of other instances of `Applicative`, so let's go and meet them!
+지금까지 예에서는 `Maybe`만 사용했으므로 애플리케이티브 펑터는 모두 `Maybe`에 관한 것이라고 생각할 수도 있습니다.
+`Applicative`의 다른 인스턴스도 아주 많으니 만나러 갑시다!
 
-Lists (actually the list type constructor, `[]`) are applicative functors.
-What a surprise!
-Here's how `[]` is an instance of `Applicative`:
+리스트(정확히는 리스트 타입 생성자 `[]`)는 애플리케이티브 펑터입니다.
+놀랍군요!
+`[]`가 `Applicative`의 인스턴스인 방식은 다음과 같습니다.
 
 ```{.haskell:hs}
 instance Applicative [] where
@@ -656,11 +656,11 @@ instance Applicative [] where
     fs <*> xs = [f x | f <- fs, x <- xs]
 ```
 
-Earlier, we said that `pure` takes a value and puts it in a default context.
-Or in other words, a minimal context that still yields that value.
-The minimal context for lists would be the empty list, `[]`, but the empty list represents the lack of a value, so it can't hold in itself the value that we used `pure` on.
-That's why `pure` takes a value and puts it in a singleton list.
-Similarly, the minimal context for the `Maybe` applicative functor would be a `Nothing`, but it represents the lack of a value instead of a value, so `pure` is implemented as `Just` in the instance implementation for `Maybe`.
+앞서 `pure`는 값을 받아 기본 문맥에 넣는다고 했습니다.
+다시 말해 여전히 그 값을 산출하는 최소한의 문맥입니다.
+리스트의 최소 문맥은 빈 리스트 `[]`일 것 같지만 빈 리스트는 값이 없음을 나타내므로 `pure`를 적용한 값을 담을 수 없습니다.
+그래서 `pure`는 값을 받아 원소가 하나인 리스트에 넣습니다.
+마찬가지로 `Maybe` 애플리케이티브 펑터의 최소 문맥은 `Nothing`일 것 같지만 값을 나타내는 대신 값이 없음을 나타내므로 `Maybe`의 인스턴스에서 `pure`는 `Just`로 구현됩니다.
 
 ```{.haskell:hs}
 ghci> pure "Hey" :: [String]
@@ -669,76 +669,75 @@ ghci> pure "Hey" :: Maybe String
 Just "Hey"
 ```
 
-What about `<*>`?
-If we look at what `<*>`'s type would be if it were limited only to lists, we get `(<*>) :: [a -> b] -> [a] -> [b]`.
-It's implemented with a [list comprehension](starting-out.html#im-a-list-comprehension).
-`<*>` has to somehow extract the function out of its left parameter and then map it over the right parameter.
-But the thing here is that the left list can have zero functions, one function, or several functions inside it.
-The right list can also hold several values.
-That's why we use a list comprehension to draw from both lists.
-We apply every possible function from the left list to every possible value from the right list.
-The resulting list has every possible combination of applying a function from the left list to a value in the right one.
+`<*>`는 어떨까요?
+`<*>`의 타입을 리스트에만 한정하면 `(<*>) :: [a -> b] -> [a] -> [b]`을 얻습니다.
+[list comprehension](starting-out.html#im-a-list-comprehension)(리스트 컴프리헨션)로 구현되어 있습니다.
+`<*>`는 왼쪽 매개변수에서 함수를 꺼내 오른쪽 매개변수에 매핑해야 합니다.
+그런데 왼쪽 리스트 내부에는 함수가 없거나 하나 또는 여러 개 있을 수 있습니다.
+오른쪽 리스트 역시 여러 값을 담을 수 있습니다.
+그래서 리스트 컴프리헨션으로 양쪽 리스트에서 원소를 얻습니다.
+왼쪽 리스트의 가능한 모든 함수를 오른쪽 리스트의 가능한 모든 값에 적용합니다.
+결과 리스트는 왼쪽 함수와 오른쪽 값의 모든 적용 조합을 포함합니다.
 
 ```{.haskell:hs}
 ghci> [(*0),(+100),(^2)] <*> [1,2,3]
 [0,0,0,101,102,103,1,4,9]
 ```
 
-The left list has three functions and the right list has three values, so the resulting list will have nine elements.
-Every function in the left list is applied to every value in the right one.
-If we have a list of functions that take two parameters, we can apply those functions between two lists.
+왼쪽 리스트에 함수가 세 개, 오른쪽에 값이 세 개 있으므로 결과 리스트에는 원소가 아홉 개 있습니다.
+왼쪽 리스트의 각 함수를 오른쪽 리스트의 각 값에 적용합니다.
+두 매개변수를 받는 함수의 리스트가 있다면 그 함수들을 두 리스트 사이에 적용할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> [(+),(*)] <*> [1,2] <*> [3,4]
 [4,5,5,6,3,4,6,8]
 ```
 
-Because `<*>` is left-associative, `[(+),(*)] <*> [1,2]` happens first, resulting in a list that's the same as `[(1+),(2+),(1*),(2*)]`, because every function on the left gets applied to every value on the right.
-Then, `[(1+),(2+),(1*),(2*)] <*> [3,4]` happens, which produces the final result.
+`<*>`는 좌결합이므로 `[(+),(*)] <*> [1,2]`가 먼저 일어납니다. 왼쪽의 각 함수가 오른쪽의 모든 값에 적용되므로 `[(1+),(2+),(1*),(2*)]`과 같은 리스트를 얻습니다.
+그다음 `[(1+),(2+),(1*),(2*)] <*> [3,4]`가 일어나 최종 결과를 생성합니다.
 
-Using the applicative style with lists is fun!
-Watch:
+리스트에 애플리케이티브 스타일을 사용하는 것은 재미있습니다!
+보세요.
 
 ```{.haskell:hs}
 ghci> (++) <$> ["ha","heh","hmm"] <*> ["?","!","."]
 ["ha?","ha!","ha.","heh?","heh!","heh.","hmm?","hmm!","hmm."]
 ```
 
-Again, see how we used a normal function that takes two strings between two applicative functors of strings just by inserting the appropriate applicative operators.
+또다시 적절한 애플리케이티브 연산자를 삽입하기만 하여 두 문자열을 받는 일반 함수를 문자열의 애플리케이티브 펑터 두 개 사이에 사용한 것을 확인하세요.
 
-You can view lists as non-deterministic computations.
-A value like `100` or `"what"` can be viewed as a deterministic computation that has only one result, whereas a list like `[1,2,3]` can be viewed as a computation that can't decide on which result it wants to have, so it presents us with all of the possible results.
-So when you do something like `(+) <$> [1,2,3] <*> [4,5,6]`, you can think of it as adding together two non-deterministic computations with `+`, only to produce another non-deterministic computation that's even less sure about its result.
+리스트는 비결정적 계산으로 볼 수 있습니다.
+`100`이나 `"what"` 같은 값은 결과가 하나뿐인 결정적 계산으로 볼 수 있지만 `[1,2,3]` 같은 리스트는 어떤 결과를 원하는지 결정할 수 없어 가능한 모든 결과를 제시하는 계산으로 볼 수 있습니다.
+따라서 `(+) <$> [1,2,3] <*> [4,5,6]` 같은 작업을 할 때 `+`로 두 비결정적 계산을 더하여 결과가 훨씬 더 불확실한 또 다른 비결정적 계산을 생성한다고 생각할 수 있습니다.
 
-Using the applicative style on lists is often a good replacement for list comprehensions.
-In the second chapter, we wanted to see all the possible products of `[2,5,10]` and `[8,10,11]`, so we did this:
+리스트의 애플리케이티브 스타일은 흔히 리스트 컴프리헨션의 훌륭한 대안입니다.
+2장에서는 `[2,5,10]`과 `[8,10,11]`의 가능한 모든 곱을 보고 싶어서 다음과 같이 했습니다.
 
 ```{.haskell:hs}
 ghci> [ x*y | x <- [2,5,10], y <- [8,10,11]]
 [16,20,22,40,50,55,80,100,110]
 ```
 
-We're just drawing from two lists and applying a function between every combination of elements.
-This can be done in the applicative style as well:
+두 리스트에서 원소를 가져와 원소의 모든 조합에 함수를 적용하는 것뿐입니다.
+애플리케이티브 스타일로도 가능합니다.
 
 ```{.haskell:hs}
 ghci> (*) <$> [2,5,10] <*> [8,10,11]
 [16,20,22,40,50,55,80,100,110]
 ```
-
-This seems clearer to me, because it's easier to see that we're just calling `*` between two non-deterministic computations.
-If we wanted all possible products of those two lists that are more than 50, we'd just do:
+두 비결정적 계산 사이에 `*`를 호출하는 것뿐이라는 점을 쉽게 알 수 있으므로 제게는 이쪽이 더 명확해 보입니다.
+두 리스트의 가능한 모든 곱 중 50보다 큰 것만 원한다면 다음과 같이 하면 됩니다.
 
 ```{.haskell:hs}
 ghci> filter (>50) $ (*) <$> [2,5,10] <*> [8,10,11]
 [55,80,100,110]
 ```
 
-It's easy to see how `pure f <*> xs` equals `fmap f xs` with lists.
-`pure f` is just `[f]` and `[f] <*> xs` will apply every function in the left list to every value in the right one, but there's just one function in the left list, so it's like mapping.
+리스트에서 `pure f <*> xs`가 `fmap f xs`와 같다는 것을 쉽게 알 수 있습니다.
+`pure f`는 그냥 `[f]`이고 `[f] <*> xs`는 왼쪽 리스트의 모든 함수를 오른쪽 리스트의 모든 값에 적용하지만 왼쪽 리스트에는 함수가 하나뿐이므로 매핑과 같습니다.
 
-Another instance of `Applicative` that we've already encountered is `IO`.
-This is how the instance is implemented:
+이미 만났던 `Applicative`의 또 다른 인스턴스는 `IO`입니다.
+인스턴스 구현은 다음과 같습니다.
 
 ```{.haskell:hs}
 instance Applicative IO where
@@ -751,18 +750,18 @@ instance Applicative IO where
 
 ![ahahahah!](assets/images/functors-applicative-functors-and-monoids/knight.png){.left width=195 height=458}
 
-Since `pure` is all about putting a value in a minimal context that still holds it as its result, it makes sense that `pure` is just `return`, because `return` does exactly that; it makes an I/O action that doesn't do anything, it just yields some value as its result, but it doesn't really do any I/O operations like printing to the terminal or reading from a file.
+`pure`는 값을 여전히 결과로 담는 최소 문맥에 넣는 것이므로 `pure`가 단지 `return`라는 것은 당연합니다. `return`가 정확히 그 일을 합니다. 아무것도 하지 않고 어떤 값을 결과로 내놓기만 하는 I/O 액션을 만들며 터미널에 출력하거나 파일에서 읽는 것 같은 실제 I/O 연산을 하지 않습니다.
 
-If `<*>` were specialized for `IO` it would have a type of `(<*>) :: IO (a -> b) -> IO a -> IO b`.
-It would take an I/O action that yields a function as its result and another I/O action and create a new I/O action from those two that, when performed, first performs the first one to get the function and then performs the second one to get the value and then it would yield that function applied to the value as its result.
-We used `do` syntax to implement it here.
-Remember, `do` syntax is about taking several I/O actions and gluing them into one, which is exactly what we do here.
+`<*>`를 `IO`에 특화하면 타입은 `(<*>) :: IO (a -> b) -> IO a -> IO b`이 됩니다.
+결과로 함수를 내놓는 I/O 액션과 또 다른 I/O 액션을 받아 두 액션으로 새 I/O 액션을 만듭니다. 실행하면 먼저 첫 액션을 수행하여 함수를 얻고 두 번째 액션을 수행하여 값을 얻은 뒤 그 값에 함수를 적용한 것을 결과로 내놓습니다.
+여기서 이를 구현하기 위해 `do` 문법을 사용했습니다.
+`do` 문법은 여러 I/O 액션을 하나로 연결하는 것이고 이것이 여기서 하는 일임을 기억하세요.
 
-With `Maybe` and `[]`, we could think of `<*>` as simply extracting a function from its left parameter and then sort of applying it over the right one.
-With `IO`, extracting is still in the game, but now we also have a notion of *sequencing*, because we're taking two I/O actions and we're sequencing, or gluing, them into one.
-We have to extract the function from the first I/O action, but to extract a result from an I/O action, it has to be performed.
+`Maybe`와 `[]`에서는 `<*>`를 왼쪽 매개변수에서 함수를 추출해 오른쪽에 적용하는 것이라고 생각할 수 있었습니다.
+`IO`에서도 추출이 등장하지만 이제 두 I/O 액션을 하나로 연결하며 순서를 부여하므로 *순차 실행*이라는 개념도 있습니다.
+첫 번째 I/O 액션에서 함수를 추출해야 하지만 I/O 액션에서 결과를 추출하려면 액션을 실행해야 합니다.
 
-Consider this:
+다음을 생각해 보세요.
 
 ```{.haskell:hs}
 myAction :: IO String
@@ -772,24 +771,24 @@ myAction = do
     return $ a ++ b
 ```
 
-This is an I/O action that will prompt the user for two lines and yield as its result those two lines concatenated.
-We achieved it by gluing together two `getLine` I/O actions and a `return`, because we wanted our new glued I/O action to hold the result of `a ++ b`.
-Another way of writing this would be to use the applicative style.
+사용자에게 두 줄의 입력을 요청하고 두 줄을 이어 붙인 것을 결과로 내놓는 I/O 액션입니다.
+새롭게 연결된 I/O 액션에 `a ++ b`의 결과를 담으려고 `getLine` I/O 액션 두 개와 `return`을 연결해 달성했습니다.
+애플리케이티브 스타일로 쓸 수도 있습니다.
 
 ```{.haskell:hs}
 myAction :: IO String
 myAction = (++) <$> getLine <*> getLine
 ```
 
-What we were doing before was making an I/O action that applied a function between the results of two other I/O actions, and this is the same thing.
-Remember, `getLine` is an I/O action with the type `getLine :: IO String`.
-When we use `<*>` between two applicative functors, the result is an applicative functor, so this all makes sense.
+앞에서 하고 있던 일은 다른 두 I/O 액션의 결과 사이에 함수를 적용하는 I/O 액션을 만드는 것이었고 이것도 같습니다.
+`getLine`은 타입이 `getLine :: IO String`인 I/O 액션임을 기억하세요.
+두 애플리케이티브 펑터 사이에 `<*>`를 사용하면 결과는 애플리케이티브 펑터이므로 모두 말이 됩니다.
 
-If we regress to the box analogy, we can imagine `getLine` as a box that will go out into the real world and fetch us a string.
-Doing `(++) <$> getLine <*> getLine` makes a new, bigger box that sends those two boxes out to fetch lines from the terminal and then presents the concatenation of those two lines as its result.
+상자 비유로 돌아가면 `getLine`은 실제 세계로 나가 문자열을 가져오는 상자라고 상상할 수 있습니다.
+`(++) <$> getLine <*> getLine`를 수행하면 두 상자를 내보내 터미널에서 줄을 가져오게 하고 두 줄을 연결한 것을 결과로 제시하는 새롭고 더 큰 상자를 만듭니다.
 
-The type of the expression `(++) <$> getLine <*> getLine` is `IO String`, which means that this expression is a completely normal I/O action like any other, which also holds a result value inside it, just like other I/O actions.
-That's why we can do stuff like:
+표현식 `(++) <$> getLine <*> getLine`의 타입은 `IO String`입니다. 즉 이 표현식은 다른 것과 같은 완전히 정상적인 I/O 액션이고 다른 I/O 액션과 마찬가지로 결과값도 내부에 담습니다.
+따라서 다음과 같은 일을 할 수 있습니다.
 
 ```{.haskell:hs}
 main = do
@@ -797,13 +796,13 @@ main = do
     putStrLn $ "The two lines concatenated turn out to be: " ++ a
 ```
 
-If you ever find yourself binding some I/O actions to names and then calling some function on them and presenting that as the result by using `return`, consider using the applicative style because it's arguably a bit more concise and terse.
+I/O 액션의 결과들을 이름에 바인딩하고 그 결과에 함수를 호출한 다음 `return`을 사용해 결과로 내놓고 있다면 애플리케이티브 스타일을 고려하세요. 좀 더 간결하기 때문입니다.
 
-Another instance of `Applicative` is `(->) r`, so functions.
-They are rarely used with the applicative style outside of code golf, but they're still interesting as applicatives, so let's take a look at how the function instance is implemented.
+`Applicative`의 또 다른 인스턴스는 `(->) r`, 즉 함수입니다.
+코드 골프 외에는 애플리케이티브 스타일로 거의 쓰이지 않지만 여전히 흥미로운 애플리케이티브이므로 함수 인스턴스가 어떻게 구현되는지 봅시다.
 
 ::: {.hintbox}
-If you're confused about what `(->) r` means, check out the previous section where we explain how `(->) r` is a functor.
+`(->) r`가 무엇을 뜻하는지 혼란스럽다면 `(->) r`가 어떻게 펑터인지 설명한 앞 절을 확인하세요.
 :::
 
 ```{.haskell:hs}
@@ -812,24 +811,24 @@ instance Applicative ((->) r) where
     f <*> g = \x -> f x (g x)
 ```
 
-When we wrap a value into an applicative functor with `pure`, the result it yields always has to be that value.
-A minimal default context that still yields that value as a result.
-That's why in the function instance implementation, `pure` takes a value and creates a function that ignores its parameter and always returns that value.
-If we look at the type for `pure`, but specialized for the `(->) r` instance, it's `pure :: a -> (r -> a)`.
+`pure`로 값을 애플리케이티브 펑터에 감쌀 때 그것이 내놓는 결과는 언제나 그 값이어야 합니다.
+여전히 그 값을 결과로 내놓는 최소한의 기본 문맥입니다.
+따라서 함수 인스턴스 구현에서 `pure`는 값을 받아 매개변수를 무시하고 언제나 그 값을 반환하는 함수를 만듭니다.
+`pure`의 타입을 `(->) r` 인스턴스에 특화하면 `pure :: a -> (r -> a)`입니다.
 
 ```{.haskell:hs}
 ghci> (pure 3) "blah"
 3
 ```
 
-Because of currying, function application is left-associative, so we can omit the parentheses.
+커링 덕분에 함수 적용은 좌결합이므로 괄호를 생략할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> pure 3 "blah"
 3
 ```
 
-The instance implementation for `<*>` is a bit cryptic, so it's best if we just take a look at how to use functions as applicative functors in the applicative style.
+`<*>`의 인스턴스 구현은 조금 난해하므로 애플리케이티브 스타일에서 함수를 애플리케이티브 펑터로 사용하는 방법을 보는 것이 좋습니다.
 
 ```{.haskell:hs}
 ghci> :t (+) <$> (+3) <*> (*100)
@@ -838,11 +837,11 @@ ghci> (+) <$> (+3) <*> (*100) $ 5
 508
 ```
 
-Calling `<*>` with two applicative functors results in an applicative functor, so if we use it on two functions, we get back a function.
-So what goes on here?
-When we do `(+) <$> (+3) <*> (*100)`, we're making a function that will use `+` on the results of `(+3)` and `(*100)` and return that.
-To demonstrate on a real example, when we did `(+) <$> (+3) <*> (*100) $ 5`, the `5` first got applied to `(+3)` and `(*100)`, resulting in `8` and `500`.
-Then, `+` gets called with `8` and `500`, resulting in `508`.
+두 애플리케이티브 펑터로 `<*>`를 호출하면 애플리케이티브 펑터가 나오므로 두 함수에 사용하면 함수를 돌려받습니다.
+무슨 일이 일어날까요?
+`(+) <$> (+3) <*> (*100)`을 수행하면 `(+3)`와 `(*100)`의 결과에 `+`를 사용하여 반환하는 함수를 만듭니다.
+실제 예로 `(+) <$> (+3) <*> (*100) $ 5`을 수행했을 때 `5`가 먼저 `(+3)`과 `(*100)`에 적용되어 `8`과 `500`을 얻습니다.
+그런 다음 `+`가 `8`과 `500`으로 호출되어 `508`이 됩니다.
 
 ```{.haskell:hs}
 ghci> (\x y z -> [x,y,z]) <$> (+3) <*> (*2) <*> (/2) $ 5
@@ -851,30 +850,30 @@ ghci> (\x y z -> [x,y,z]) <$> (+3) <*> (*2) <*> (/2) $ 5
 
 ![SLAP](assets/images/functors-applicative-functors-and-monoids/jazzb.png){.right width=400px height=230px}
 
-Same here.
-We create a function that will call the function `\x y z -> [x,y,z]` with the eventual results from `(+3)`, `(*2)` and `(/2)`.
-The `5` gets fed to each of the three functions and then `\x y z -> [x, y, z]` gets called with those results.
+여기서도 마찬가지입니다.
+`(+3)`, `(*2)`, `(/2)`의 최종 결과로 함수 `\x y z -> [x,y,z]`를 호출하는 함수를 만듭니다.
+`5`가 세 함수 각각에 전달되고 그 결과로 `\x y z -> [x, y, z]`가 호출됩니다.
 
-You can think of functions as boxes that contain their eventual results, so doing `k <$> f <*> g` creates a function that will call `k` with the eventual results from `f` and `g`.
-When we do something like `(+) <$> Just 3 <*> Just 5`, we're using `+` on values that might or might not be there, which also results in a value that might or might not be there.
-When we do `(+) <$> (+10) <*> (+5)`, we're using `+` on the future return values of `(+10)` and `(+5)` and the result is also something that will produce a value only when called with a parameter.
+함수를 최종 결과를 담는 상자로 생각할 수 있으므로 `k <$> f <*> g`를 수행하면 `f`과 `g`의 최종 결과로 `k`를 호출하는 함수를 만듭니다.
+`(+) <$> Just 3 <*> Just 5` 같은 것을 수행하면 있을 수도 없을 수도 있는 값들에 `+`를 사용하여 있을 수도 없을 수도 있는 값을 얻습니다.
+`(+) <$> (+10) <*> (+5)`을 수행하면 `(+10)`과 `(+5)`의 미래 반환값에 `+`를 사용하며 결과 역시 매개변수와 함께 호출할 때만 값을 생성하는 것입니다.
 
-We don't often use functions as applicatives, but this is still really interesting.
-It's not very important that you get how the `(->) r` instance for `Applicative` works, so don't despair if you're not getting this right now.
-Try playing with the applicative style and functions to build up an intuition for functions as applicatives.
+함수를 애플리케이티브로 자주 사용하지는 않지만 여전히 매우 흥미롭습니다.
+`Applicative`의 `(->) r` 인스턴스가 어떻게 동작하는지 당장 이해하는 것은 그리 중요하지 않으니 지금 이해하지 못하더라도 낙담하지 마세요.
+애플리케이티브 스타일과 함수를 가지고 놀며 애플리케이티브로서의 함수에 대한 직관을 기르세요.
 
-An instance of `Applicative` that we haven't encountered yet is `ZipList`, and it lives in `Control.Applicative`.
+아직 만나지 않은 `Applicative` 인스턴스는 `ZipList`이며 `Control.Applicative`에 있습니다.
 
-It turns out there are actually more ways for lists to be applicative functors.
-One way is the one we already covered, which says that calling `<*>` with a list of functions and a list of values results in a list which has all the possible combinations of applying functions from the left list to the values in the right list.
-If we do `[(+3),(*2)] <*> [1,2]`, `(+3)` will be applied to both `1` and `2` and `(*2)` will also be applied to both `1` and `2`, resulting in a list that has four elements, namely `[4,5,2,4]`.
+실제로 리스트가 애플리케이티브 펑터가 되는 방법은 더 있습니다.
+이미 다룬 방법은 함수 리스트와 값 리스트로 `<*>`를 호출하면 왼쪽 리스트의 함수들을 오른쪽 리스트의 값들에 적용하는 모든 가능한 조합을 담은 리스트가 나오는 것입니다.
+`[(+3),(*2)] <*> [1,2]`를 수행하면 `(+3)`이 `1`과 `2` 모두에 적용되고 `(*2)`도 `1`과 `2` 모두에 적용되어 네 원소의 리스트 `[4,5,2,4]`을 얻습니다.
 
-However, `[(+3),(*2)] <*> [1,2]` could also work in such a way that the first function in the left list gets applied to the first value in the right one, the second function gets applied to the second value, and so on.
-That would result in a list with two values, namely `[4,4]`.
-You could look at it as `[1 + 3, 2 * 2]`.
+그러나 `[(+3),(*2)] <*> [1,2]`는 왼쪽 리스트의 첫 함수가 오른쪽 리스트의 첫 값에 적용되고 두 번째 함수는 두 번째 값에 적용되는 식으로 동작할 수도 있습니다.
+그러면 두 값을 담은 리스트 `[4,4]`가 나옵니다.
+`[1 + 3, 2 * 2]`으로 볼 수 있습니다.
 
-Because one type can't have two instances for the same typeclass, the `ZipList a` type was introduced, which has one constructor `ZipList` that has just one field, and that field is a list.
-Here's the instance:
+하나의 타입은 같은 타입 클래스의 인스턴스를 두 개 가질 수 없으므로 `ZipList a` 타입을 도입했습니다. 리스트인 필드 하나만 가진 생성자 `ZipList` 하나가 있습니다.
+인스턴스는 다음과 같습니다.
 
 ```{.haskell:hs}
 instance Applicative ZipList where
@@ -882,24 +881,24 @@ instance Applicative ZipList where
         ZipList fs <*> ZipList xs = ZipList (zipWith (\f x -> f x) fs xs)
 ```
 
-`<*>` does just what we said.
-It applies the first function to the first value, the second function to the second value, etc.
-This is done with `zipWith (\f x -> f x) fs xs`.
-Because of how `zipWith` works, the resulting list will be as long as the shorter of the two lists.
+`<*>`는 우리가 말한 일을 그대로 합니다.
+첫 함수를 첫 값에, 두 번째 함수를 두 번째 값에 적용하는 식입니다.
+`zipWith (\f x -> f x) fs xs`로 수행합니다.
+`zipWith`의 동작 방식 때문에 결과 리스트의 길이는 두 리스트 중 짧은 쪽과 같습니다.
 
-`pure` is also interesting here.
-It takes a value and puts it in a list that just has that value repeating indefinitely.
-`pure "haha"` results in `ZipList (["haha","haha","haha"...`.
-This might be a bit confusing since we said that `pure` should put a value in a minimal context that still yields that value.
-And you might be thinking that an infinite list of something is hardly minimal.
-But it makes sense with zip lists, because it has to produce the value on every position.
-This also satisfies the law that `pure f <*> xs` should equal `fmap f xs`.
-If `pure 3` just returned `ZipList [3]`, `pure (*2) <*> ZipList [1,5,10]` would result in `ZipList [2]`, because the resulting list of two zipped lists has the length of the shorter of the two.
-If we zip a finite list with an infinite list, the length of the resulting list will always be equal to the length of the finite list.
+여기서는 `pure`도 흥미롭습니다.
+값을 받아 그 값만 무한히 반복하는 리스트에 넣습니다.
+`pure "haha"`의 결과는 `ZipList (["haha","haha","haha"...`입니다.
+`pure`는 값을 여전히 산출하는 최소 문맥에 넣어야 한다고 했으므로 조금 혼란스러울 수도 있습니다.
+어떤 것의 무한 리스트는 결코 최소처럼 보이지 않을 수도 있습니다.
+하지만 집 리스트에서는 모든 위치에서 값을 만들어야 하므로 말이 됩니다.
+또한 `pure f <*> xs`가 `fmap f xs`와 같아야 한다는 법칙을 만족합니다.
+`pure 3`가 그냥 `ZipList [3]`을 반환한다면 `pure (*2) <*> ZipList [1,5,10]`는 `ZipList [2]`이 됩니다. 두 리스트를 묶은 결과는 짧은 쪽과 길이가 같기 때문입니다.
+유한 리스트와 무한 리스트를 묶으면 결과의 길이는 항상 유한 리스트와 같습니다.
 
-So how do zip lists work in an applicative style?
-Let's see.
-Oh, the `ZipList a` type doesn't have a `Show` instance, so we have to use the `getZipList`{.label .function} function to extract a raw list out of a zip list.
+그러면 애플리케이티브 스타일에서 집 리스트는 어떻게 동작할까요?
+봅시다.
+아, `ZipList a`에는 `Show` 인스턴스가 없으므로 집 리스트에서 일반 리스트를 추출하려면 `getZipList`{.label .function} 함수를 사용해야 합니다.
 
 ```{.haskell:hs}
 ghci> getZipList $ (+) <$> ZipList [1,2,3] <*> ZipList [100,100,100]
@@ -913,43 +912,43 @@ ghci> getZipList $ (,,) <$> ZipList "dog" <*> ZipList "cat" <*> ZipList "rat"
 ```
 
 ::: {.hintbox}
-The `(,,)` function is the same as `\x y z -> (x,y,z)`.
-Also, the `(,)` function is the same as `\x y -> (x,y)`.
+`(,,)` 함수는 `\x y z -> (x,y,z)`와 같습니다.
+또한 `(,)` 함수는 `\x y -> (x,y)`와 같습니다.
 :::
 
-Aside from `zipWith`, the standard library has functions such as `zipWith3`, `zipWith4`, all the way up to 7.
-`zipWith` takes a function that takes two parameters and zips two lists with it.
-`zipWith3` takes a function that takes three parameters and zips three lists with it, and so on.
-By using zip lists with an applicative style, we don't have to have a separate zip function for each number of lists that we want to zip together.
-We just use the applicative style to zip together an arbitrary amount of lists with a function, and that's pretty cool.
+`zipWith` 외에도 표준 라이브러리에는 `zipWith3`, `zipWith4`처럼 7까지 함수가 있습니다.
+`zipWith`는 매개변수를 둘 받는 함수로 두 리스트를 묶습니다.
+`zipWith3`는 매개변수를 셋 받는 함수로 세 리스트를 묶는 식입니다.
+집 리스트를 애플리케이티브 스타일로 사용하면 묶으려는 리스트 개수마다 별도의 함수가 필요하지 않습니다.
+그냥 애플리케이티브 스타일로 원하는 만큼의 리스트를 함수와 함께 묶을 수 있으므로 매우 멋집니다.
 
-`Control.Applicative` defines a function that's called `liftA2`{.label .function}, which has a type of `liftA2 :: (Applicative f) => (a -> b -> c) -> f a -> f b -> f c` .
-It's defined like this:
+`Control.Applicative`은 타입이 `liftA2 :: (Applicative f) => (a -> b -> c) -> f a -> f b -> f c`인 `liftA2`{.label .function}라는 함수를 정의합니다.
+다음과 같이 정의됩니다.
 
 ```{.haskell:hs}
 liftA2 :: (Applicative f) => (a -> b -> c) -> f a -> f b -> f c
 liftA2 f a b = f <$> a <*> b
 ```
 
-Nothing special, it just applies a function between two applicatives, hiding the applicative style that we've become familiar with.
-The reason we're looking at it is because it clearly showcases why applicative functors are more powerful than just ordinary functors.
-With ordinary functors, we can just map functions over one functor.
-But with applicative functors, we can apply a function between several functors.
-It's also interesting to look at this function's type as `(a -> b -> c) -> (f a -> f b -> f c)`.
-When we look at it like this, we can say that `liftA2` takes a normal binary function and promotes it to a function that operates on two functors.
+특별한 것은 없습니다. 익숙해진 애플리케이티브 스타일을 숨기고 두 애플리케이티브 사이에 함수를 적용할 뿐입니다.
+이것을 살펴보는 이유는 애플리케이티브 펑터가 일반 펑터보다 강력한 이유를 분명히 보여 주기 때문입니다.
+일반 펑터로는 펑터 하나에 함수를 매핑할 수 있습니다.
+그러나 애플리케이티브 펑터로는 여러 펑터 사이에 함수를 적용할 수 있습니다.
+함수의 타입을 `(a -> b -> c) -> (f a -> f b -> f c)`로 보는 것도 흥미롭습니다.
+이렇게 보면 `liftA2`는 일반 이항 함수를 받아 두 펑터에 작용하는 함수로 승격시킨다고 말할 수 있습니다.
 
-Here's an interesting concept: we can take two applicative functors and combine them into one applicative functor that has inside it the results of those two applicative functors in a list.
-For instance, we have `Just 3` and `Just 4`.
-Let's assume that the second one has a singleton list inside it, because that's really easy to achieve:
+흥미로운 개념을 소개합니다. 두 애플리케이티브 펑터를 결합하여 두 결과를 리스트로 내부에 담은 하나의 애플리케이티브 펑터를 만들 수 있습니다.
+예를 들어 `Just 3`과 `Just 4`가 있습니다.
+두 번째 것의 내부에 원소 하나인 리스트가 있다고 가정합시다. 아주 쉽게 만들 수 있으니까요.
 
 ```{.haskell:hs}
 ghci> fmap (\x -> [x]) (Just 4)
 Just [4]
 ```
 
-OK, so let's say we have `Just 3` and `Just [4]`.
-How do we get `Just [3,4]`?
-Easy.
+좋습니다. `Just 3`과 `Just [4]`가 있다고 합시다.
+`Just [3,4]`은 어떻게 얻을까요?
+쉽습니다.
 
 ```{.haskell:hs}
 ghci> liftA2 (:) (Just 3) (Just [4])
@@ -958,12 +957,12 @@ ghci> (:) <$> Just 3 <*> Just [4]
 Just [3,4]
 ```
 
-Remember, `:` is a function that takes an element and a list and returns a new list with that element at the beginning.
-Now that we have `Just [3,4]`, could we combine that with `Just 2` to produce `Just [2,3,4]`?
-Of course we could.
-It seems that we can combine any amount of applicatives into one applicative that has a list of the results of those applicatives inside it.
-Let's try implementing a function that takes a list of applicatives and returns an applicative that has a list as its result value.
-We'll call it `sequenceA`.
+`:`는 원소와 리스트를 받아 그 원소를 앞에 둔 새 리스트를 반환하는 함수임을 기억하세요.
+이제 `Just [3,4]`가 있으니 `Just 2`와 결합해서 `Just [2,3,4]`를 만들 수 있을까요?
+물론입니다.
+어떤 개수의 애플리케이티브라도 결합하여 그 결과들의 리스트를 담은 하나의 애플리케이티브를 만들 수 있는 것 같습니다.
+애플리케이티브의 리스트를 받아 결과값으로 리스트를 담은 애플리케이티브를 반환하는 함수를 구현해 봅시다.
+`sequenceA`라고 부르겠습니다.
 
 ```{.haskell:hs}
 sequenceA :: (Applicative f) => [f a] -> f [a]
@@ -971,33 +970,33 @@ sequenceA [] = pure []
 sequenceA (x:xs) = (:) <$> x <*> sequenceA xs
 ```
 
-Ah, recursion!
-First, we look at the type.
-It will transform a list of applicatives into an applicative with a list.
-From that, we can lay some groundwork for an edge condition.
-If we want to turn an empty list into an applicative with a list of results, well, we just put an empty list in a default context.
-Now comes the recursion.
-If we have a list with a head and a tail (remember, `x` is an applicative and `xs` is a list of them), we call `sequenceA` on the tail, which results in an applicative with a list.
-Then, we just prepend the value inside the applicative `x` into that applicative with a list, and that's it!
+아하, 재귀입니다!
+먼저 타입을 살펴봅니다.
+애플리케이티브의 리스트를 리스트를 담은 애플리케이티브로 변환합니다.
+여기서 기저 조건을 마련할 수 있습니다.
+빈 리스트를 결과 리스트를 담은 애플리케이티브로 바꾸고 싶다면 그냥 빈 리스트를 기본 문맥에 넣습니다.
+이제 재귀입니다.
+머리와 꼬리가 있는 리스트가 있다면(`x`는 애플리케이티브이고 `xs`는 그런 것들의 리스트임을 기억하세요) 꼬리에 `sequenceA`를 호출하여 리스트를 담은 애플리케이티브를 얻습니다.
+그다음 애플리케이티브 `x` 내부의 값을 리스트를 담은 그 애플리케이티브의 리스트 앞에 추가하면 끝입니다!
 
-So if we do `sequenceA [Just 1, Just 2]`, that's `(:) <$> Just 1 <*> sequenceA [Just 2]`.
-That equals `(:) <$> Just 1 <*> ((:) <$> Just 2 <*> sequenceA [])`.
-Ah!
-We know that `sequenceA []` ends up as being `Just []`, so this expression is now `(:) <$> Just 1 <*> ((:) <$> Just 2 <*> Just [])`, which is `(:) <$> Just 1 <*> Just [2]`, which is `Just [1,2]`!
+따라서 `sequenceA [Just 1, Just 2]`을 수행하면 `(:) <$> Just 1 <*> sequenceA [Just 2]`입니다.
+이것은 `(:) <$> Just 1 <*> ((:) <$> Just 2 <*> sequenceA [])`과 같습니다.
+아하!
+`sequenceA []`의 최종값은 `Just []`임을 알므로 이제 표현식은 `(:) <$> Just 1 <*> ((:) <$> Just 2 <*> Just [])`이고, 이는 `(:) <$> Just 1 <*> Just [2]`이며, 다시 `Just [1,2]`입니다!
 
-Another way to implement `sequenceA` is with a fold.
-Remember, pretty much any function where we go over a list element by element and accumulate a result along the way can be implemented with a fold.
+`sequenceA`를 구현하는 또 다른 방법은 폴드입니다.
+리스트를 한 원소씩 훑으며 결과를 누적하는 거의 모든 함수를 폴드로 구현할 수 있음을 기억하세요.
 
 ```{.haskell:hs}
 sequenceA :: (Applicative f) => [f a] -> f [a]
 sequenceA = foldr (liftA2 (:)) (pure [])
 ```
 
-We approach the list from the right and start off with an accumulator value of `pure []`.
-We do `liftA2 (:)` between the accumulator and the last element of the list, which results in an applicative that has a singleton in it.
-Then we do `liftA2 (:)` with the now last element and the current accumulator and so on, until we're left with just the accumulator, which holds a list of the results of all the applicatives.
+오른쪽부터 리스트에 접근하며 누산값 `pure []`로 시작합니다.
+누산기와 리스트의 마지막 원소 사이에 `liftA2 (:)`를 적용하여 원소 하나인 리스트를 담은 애플리케이티브를 얻습니다.
+그다음 이제 마지막이 된 원소와 현재 누산기에 `liftA2 (:)`를 수행하는 식으로 진행하여, 모든 애플리케이티브의 결과 리스트를 담은 누산기만 남게 됩니다.
 
-Let's give our function a whirl on some applicatives.
+몇몇 애플리케이티브에 함수를 시험해 봅시다.
 
 ```{.haskell:hs}
 ghci> sequenceA [Just 3, Just 2, Just 1]
@@ -1012,23 +1011,23 @@ ghci> sequenceA [[1,2,3],[4,5,6],[3,4,4],[]]
 []
 ```
 
-Ah!
-Pretty cool.
-When used on `Maybe` values, `sequenceA` creates a `Maybe` value with all the results inside it as a list.
-If one of the values was `Nothing`, then the result is also a `Nothing`.
-This is cool when you have a list of `Maybe` values and you're interested in the values only if none of them is a `Nothing`.
+아하!
+멋집니다.
+`Maybe` 값에 사용하면 `sequenceA`는 모든 결과를 리스트로 내부에 담은 `Maybe` 값을 만듭니다.
+값 하나라도 `Nothing`이면 결과도 `Nothing`입니다.
+`Maybe` 값의 리스트가 있고 어느 것도 `Nothing`이 아닌 경우에만 관심이 있을 때 좋습니다.
 
-When used with functions, `sequenceA` takes a list of functions and returns a function that returns a list.
-In our example, we made a function that took a number as a parameter and applied it to each function in the list and then returned a list of results.
-`sequenceA [(+3),(+2),(+1)] 3` will call `(+3)` with `3`, `(+2)` with `3` and `(+1)` with `3` and present all those results as a list.
+함수와 함께 사용하면 `sequenceA`는 함수 리스트를 받아 리스트를 반환하는 함수를 반환합니다.
+예에서는 숫자를 매개변수로 받아 리스트의 각 함수에 적용하고 결과 리스트를 반환하는 함수를 만들었습니다.
+`sequenceA [(+3),(+2),(+1)] 3`는 `(+3)`을 `3`으로, `(+2)`를 `3`으로, `(+1)`을 `3`으로 호출하고 모든 결과를 리스트로 제시합니다.
 
-Doing `(+) <$> (+3) <*> (*2)` will create a function that takes a parameter, feeds it to both `(+3)` and `(*2)` and then calls `+` with those two results.
-In the same vein, it makes sense that `sequenceA [(+3),(*2)]` makes a function that takes a parameter and feeds it to all of the functions in the list.
-Instead of calling `+` with the results of the functions, a combination of `:` and `pure []` is used to gather those results in a list, which is the result of that function.
+`(+) <$> (+3) <*> (*2)`을 수행하면 매개변수를 받아 `(+3)`과 `(*2)`에 각각 전달하고 두 결과로 `+`를 호출하는 함수를 만듭니다.
+같은 맥락에서 `sequenceA [(+3),(*2)]`는 매개변수를 받아 리스트의 모든 함수에 전달하는 함수를 만드는 것이 당연합니다.
+함수의 결과로 `+`를 호출하는 대신 `:`와 `pure []`의 조합을 사용하여 결과들을 리스트로 모으고 그것이 해당 함수의 결과가 됩니다.
 
-Using `sequenceA` is cool when we have a list of functions and we want to feed the same input to all of them and then view the list of results.
-For instance, we have a number and we're wondering whether it satisfies all of the predicates in a list.
-One way to do that would be like so:
+함수 리스트가 있고 모든 함수에 같은 입력을 전달한 뒤 결과 리스트를 보고 싶을 때 `sequenceA`를 사용하면 좋습니다.
+예를 들어 숫자가 있고 그것이 리스트의 모든 술어를 만족하는지 궁금합니다.
+한 가지 방법은 다음과 같습니다.
 
 ```{.haskell:hs}
 ghci> map (\f -> f 7) [(>4),(<10),odd]
@@ -1037,8 +1036,8 @@ ghci> and $ map (\f -> f 7) [(>4),(<10),odd]
 True
 ```
 
-Remember, `and` takes a list of booleans and returns `True` if they're all `True`.
-Another way to achieve the same thing would be with `sequenceA`:
+`and`는 불리언 리스트를 받아 모두 `True`이면 `True`를 반환함을 기억하세요.
+같은 일을 `sequenceA`로도 할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> sequenceA [(>4),(<10),odd] 7
@@ -1047,17 +1046,17 @@ ghci> and $ sequenceA [(>4),(<10),odd] 7
 True
 ```
 
-`sequenceA [(>4),(<10),odd]` creates a function that will take a number and feed it to all of the predicates in `[(>4),(<10),odd]` and return a list of booleans.
-It turns a list with the type `(Num a) => [a -> Bool]` into a function with the type `(Num a) => a -> [Bool]`.
-Pretty neat, huh?
+`sequenceA [(>4),(<10),odd]`은 숫자를 받아 `[(>4),(<10),odd]`의 모든 술어에 전달하여 불리언 리스트를 반환하는 함수를 만듭니다.
+타입이 `(Num a) => [a -> Bool]`인 리스트를 타입이 `(Num a) => a -> [Bool]`인 함수로 변환합니다.
+꽤 멋지죠?
 
-Because lists are homogeneous, all the functions in the list have to be functions of the same type, of course.
-You can't have a list like `[ord, (+3)]`, because `ord` takes a character and returns a number, whereas `(+3)` takes a number and returns a number.
+리스트는 동종이므로 리스트의 모든 함수는 당연히 같은 타입이어야 합니다.
+`[ord, (+3)]` 같은 리스트는 가질 수 없습니다. `ord`는 문자를 받아 숫자를 반환하지만 `(+3)`은 숫자를 받아 숫자를 반환하기 때문입니다.
 
-When used with `[]`, `sequenceA` takes a list of lists and returns a list of lists.
-Hmm, interesting.
-It actually creates lists that have all possible combinations of their elements.
-For illustration, here's the above done with `sequenceA` and then done with a list comprehension:
+`[]`와 사용하면 `sequenceA`는 리스트들의 리스트를 받아 리스트들의 리스트를 반환합니다.
+음, 흥미롭군요.
+실제로 원소들의 모든 가능한 조합을 가진 리스트들을 만듭니다.
+설명을 위해 위의 작업을 `sequenceA`로 한 다음 리스트 컴프리헨션으로 해 보았습니다.
 
 ```{.haskell:hs}
 ghci> sequenceA [[1,2,3],[4,5,6]]
@@ -1074,29 +1073,29 @@ ghci> [[x,y,z] | x <- [1,2], y <- [3,4], z <- [5,6]]
 [[1,3,5],[1,3,6],[1,4,5],[1,4,6],[2,3,5],[2,3,6],[2,4,5],[2,4,6]]
 ```
 
-This might be a bit hard to grasp, but if you play with it for a while, you'll see how it works.
-Let's say that we're doing `sequenceA [[1,2],[3,4]]`.
-To see how this happens, let's use the `sequenceA (x:xs) = (:) <$> x <*> sequenceA xs` definition of `sequenceA` and the edge condition `sequenceA [] = pure []`.
-You don't have to follow this evaluation, but it might help you if have trouble imagining how `sequenceA` works on lists of lists, because it can be a bit mind-bending.
+조금 이해하기 어려울 수 있지만 잠시 가지고 놀면 동작 방식을 알 수 있습니다.
+`sequenceA [[1,2],[3,4]]`을 한다고 가정합시다.
+어떻게 일어나는지 보려면 `sequenceA`의 `sequenceA (x:xs) = (:) <$> x <*> sequenceA xs` 정의와 기저 조건 `sequenceA [] = pure []`를 사용합시다.
+이 평가 과정을 꼭 따라갈 필요는 없지만 리스트들의 리스트에서 `sequenceA`가 작동하는 방식을 상상하기 어렵다면 도움이 될 수 있습니다. 조금 머리가 꼬일 수 있거든요.
 
-* We start off with `sequenceA [[1,2],[3,4]]`
-* That evaluates to `(:) <$> [1,2] <*> sequenceA [[3,4]]`
-* Evaluating the inner `sequenceA` further, we get `(:) <$> [1,2] <*> ((:) <$> [3,4] <*> sequenceA [])`
-* We've reached the edge condition, so this is now `(:) <$> [1,2] <*> ((:) <$> [3,4] <*> [[]])`
-* Now, we evaluate the `(:) <$> [3,4] <*> [[]]` part, which will use `:` with every possible value in the left list (possible values are `3` and `4`) with every possible value on the right list (only possible value is `[]`), which results in `[3:[], 4:[]]`, which is `[[3],[4]]`.
-  So now we have `(:) <$> [1,2] <*> [[3],[4]]`
-* Now, `:` is used with every possible value from the left list (`1` and `2`) with every possible value in the right list (`[3]` and `[4]`), which results in `[1:[3], 1:[4], 2:[3], 2:[4]]`, which is `[[1,3],[1,4],[2,3],[2,4]`
+* `sequenceA [[1,2],[3,4]]`부터 시작합니다.
+* `(:) <$> [1,2] <*> sequenceA [[3,4]]`로 평가됩니다.
+* 내부 `sequenceA`를 더 평가하면 `(:) <$> [1,2] <*> ((:) <$> [3,4] <*> sequenceA [])`를 얻습니다.
+* 기저 조건에 도달했으므로 이제 `(:) <$> [1,2] <*> ((:) <$> [3,4] <*> [[]])`입니다.
+* 이제 `(:) <$> [3,4] <*> [[]]` 부분을 평가합니다. 왼쪽 리스트의 가능한 모든 값(`3`과 `4`)과 오른쪽 리스트의 가능한 모든 값(유일한 값은 `[]`)에 `:`를 사용하여 `[3:[], 4:[]]`, 즉 `[[3],[4]]`를 얻습니다.
+  따라서 이제 `(:) <$> [1,2] <*> [[3],[4]]`입니다.
+* 이제 왼쪽 리스트의 가능한 모든 값(`1`과 `2`)과 오른쪽 리스트의 가능한 모든 값(`[3]`과 `[4]`)에 `:`를 사용하면 `[1:[3], 1:[4], 2:[3], 2:[4]]`, 즉 `[[1,3],[1,4],[2,3],[2,4]`입니다.
 
-Doing `(+) <$> [1,2] <*> [4,5,6]`results in a non-deterministic computation `x + y` where `x` takes on every value from `[1,2]` and `y` takes on every value from `[4,5,6]`.
-We represent that as a list which holds all of the possible results.
-Similarly, when we do `sequence [[1,2],[3,4],[5,6],[7,8]]`, the result is a non-deterministic computation `[x,y,z,w]`, where `x` takes on every value from `[1,2]`, `y` takes on every value from `[3,4]` and so on.
-To represent the result of that non-deterministic computation, we use a list, where each element in the list is one possible list.
-That's why the result is a list of lists.
+`(+) <$> [1,2] <*> [4,5,6]`을 수행하면 `x`가 `[1,2]`의 모든 값을, `y`가 `[4,5,6]`의 모든 값을 취하는 비결정적 계산 `x + y`가 나옵니다.
+이를 가능한 모든 결과를 담은 리스트로 표현합니다.
+마찬가지로 `sequence [[1,2],[3,4],[5,6],[7,8]]`를 수행하면 `x`가 `[1,2]`의 모든 값을, `y`가 `[3,4]`의 모든 값을 취하는 식의 비결정적 계산 `[x,y,z,w]`이 결과입니다.
+그 비결정적 계산의 결과를 나타내기 위해 각 원소가 가능한 하나의 리스트인 리스트를 사용합니다.
+그래서 결과는 리스트들의 리스트입니다.
 
-When used with I/O actions, `sequenceA` is the same thing as `sequence`!
-It takes a list of I/O actions and returns an I/O action that will perform each of those actions and have as its result a list of the results of those I/O actions.
-That's because to turn an `[IO a]` value into an `IO [a]` value, to make an I/O action that yields a list of results when performed, all those I/O actions have to be sequenced so that they're then performed one after the other when evaluation is forced.
-You can't get the result of an I/O action without performing it.
+I/O 액션과 함께 사용하면 `sequenceA`는 `sequence`와 같습니다!
+I/O 액션의 리스트를 받아 각 액션을 수행하고 그 I/O 액션들의 결과 리스트를 결과로 갖는 I/O 액션을 반환합니다.
+`[IO a]` 값을 `IO [a]` 값으로 바꾸려면, 즉 실행할 때 결과 리스트를 내놓는 I/O 액션을 만들려면 모든 I/O 액션을 순서대로 연결하여 평가가 강제될 때 하나씩 차례로 실행해야 하기 때문입니다.
+I/O 액션을 실행하지 않고는 결과를 얻을 수 없습니다.
 
 ```{.haskell:hs}
 ghci> sequenceA [getLine, getLine, getLine]
@@ -1106,83 +1105,83 @@ woo
 ["heyh","ho","woo"]
 ```
 
-Like normal functors, applicative functors come with a few laws.
-The most important one is the one that we already mentioned, namely that `pure f <*> x = fmap f x`{.label .law} holds.
-As an exercise, you can prove this law for some of the applicative functors that we've met in this chapter.The other functor laws are:
+일반 펑터와 마찬가지로 애플리케이티브 펑터에도 몇 가지 법칙이 있습니다.
+가장 중요한 것은 이미 언급한 `pure f <*> x = fmap f x`{.label .law}이 성립한다는 것입니다.
+연습 삼아 이번 장에서 만난 애플리케이티브 펑터 몇 개에 대해 이 법칙을 증명할 수 있습니다. 나머지 법칙은 다음과 같습니다.
 
 * `pure id <*> v = v`{.label .law}
 * `pure (.) <*> u <*> v <*> w = u <*> (v <*> w)`{.label .law}
 * `pure f <*> pure x = pure (f x)`{.label .law}
 * `u <*> pure y = pure ($ y) <*> u`{.label .law}
 
-We won't go over them in detail right now because that would take up a lot of pages and it would probably be kind of boring, but if you're up to the task, you can take a closer look at them and see if they hold for some of the instances.
+많은 지면이 필요하고 아마 조금 지루할 것이므로 당장 자세히 다루지는 않겠습니다. 하지만 도전하고 싶다면 자세히 살펴보고 몇몇 인스턴스에서 성립하는지 확인해 보세요.
 
-In conclusion, applicative functors aren't just interesting, they're also useful, because they allow us to combine different computations, such as I/O computations, non-deterministic computations, computations that might have failed, etc. by using the applicative style.
-Just by using `<$>` and `<*>` we can use normal functions to uniformly operate on any number of applicative functors and take advantage of the semantics of each one.
+결론적으로 애플리케이티브 펑터는 흥미로울 뿐 아니라 유용합니다. 애플리케이티브 스타일로 I/O 계산, 비결정적 계산, 실패했을 수도 있는 계산 등 서로 다른 계산들을 결합할 수 있기 때문입니다.
+`<$>`와 `<*>`만 사용해서 일반 함수로 어떤 개수의 애플리케이티브 펑터든 일관되게 다루고 각각의 의미 체계를 활용할 수 있습니다.
 
-## The newtype keyword {#the-newtype-keyword}
+## newtype 키워드 {#the-newtype-keyword}
 
 ![why so serious?](assets/images/functors-applicative-functors-and-monoids/maoi.png){.left width=107 height=202}
 
-So far, we've learned how to make our own algebraic data types by using the `data` keyword.
-We've also learned how to give existing types synonyms with the `type` keyword.
-In this section, we'll be taking a look at how to make new types out of existing data types by using the `newtype` keyword and why we'd want to do that in the first place.
+지금까지 `data` 키워드로 직접 대수적 데이터 타입을 만드는 법을 배웠습니다.
+`type` 키워드로 기존 타입에 동의어를 부여하는 법도 배웠습니다.
+이번 절에서는 `newtype` 키워드로 기존 데이터 타입에서 새 타입을 만드는 방법과 왜 그렇게 하는지 살펴봅니다.
 
-In the previous section, we saw that there are actually more ways for the list type to be an applicative functor.
-One way is to have `<*>` take every function out of the list that is its left parameter and apply it to every value in the list that is on the right, resulting in every possible combination of applying a function from the left list to a value in the right list.
+앞 절에서 리스트 타입이 애플리케이티브 펑터가 되는 방법이 여러 가지임을 보았습니다.
+한 방법은 `<*>`가 왼쪽 매개변수인 리스트에서 모든 함수를 꺼내 오른쪽 리스트의 모든 값에 적용하여 왼쪽 함수와 오른쪽 값을 적용하는 모든 가능한 조합을 얻는 것입니다.
 
 ```{.haskell:hs}
 ghci> [(+1),(*100),(*5)] <*> [1,2,3]
 [2,3,4,100,200,300,5,10,15]
 ```
 
-The second way is to take the first function on the left side of `<*>` and apply it to the first value on the right, then take the second function from the list on the left side and apply it to the second value on the right, and so on.
-Ultimately, it's kind of like zipping the two lists together.
-But lists are already an instance of `Applicative`, so how did we also make lists an instance of `Applicative` in this second way?
-If you remember, we said that the `ZipList a` type was introduced for this reason, which has one value constructor, `ZipList`, that has just one field.
-We put the list that we're wrapping in that field.
-Then, `ZipList` was made an instance of `Applicative`, so that when we want to use lists as applicatives in the zipping manner, we just wrap them with the `ZipList` constructor and then once we're done, unwrap them with `getZipList`:
+두 번째 방법은 `<*>`의 왼쪽 첫 함수를 오른쪽 첫 값에 적용하고 왼쪽 리스트의 두 번째 함수를 오른쪽 두 번째 값에 적용하는 식입니다.
+결국 두 리스트를 지퍼처럼 묶는 것과 비슷합니다.
+하지만 리스트는 이미 `Applicative`의 인스턴스인데 어떻게 이 두 번째 방식으로 리스트를 `Applicative`의 인스턴스로 만들었을까요?
+기억한다면 이 때문에 `ZipList a` 타입을 도입했다고 했습니다. 필드가 하나뿐인 값 생성자 `ZipList`가 하나 있습니다.
+감싸려는 리스트를 그 필드에 넣습니다.
+그 뒤 `ZipList`를 `Applicative`의 인스턴스로 만들어 리스트를 묶는 방식의 애플리케이티브로 사용하고 싶을 때 `ZipList` 생성자로 감싸고 다 마치면 `getZipList`로 풀기만 하면 됩니다.
 
 ```{.haskell:hs}
 ghci> getZipList $ ZipList [(+1),(*100),(*5)] <*> ZipList [1,2,3]
 [2,200,15]
 ```
 
-So, what does this have to do with this `newtype` keyword?
-Well, think about how we might write the data declaration for our `ZipList a` type.
-One way would be to do it like so:
+그렇다면 이게 `newtype` 키워드와 무슨 관계일까요?
+우리 `ZipList a` 타입의 데이터 선언을 어떻게 쓸 수 있을지 생각해 보세요.
+한 가지 방법은 아래와 같습니다.
 
 ```{.haskell:hs}
 data ZipList a = ZipList [a]
 ```
 
-A type that has just one value constructor and that value constructor has just one field that is a list of things.
-We might also want to use record syntax so that we automatically get a function that extracts a list from a `ZipList`:
+값 생성자가 하나뿐이고 그 생성자에는 어떤 것의 리스트인 필드가 하나만 있는 타입입니다.
+`ZipList`에서 리스트를 추출하는 함수를 자동으로 얻도록 레코드 문법을 사용할 수도 있습니다.
 
 ```{.haskell:hs}
 data ZipList a = ZipList { getZipList :: [a] }
 ```
 
-This looks fine and would actually work pretty well.
-We had two ways of making an existing type an instance of a type class, so we used the `data` keyword to just wrap that type into another type and made the other type an instance in the second way.
+괜찮아 보이고 실제로 잘 동작할 것입니다.
+기존 타입을 타입 클래스의 인스턴스로 만드는 방법이 두 가지 있었으므로 `data` 키워드로 그 타입을 다른 타입에 감싸고 다른 타입을 두 번째 방식으로 인스턴스로 만들었습니다.
 
-The `newtype` keyword in Haskell is made exactly for these cases when we want to just take one type and wrap it in something to present it as another type.
-In the actual libraries, `ZipList a` is defined like this:
+하스켈의 `newtype` 키워드는 정확히 이런 경우, 곧 한 타입을 무언가로 감싸 다른 타입으로 제시하려는 경우를 위해 만들어졌습니다.
+실제 라이브러리에서 `ZipList a`는 다음과 같이 정의됩니다.
 
 ```{.haskell:hs}
 newtype ZipList a = ZipList { getZipList :: [a] }
 ```
 
-Instead of the `data` keyword, the `newtype` keyword is used.
-Now why is that?
-Well for one, `newtype` is faster.
-If you use the `data` keyword to wrap a type, there's some overhead to all that wrapping and unwrapping when your program is running.
-But if you use `newtype`, Haskell knows that you're just using it to wrap an existing type into a new type (hence the name), because you want it to be the same internally but have a different type.
-With that in mind, Haskell can get rid of the wrapping and unwrapping once it resolves which value is of what type.
+`data` 키워드 대신 `newtype` 키워드가 사용됩니다.
+왜 그럴까요?
+우선 `newtype`가 더 빠릅니다.
+`data` 키워드로 타입을 감싸면 프로그램이 실행될 때 감싸고 풀어내는 데 부가 비용이 있습니다.
+그러나 `newtype`를 쓰면 하스켈은 내부는 같지만 다른 타입을 원해서 기존 타입을 새 타입으로 감싸는 데만 사용한다는 것을 압니다(그래서 이름도 newtype입니다).
+이를 고려하여 어떤 값이 어느 타입인지 해결하고 나면 감싸고 풀어내는 작업을 제거할 수 있습니다.
 
-So why not just use `newtype` all the time instead of `data` then?
-Well, when you make a new type from an existing type by using the `newtype` keyword, you can only have one value constructor and that value constructor can only have one field.
-But with `data`, you can make data types that have several value constructors and each constructor can have zero or more fields:
+그러면 왜 `data` 대신 항상 `newtype`를 사용하지 않을까요?
+`newtype` 키워드로 기존 타입에서 새 타입을 만들 때는 값 생성자가 하나뿐이어야 하며 그 생성자의 필드 역시 하나뿐이어야 합니다.
+하지만 `data`로는 여러 값 생성자를 갖고 각 생성자마다 필드를 0개 이상 갖는 데이터 타입을 만들 수 있습니다.
 
 ```{.haskell:hs}
 data Profession = Fighter | Archer | Accountant
@@ -1192,19 +1191,19 @@ data Race = Human | Elf | Orc | Goblin
 data PlayerCharacter = PlayerCharacter Race Profession
 ```
 
-When using `newtype`, you're restricted to just one constructor with one field.
+`newtype`를 사용하면 필드 하나인 생성자 하나로 제한됩니다.
 
-We can also use the `deriving` keyword with `newtype` just like we would with `data`.
-We can derive instances for `Eq`, `Ord`, `Enum`, `Bounded`, `Show` and `Read`.
-If we derive the instance for a type class, the type that we're wrapping has to be in that type class to begin with.
-It makes sense, because `newtype` just wraps an existing type.
-So now if we do the following, we can print and equate values of our new type:
+`data`에서처럼 `newtype`에 `deriving` 키워드를 사용할 수도 있습니다.
+`Eq`, `Ord`, `Enum`, `Bounded`, `Show`, `Read`의 인스턴스를 유도할 수 있습니다.
+타입 클래스의 인스턴스를 유도하려면 감싸려는 타입이 애초에 그 타입 클래스에 속해야 합니다.
+`newtype`는 기존 타입을 감싸기만 하므로 말이 됩니다.
+따라서 다음과 같이 하면 새 타입의 값을 출력하고 동등성을 비교할 수 있습니다.
 
 ```{.haskell:hs}
 newtype CharList = CharList { getCharList :: [Char] } deriving (Eq, Show)
 ```
 
-Let's give that a go:
+실행해 봅시다.
 
 ```{.haskell:hs}
 ghci> CharList "this will be shown!"
@@ -1215,41 +1214,41 @@ ghci> CharList "benny" == CharList "oysters"
 False
 ```
 
-In this particular `newtype`, the value constructor has the following type:
+이 특정 `newtype`에서 값 생성자의 타입은 다음과 같습니다.
 
 ```{.haskell:hs}
 CharList :: [Char] -> CharList
 ```
 
-It takes a `[Char]` value, such as `"my sharona"` and returns a `CharList` value.
-From the above examples where we used the `CharList` value constructor, we see that really is the case.
-Conversely, the `getCharList` function, which was generated for us because we used record syntax in our `newtype`, has this type:
+`"my sharona"` 같은 `[Char]` 값을 받아 `CharList` 값을 반환합니다.
+위에서 `CharList` 값 생성자를 사용한 예를 보면 정말로 그렇다는 것을 알 수 있습니다.
+반대로 `newtype`에 레코드 문법을 사용하여 자동으로 생성된 `getCharList` 함수의 타입은 이렇습니다.
 
 ```{.haskell:hs}
 getCharList :: CharList -> [Char]
 ```
 
-It takes a `CharList` value and converts it to a `[Char]` value.
-You can think of this as wrapping and unwrapping, but you can also think of it as converting values from one type to the other.
+`CharList` 값을 받아 `[Char]` 값으로 변환합니다.
+감싸기와 풀기로 생각할 수도 있고 한 타입에서 다른 타입으로 값을 변환하는 것으로 생각할 수도 있습니다.
 
-### Using newtype to make type class instances 
+### newtype으로 타입 클래스 인스턴스 만들기 
 
-Many times, we want to make our types instances of certain type classes, but the type parameters just don't match up for what we want to do.
-It's easy to make `Maybe` an instance of `Functor`, because the `Functor` type class is defined like this:
+타입을 특정 타입 클래스의 인스턴스로 만들고 싶지만 원하는 작업에 타입 매개변수가 맞지 않는 경우가 많습니다.
+`Functor` 타입 클래스는 다음과 같이 정의되어 있기 때문에 `Maybe`를 `Functor`의 인스턴스로 만들기는 쉽습니다.
 
 ```{.haskell:hs}
 class Functor f where
     fmap :: (a -> b) -> f a -> f b
 ```
 
-So we just start out with:
+그냥 다음과 같이 시작합니다.
 
 ```{.haskell:hs}
 instance Functor Maybe where
 ```
 
-And then implement `fmap`.
-All the type parameters add up because the `Maybe` takes the place of `f` in the definition of the `Functor` type class and so if we look at `fmap` like it only worked on `Maybe`, it ends up behaving like:
+그리고 `fmap`를 구현합니다.
+`Functor` 타입 클래스 정의에서 `Maybe`가 `f`의 자리를 차지하기 때문에 타입 매개변수 모두가 맞아떨어집니다. 따라서 `fmap`가 `Maybe`에서만 작동하는 것처럼 살펴보면 다음과 같이 동작합니다.
 
 ```{.haskell:hs}
 fmap :: (a -> b) -> Maybe a -> Maybe b
@@ -1257,41 +1256,41 @@ fmap :: (a -> b) -> Maybe a -> Maybe b
 
 ![wow, very evil](assets/images/functors-applicative-functors-and-monoids/krakatoa.png){.right width=322px height=280px}
 
-Isn't that just peachy?
-Now what if we wanted to make the tuple an instance of `Functor` in such a way that when we `fmap` a function over a tuple, it gets applied to the first component of the tuple?
-That way, doing `fmap (+3) (1,1)` would result in `(4,1)`.
-It turns out that writing the instance for that is kind of hard.
-With `Maybe`, we just say `instance Functor Maybe where` because only type constructors that take exactly one parameter can be made an instance of `Functor`.
-But it seems like there's no way to do something like that with `(a,b)` so that the type parameter `a` ends up being the one that changes when we use `fmap`.
-To get around this, we can `newtype` our tuple in such a way that the second type parameter represents the type of the first component in the tuple:
+아주 근사하지 않나요?
+그러면 튜플에 함수를 `fmap`하면 튜플의 첫 번째 성분에 적용되도록 튜플을 `Functor`의 인스턴스로 만들고 싶다면 어떨까요?
+그렇게 하면 `fmap (+3) (1,1)`의 결과는 `(4,1)`입니다.
+실제로 그런 인스턴스를 작성하기는 약간 어렵습니다.
+`Maybe`에서는 정확히 한 매개변수를 받는 타입 생성자만 `Functor`의 인스턴스로 만들 수 있으므로 `instance Functor Maybe where`라고 하면 됩니다.
+하지만 `(a,b)`에서는 `fmap`를 사용할 때 변하는 타입 매개변수가 `a`가 되도록 할 방법이 없는 것처럼 보입니다.
+이를 해결하기 위해 튜플의 첫 성분의 타입을 두 번째 타입 매개변수가 나타내도록 튜플에 `newtype`를 사용할 수 있습니다.
 
 ```{.haskell:hs}
 newtype Pair b a = Pair { getPair :: (a,b) }
 ```
 
-And now, we can make it an instance of `Functor` so that the function is mapped over the first component:
+이제 함수가 첫 번째 성분에 매핑되도록 `Functor`의 인스턴스로 만들 수 있습니다.
 
 ```{.haskell:hs}
 instance Functor (Pair c) where
     fmap f (Pair (x,y)) = Pair (f x, y)
 ```
 
-As you can see, we can pattern match on types defined with `newtype`.
-We pattern match to get the underlying tuple, then we apply the function `f` to the first component in the tuple and then we use the `Pair` value constructor to convert the tuple back to our `Pair b a`.
-If we imagine what the type `fmap` would be if it only worked on our new pairs, it would be:
+보시다시피 `newtype`로 정의한 타입에 패턴 매칭을 할 수 있습니다.
+패턴 매칭으로 내부 튜플을 얻은 다음 첫 번째 성분에 함수 `f`를 적용하고 `Pair` 값 생성자로 튜플을 다시 `Pair b a`로 변환합니다.
+`fmap`의 타입이 새로운 쌍에만 작용한다고 상상하면 다음과 같습니다.
 
 ```{.haskell:hs}
 fmap :: (a -> b) -> Pair c a -> Pair c b
 ```
 
-Again, we said `instance Functor (Pair c) where` and so `Pair c` took the place of the `f` in the type class definition for `Functor`:
+다시 `instance Functor (Pair c) where`라고 했으므로 `Functor`의 타입 클래스 정의에서 `Pair c`가 `f`의 자리를 차지했습니다.
 
 ```{.haskell:hs}
 class Functor f where
     fmap :: (a -> b) -> f a -> f b
 ```
 
-So now, if we convert a tuple into a `Pair b a`, we can use `fmap` over it and the function will be mapped over the first component:
+이제 튜플을 `Pair b a`로 변환하면 `fmap`를 적용할 수 있고 함수는 첫 성분에 매핑됩니다.
 
 ```{.haskell:hs}
 ghci> getPair $ fmap (*100) (Pair (2,3))
@@ -1300,67 +1299,67 @@ ghci> getPair $ fmap reverse (Pair ("london calling", 3))
 ("gnillac nodnol",3)
 ```
 
-### On newtype laziness 
+### newtype의 지연성 
 
-We mentioned that `newtype` is usually faster than `data`.
-The only thing that can be done with `newtype` is turning an existing type into a new type, so internally, Haskell can represent the values of types defined with `newtype` just like the original ones, only it has to keep in mind that their types are now distinct.
-This fact means that not only is `newtype` faster, it's also lazier.
-Let's take a look at what this means.
+`newtype`는 보통 `data`보다 빠르다고 언급했습니다.
+`newtype`로 할 수 있는 유일한 일은 기존 타입을 새 타입으로 만드는 것이므로 하스켈은 내부적으로 `newtype`로 정의한 타입의 값을 원래 값과 똑같이 표현할 수 있고 이제 타입이 서로 다르다는 것만 기억하면 됩니다.
+이 사실은 `newtype`가 더 빠를 뿐 아니라 더 지연적이라는 뜻입니다.
+무슨 뜻인지 봅시다.
 
-Like we've said before, Haskell is lazy by default, which means that only when we try to actually print the results of our functions will any computation take place.
-Furthermore, only those computations that are necessary for our function to tell us the result will get carried out.
-The `undefined` value in Haskell represents an erroneous computation.
-If we try to evaluate it (that is, force Haskell to actually compute it) by printing it to the terminal, Haskell will throw a hissy fit (technically referred to as an exception):
+앞서 말했듯 하스켈은 기본적으로 지연적입니다. 즉 함수의 결과를 실제로 출력하려고 할 때 비로소 계산이 일어납니다.
+게다가 함수가 결과를 알려 주는 데 필요한 계산만 수행됩니다.
+하스켈의 `undefined` 값은 오류가 있는 계산을 나타냅니다.
+터미널에 출력하여 평가하려고 하면(즉 하스켈에 실제 계산을 강제하면) 하스켈은 난리를 피웁니다(기술적으로는 예외라고 합니다).
 
 ```{.haskell:hs}
 ghci> undefined
 *** Exception: Prelude.undefined
 ```
 
-However, if we make a list that has some `undefined` values in it but request only the head of the list, which is not `undefined`, everything will go smoothly because Haskell doesn't really need to evaluate any other elements in a list if we only want to see what the first element is:
+그러나 `undefined` 값 몇 개를 가진 리스트를 만들어 `undefined`가 아닌 머리만 요청하면 모든 것이 순조롭습니다. 첫 원소가 무엇인지만 보고 싶으면 하스켈이 다른 원소를 평가할 필요가 없기 때문입니다.
 
 ```{.haskell:hs}
 ghci> head [3,4,5,undefined,2,undefined]
 3
 ```
 
-Now consider the following type:
+이제 다음 타입을 생각해 보세요.
 
 ```{.haskell:hs}
 data CoolBool = CoolBool { getCoolBool :: Bool }
 ```
 
-It's your run-of-the-mill algebraic data type that was defined with the `data` keyword.
-It has one value constructor, which has one field whose type is `Bool`.
-Let's make a function that pattern matches on a `CoolBool` and returns the value `"hello"` regardless of whether the `Bool` inside the `CoolBool` was `True` or `False`:
+`data` 키워드로 정의한 평범한 대수적 데이터 타입입니다.
+값 생성자가 하나이고 그 생성자에는 `Bool` 타입 필드가 하나 있습니다.
+`CoolBool`에 패턴 매칭하고 `CoolBool` 내부의 `Bool`이 `True`인지 `False`인지와 관계없이 `"hello"` 값을 반환하는 함수를 만듭시다.
 
 ```{.haskell:hs}
 helloMe :: CoolBool -> String
 helloMe (CoolBool _) = "hello"
 ```
 
-Instead of applying this function to a normal `CoolBool`, let's throw it a curveball and apply it to `undefined`!
+이 함수를 정상적인 `CoolBool`에 적용하는 대신 예상 밖의 일을 해 봅시다. `undefined`에 적용하세요!
 
 ```{.haskell:hs}
 ghci> helloMe undefined
 "*** Exception: Prelude.undefined
 ```
 
-Yikes!
-An exception!
-Now why did this exception happen?
-Types defined with the `data` keyword can have multiple value constructors (even though `CoolBool` only has one).
-So in order to see if the value given to our function conforms to the `(CoolBool _)` pattern, Haskell has to evaluate the value just enough to see which value constructor was used when we made the value.
-And when we try to evaluate an `undefined` value, even a little, an exception is thrown.
+으악!
+예외입니다!
+왜 이 예외가 발생했을까요?
+`data` 키워드로 정의한 타입은 여러 값 생성자를 가질 수 있습니다(`CoolBool`에는 하나뿐이지만요).
+그래서 함수에 주어진 값이 `(CoolBool _)` 패턴에 맞는지 확인하려면 하스켈은 그 값을 만들 때 어느 값 생성자가 쓰였는지 볼 수 있을 정도로 값을 평가해야 합니다.
+`undefined` 값을 조금이라도 평가하려고 하면 예외가 던져집니다.
 
-Instead of using the `data` keyword for `CoolBool`, let's try using `newtype`:
+`CoolBool`에 `data` 키워드 대신 `newtype`를 사용해 봅시다.
 
 ```{.haskell:hs}
 newtype CoolBool = CoolBool { getCoolBool :: Bool }
 ```
 
-We don't have to change our `helloMe` function, because the pattern matching syntax is the same if you use `newtype` or `data` to define your type.
-Let's do the same thing here and apply `helloMe` to an `undefined` value:
+타입을 정의할 때 `newtype`를 사용하든 `data`를 사용하든 패턴 매칭 문법은 같으므로 `helloMe` 함수를 바꿀 필요는 없습니다.
+똑같은 일을 하여 `helloMe`를 `undefined` 값에 적용해 봅시다.
 
 ```{.haskell:hs}
 ghci> helloMe undefined
@@ -1369,86 +1368,86 @@ ghci> helloMe undefined
 
 ![top of the mornin to ya!!!](assets/images/functors-applicative-functors-and-monoids/shamrock.png){.right width=184 height=230}
 
-It worked!
-Hmmm, why is that?
-Well, like we've said, when we use `newtype`, Haskell can internally represent the values of the new type in the same way as the original values.
-It doesn't have to add another box around them, it just has to be aware of the values being of different types.
-And because Haskell knows that types made with the `newtype` keyword can only have one constructor, it doesn't have to evaluate the value passed to the function to make sure that it conforms to the `(CoolBool _)` pattern because `newtype` types can only have one possible value constructor and one field!
+성공했습니다!
+음, 왜 그럴까요?
+말했듯 `newtype`를 사용하면 하스켈은 새 타입의 값을 내부적으로 원래 값과 똑같이 표현할 수 있습니다.
+또 다른 상자를 둘러쌀 필요 없이 값의 타입이 서로 다름을 알기만 하면 됩니다.
+그리고 `newtype` 키워드로 만든 타입은 생성자를 하나만 가질 수 있다는 것을 하스켈이 알고 있으므로 함수에 전달한 값이 `(CoolBool _)` 패턴에 맞는지 확인하기 위해 평가할 필요가 없습니다. `newtype` 타입에는 가능한 값 생성자 하나와 필드 하나만 있으니까요!
 
-This difference in behavior may seem trivial, but it's actually pretty important because it helps us realize that even though types defined with `data` and `newtype` behave similarly from the programmer's point of view because they both have value constructors and fields, they are actually two different mechanisms.
-Whereas `data` can be used to make your own types from scratch, `newtype` is for making a completely new type out of an existing type.
-Pattern matching on `newtype` values isn't like taking something out of a box (like it is with `data`), it's more about making a direct conversion from one type to another.
+이 동작의 차이는 사소해 보일 수 있지만 사실 꽤 중요합니다. 프로그래머의 관점에서 `data`와 `newtype`로 정의한 타입 모두 값 생성자와 필드가 있어 비슷하게 동작하지만, 실제로는 두 가지 다른 메커니즘임을 깨닫게 해 주기 때문입니다.
+`data`는 처음부터 직접 타입을 만들 때 쓰고 `newtype`는 기존 타입에서 완전히 새로운 타입을 만들 때 씁니다.
+`newtype` 값에 대한 패턴 매칭은 (`data`에서처럼) 상자에서 무언가를 꺼내는 것과 다릅니다. 한 타입에서 다른 타입으로 직접 변환하는 것에 더 가깝습니다.
 
-### `type` vs. `newtype` vs. `data` 
+### `type`, `newtype`, `data` 비교 
 
-At this point, you may be a bit confused about what exactly the difference between `type`, `data` and `newtype` is, so let's refresh our memory a bit.
+이쯤에서 `type`, `data`, `newtype`의 정확한 차이가 무엇인지 조금 혼란스러울 수 있으니 기억을 되살려 봅시다.
 
-The `type` keyword is for making type synonyms.
-What that means is that we just give another name to an already existing type so that the type is easier to refer to.
-Say we did the following:
+`type` 키워드는 타입 동의어를 만드는 데 씁니다.
+이미 존재하는 타입에 다른 이름을 주어 그 타입을 더 쉽게 참조할 수 있도록 한다는 뜻입니다.
+다음과 같이 했다고 합시다.
 
 ```{.haskell:hs}
 type IntList = [Int]
 ```
 
-All this does is to allow us to refer to the `[Int]` type as `IntList`.
-They can be used interchangeably.
-We don't get an `IntList` value constructor or anything like that.
-Because `[Int]` and `IntList` are only two ways to refer to the same type, it doesn't matter which name we use in our type annotations:
+이것이 하는 일은 `[Int]` 타입을 `IntList`라고 부를 수 있게 하는 것뿐입니다.
+서로 바꾸어 쓸 수 있습니다.
+`IntList` 값 생성자 같은 것을 얻는 것은 아닙니다.
+`[Int]`와 `IntList`는 같은 타입을 참조하는 두 방법일 뿐이므로 타입 명시에서 어느 이름을 사용하든 상관없습니다.
 
 ```{.haskell:hs}
 ghci> ([1,2,3] :: IntList) ++ ([1,2,3] :: [Int])
 [1,2,3,1,2,3]
 ```
 
-We use type synonyms when we want to make our type signatures more descriptive by giving types names that tell us something about their purpose in the context of the functions where they're being used.
-For instance, when we used an association list of type `[(String,String)]` to represent a phone book, we gave it the type synonym of `PhoneBook` so that the type signatures of our functions were easier to read.
+타입이 사용되는 함수의 문맥에서 그 목적을 알려 주는 이름을 부여하여 타입 시그니처를 더 설명적으로 만들고 싶을 때 타입 동의어를 사용합니다.
+예를 들어 전화번호부를 나타내기 위해 `[(String,String)]` 타입 연관 리스트를 사용했을 때 함수의 타입 시그니처를 읽기 쉽게 만들기 위해 `PhoneBook`이라는 타입 동의어를 부여했습니다.
 
-The `newtype` keyword is for taking existing types and wrapping them in new types, mostly so that it's easier to make them instances of certain type classes.
-When we use `newtype` to wrap an existing type, the type that we get is separate from the original type.
-If we make the following `newtype`:
+`newtype` 키워드는 기존 타입을 받아 새 타입으로 감싸는 데 쓰며, 주로 특정 타입 클래스의 인스턴스로 만들기 쉽게 하기 위해 사용합니다.
+`newtype`를 사용하여 기존 타입을 감싸면 얻는 타입은 원래 타입과 별개입니다.
+다음과 같은 `newtype`를 만들면요.
 
 ```{.haskell:hs}
 newtype CharList = CharList { getCharList :: [Char] }
 ```
 
-We can't use `++` to put together a `CharList` and a list of type `[Char]`.
-We can't even use `++` to put together two `CharList`s, because `++` works only on lists and the `CharList` type isn't a list, even though it could be said that it contains one.
-We can, however, convert two `CharList`s to lists, `++` them and then convert that back to a `CharList`.
+`++`를 사용하여 `CharList`와 `[Char]` 타입 리스트를 결합할 수 없습니다.
+`++`로 두 `CharList`를 결합할 수도 없습니다. `++`는 리스트에서만 동작하는데 `CharList` 타입은 리스트를 담고 있다고 말할 수는 있지만 리스트 자체는 아니기 때문입니다.
+그러나 두 `CharList`를 리스트로 변환하고 `++`로 연결한 뒤 다시 `CharList`로 변환할 수는 있습니다.
 
-When we use record syntax in our `newtype` declarations, we get functions for converting between the new type and the original type: namely the value constructor of our `newtype` and the function for extracting the value in its field.
-The new type also isn't automatically made an instance of the type classes that the original type belongs to, so we have to derive or manually write them.
+`newtype` 선언에서 레코드 문법을 사용하면 새로운 타입과 원래 타입 사이를 변환하는 함수, 즉 `newtype`의 값 생성자와 필드에서 값을 추출하는 함수를 얻습니다.
+새 타입은 원래 타입이 속하는 타입 클래스의 인스턴스로 자동으로 만들어지지도 않으므로 유도하거나 직접 작성해야 합니다.
 
-In practice, you can think of `newtype` declarations as `data` declarations that can only have one constructor and one field.
-If you catch yourself writing such a `data` declaration, consider using `newtype`.
+실제로 `newtype` 선언을 생성자 하나와 필드 하나만 가질 수 있는 `data` 선언이라고 생각할 수 있습니다.
+그러한 `data` 선언을 작성하고 있다면 `newtype` 사용을 고려하세요.
 
-The `data` keyword is for making your own data types and with them, you can go hog wild.
-They can have as many constructors and fields as you wish and can be used to implement any algebraic data type by yourself.
-Everything from lists and `Maybe`-like types to trees.
+`data` 키워드는 직접 데이터 타입을 만드는 데 쓰며 마음껏 활용할 수 있습니다.
+원하는 만큼 생성자와 필드를 가질 수 있고 대수적 데이터 타입을 직접 구현하는 데 쓰입니다.
+리스트나 `Maybe` 같은 타입부터 트리까지 모두 가능합니다.
 
-If you just want your type signatures to look cleaner and be more descriptive, you probably want type synonyms.
-If you want to take an existing type and wrap it in a new type in order to make it an instance of a type class, chances are you're looking for a `newtype`.
-And if you want to make something completely new, odds are good that you're looking for the `data` keyword.
+단지 타입 시그니처가 더 깔끔하고 설명적이기를 원한다면 아마 타입 동의어가 필요할 것입니다.
+타입 클래스의 인스턴스로 만들기 위해 기존 타입을 새 타입으로 감싸고 싶다면 `newtype`를 찾고 있을 것입니다.
+완전히 새로운 것을 만들고 싶다면 `data` 키워드를 찾고 있을 가능성이 큽니다.
 
-## Monoids {#monoids}
+## 모노이드 {#monoids}
 
 ![wow this is pretty much the gayest pirate ship
 ever](assets/images/functors-applicative-functors-and-monoids/pirateship.png){.right width=460 height=417}
 
-Type classes in Haskell are used to present an interface for types that have some behavior in common.
-We started out with simple type classes like `Eq`, which is for types whose values can be equated, and `Ord`, which is for things that can be put in an order and then moved on to more interesting ones, like `Functor` and `Applicative`.
+하스켈의 타입 클래스는 공통된 동작을 갖는 타입들에 대한 인터페이스를 제시하는 데 쓰입니다.
+값의 동등성을 비교할 수 있는 타입을 위한 `Eq`와 순서를 정할 수 있는 것들을 위한 `Ord` 같은 간단한 타입 클래스에서 시작하여 `Functor`와 `Applicative`처럼 더 흥미로운 것들로 넘어왔습니다.
 
-When we make a type, we think about which behaviors it supports, i.e. what it can act like and then based on that we decide which type classes to make it an instance of.
-If it makes sense for values of our type to be equated, we make it an instance of the `Eq` type class.
-If we see that our type is some kind of functor, we make it an instance of `Functor`, and so on.
+타입을 만들 때 어떤 동작을 지원하는지, 즉 어떤 것처럼 동작할 수 있는지 생각하고 이를 기반으로 어느 타입 클래스의 인스턴스로 만들지 결정합니다.
+타입의 값에 대해 동등성을 비교하는 것이 말이 된다면 `Eq` 타입 클래스의 인스턴스로 만듭니다.
+타입이 일종의 펑터라는 것을 알면 `Functor`의 인스턴스로 만드는 식입니다.
 
-Now consider the following: `*` is a function that takes two numbers and multiplies them.
-If we multiply some number with a `1`, the result is always equal to that number.
-It doesn't matter if we do `1 * x` or `x * 1`, the result is always `x`.
-Similarly, `++` is also a function which takes two things and returns a third.
-Only instead of multiplying numbers, it takes two lists and concatenates them.
-And much like `*`, it also has a certain value which doesn't change the other one when used with `++`.
-That value is the empty list: `[]`.
+이제 다음을 생각해 보세요. `*`는 숫자 두 개를 받아 곱하는 함수입니다.
+어떤 수에 `1`을 곱하면 결과는 언제나 그 수와 같습니다.
+`1 * x`을 하든 `x * 1`를 하든 결과는 항상 `x`입니다.
+마찬가지로 `++`도 두 가지를 받아 세 번째 것을 반환하는 함수입니다.
+다만 숫자를 곱하는 대신 리스트 두 개를 받아 연결합니다.
+`*`와 매우 비슷하게 `++`와 함께 사용했을 때 다른 값을 바꾸지 않는 특정 값도 있습니다.
+그 값은 빈 리스트 `[]`입니다.
 
 ```{.haskell:hs}
 ghci> 4 * 1
@@ -1461,16 +1460,16 @@ ghci> [] ++ [0.5, 2.5]
 [0.5,2.5]
 ```
 
-It seems that both `*` together with `1` and `++` along with `[]` share some common properties:
+`*`와 `1`의 조합, 그리고 `++`와 `[]`의 조합에는 공통된 성질이 있는 것 같습니다.
 
-* The function takes two parameters.
-* The parameters and the returned value have the same type.
-* There exists such a value that doesn't change other values when used with the binary function.
+* 함수는 매개변수를 두 개 받습니다.
+* 매개변수와 반환값의 타입은 같습니다.
+* 이항 함수와 함께 사용했을 때 다른 값을 변경하지 않는 값이 존재합니다.
 
-There's another thing that these two operations have in common that may not be as obvious as our previous observations: when we have three or more values and we want to use the binary function to reduce them to a single result, the order in which we apply the binary function to the values doesn't matter.
-It doesn't matter if we do `(3 * 4) * 5` or `3 * (4 * 5)`.
-Either way, the result is `60`.
-The same goes for `++`:
+이 두 연산의 공통점이 하나 더 있습니다. 앞의 관찰만큼 명백하지 않을 수 있습니다. 값이 세 개 이상이고 이항 함수로 단일 결과로 축약하고 싶을 때 그 값들에 이항 함수를 묶어 적용하는 순서는 상관없습니다.
+`(3 * 4) * 5`을 하든 `3 * (4 * 5)`를 하든 상관없습니다.
+어느 쪽이든 결과는 `60`입니다.
+`++`도 마찬가지입니다.
 
 ```{.haskell:hs}
 ghci> (3 * 2) * (8 * 5)
@@ -1483,17 +1482,17 @@ ghci> ("la" ++ "di") ++ "da"
 "ladida"
 ```
 
-We call this property *associativity*.
-`*` is associative, and so is `++`, but `-`, for example, is not.
-The expressions `(5 - 3) - 4` and `5 - (3 - 4)` result in different numbers.
+이 성질을 *결합법칙(associativity)*이라고 부릅니다.
+`*`는 결합법칙을 만족하고 `++`도 그렇지만 예를 들어 `-`는 그렇지 않습니다.
+표현식 `(5 - 3) - 4`과 `5 - (3 - 4)`는 서로 다른 숫자를 결과로 냅니다.
 
-By noticing and writing down these properties, we have chanced upon *monoids*!
-A monoid is when you have an associative binary function and a value which acts as an identity with respect to that function.
-When something acts as an identity with respect to a function, it means that when called with that function and some other value, the result is always equal to that other value.
-`1` is the identity with respect to `*` and `[]` is the identity with respect to `++`.
-There are a lot of other monoids to be found in the world of Haskell, which is why the `Monoid` type class exists.
-It's for types which can act like monoids.
-Let's see how the type class is defined:
+이러한 성질을 알아차리고 기록하면서 우리는 우연히 *모노이드(monoid)*를 만났습니다!
+모노이드는 결합법칙을 만족하는 이항 함수와 그 함수에 대해 항등원 역할을 하는 값이 있는 경우입니다.
+어떤 것이 함수에 대해 항등원 역할을 한다는 것은 그 함수로 다른 값과 함께 호출하면 결과는 항상 그 다른 값과 같다는 뜻입니다.
+`1`은 `*`의 항등원이고 `[]`는 `++`의 항등원입니다.
+하스켈 세계에는 다른 모노이드도 아주 많습니다. 그래서 `Monoid` 타입 클래스가 존재합니다.
+모노이드처럼 동작할 수 있는 타입을 위한 것입니다.
+타입 클래스가 어떻게 정의되는지 봅시다.
 
 ```{.haskell:hs}
 class Monoid m where
@@ -1505,47 +1504,47 @@ class Monoid m where
 
 ![woof dee do!!!](assets/images/functors-applicative-functors-and-monoids/balloondog.png){.right width=260 height=326}
 
-Let's take some time and get properly acquainted with it.
+시간을 좀 들여 제대로 친숙해져 봅시다.
 
-First of all, we see that only concrete types can be made instances of `Monoid`, because the `m` in the type class definition doesn't take any type parameters.
-This is different from `Functor` and `Applicative`, which require their instances to be type constructors which take one parameter.
+먼저 타입 클래스 정의의 `m`이 타입 매개변수를 받지 않으므로 오직 구체적 타입만 `Monoid`의 인스턴스로 만들 수 있음을 알 수 있습니다.
+이는 매개변수를 하나 받는 타입 생성자를 인스턴스로 요구하는 `Functor` 및 `Applicative`와 다릅니다.
 
-The first function is `mempty`.
-It's not really a function, since it doesn't take parameters, so it's a polymorphic constant, kind of like `minBound` from `Bounded`.
-`mempty` represents the identity value for a particular monoid.
+첫 번째 함수는 `mempty`입니다.
+매개변수를 받지 않으므로 사실 함수가 아니라 다형적 상수이며 `Bounded`의 `minBound`와 비슷합니다.
+`mempty`는 특정 모노이드의 항등원 값을 나타냅니다.
 
-Next up, we have `<>`, which, as you've probably guessed, is the binary function.
-It takes two values of the same type and returns a value of that type as well.
-In the past this function was called `mappend`, and `<>` is still often pronounced that way.
-Which is kind of unfortunate, because it implies that we're appending two things in some way.
-While `++` does take two lists and append one to the other, `*` doesn't really do any appending, it just multiplies two numbers together.
-When we meet other instances of `Monoid`, we'll see that most of them don't append values either, so avoid thinking in terms of appending and just think in terms of `<>` being a binary function that takes two monoid values and returns a third.
+다음으로 `<>`가 있습니다. 예상했듯 이항 함수입니다.
+같은 타입의 두 값을 받아 역시 그 타입의 값을 반환합니다.
+과거 이 함수는 `mappend`라고 불렸고 `<>`도 여전히 흔히 그렇게 발음됩니다.
+어떤 방식으로든 두 가지를 서로 덧붙이는 것처럼 암시하므로 조금 아쉽습니다.
+`++`는 실제로 리스트 둘을 받아 하나를 다른 하나에 연결하지만 `*`는 덧붙이는 일을 하지 않고 숫자 둘을 곱할 뿐입니다.
+다른 `Monoid` 인스턴스를 만날 때도 대부분 값을 덧붙이지 않는 것을 볼 테니, 덧붙인다는 관점보다는 `<>`가 모노이드 값 둘을 받아 세 번째 값을 반환하는 이항 함수라고 생각하세요.
 
-The last function in this type class definition is `mconcat`.
-It takes a list of monoid values and reduces them to a single value by doing `<>` between the list's elements.
-It has a default implementation, which just takes `mempty` as a starting value and folds the list from the right with `<>`.
-Because the default implementation is fine for most instances, we won't concern ourselves with `mconcat` too much from now on.
-When making a type an instance of `Monoid`, it suffices to just implement `mempty` and `<>`.
-The reason `mconcat` is there at all is because for some instances, there might be a more efficient way to implement `mconcat`, but for most instances the default implementation is just fine.
+이 타입 클래스 정의의 마지막 함수는 `mconcat`입니다.
+모노이드 값의 리스트를 받아 리스트 원소들 사이에 `<>`를 수행해 단일 값으로 축약합니다.
+`mempty`를 시작 값으로 받아 오른쪽부터 `<>`로 리스트를 폴드하는 기본 구현이 있습니다.
+대부분의 인스턴스에는 기본 구현이 괜찮으므로 지금부터 `mconcat`에 대해서는 크게 신경 쓰지 않겠습니다.
+타입을 `Monoid`의 인스턴스로 만들 때는 `mempty`와 `<>`만 구현해도 충분합니다.
+`mconcat`가 존재하는 이유는 어떤 인스턴스에는 `mconcat`를 더 효율적으로 구현할 방법이 있을 수 있기 때문이지만 대부분에는 기본 구현으로 충분합니다.
 
-Before moving on to specific instances of `Monoid`, let's take a brief look at the monoid laws.
-We mentioned that there has to be a value that acts as the identity with respect to the binary function and that the binary function has to be associative.
-It's possible to make instances of `Monoid` that don't follow these rules, but such instances are of no use to anyone because when using the `Monoid` type class, we rely on its instances acting like monoids.
-Otherwise, what's the point?
-That's why when making instances, we have to make sure they follow these laws:
+`Monoid`의 구체적 인스턴스로 넘어가기 전에 모노이드 법칙을 간단히 봅시다.
+이항 함수의 항등원 역할을 하는 값이 존재해야 하며 이항 함수는 결합법칙을 만족해야 한다고 언급했습니다.
+이 규칙을 따르지 않는 `Monoid` 인스턴스를 만들 수는 있지만 `Monoid` 타입 클래스를 사용할 때 그 인스턴스들이 모노이드처럼 동작한다고 믿으므로 그런 인스턴스는 누구에게도 유용하지 않습니다.
+그렇지 않다면 무슨 의미가 있겠어요?
+그래서 인스턴스를 만들 때 다음 법칙을 따르는지 확인해야 합니다.
 
 * `mempty <> x = x`{.label .law}
 * `x <> mempty = x`{.label .law}
 * `(x <> y) <> z = x <> (y <> z)`{.label .law}
 
-The first two state that `mempty` has to act as the identity with respect to `<>` and the third says that `<>` has to be associative i.e. that the order in which we use `<>` to reduce several monoid values into one doesn't matter.
-Haskell doesn't enforce these laws, so we as the programmer have to be careful that our instances do indeed obey them.
+처음 두 법칙은 `mempty`가 `<>`에 대해 항등원으로 동작해야 함을 말합니다. 세 번째는 `<>`가 결합법칙을 만족해야 한다는 것, 즉 여러 모노이드 값을 하나로 축약할 때 `<>`를 묶어 적용하는 순서가 중요하지 않음을 말합니다.
+하스켈은 이 법칙들을 강제하지 않으므로 프로그래머인 우리가 인스턴스가 정말로 법칙을 지키도록 주의해야 합니다.
 
-### Lists are monoids 
+### 리스트는 모노이드다 
 
-Yes, lists are monoids!
-Like we've seen, the `++` function and the empty list `[]` form a monoid.
-The instance is very simple:
+네, 리스트는 모노이드입니다!
+본 것처럼 `++` 함수와 빈 리스트 `[]`는 모노이드를 이룹니다.
+인스턴스는 아주 간단합니다.
 
 ```{.haskell:hs}
 instance Monoid [a] where
@@ -1553,10 +1552,10 @@ instance Monoid [a] where
     (<>) = (++)
 ```
 
-Lists are an instance of the `Monoid` type class regardless of the type of the elements they hold.
-Notice that we wrote `instance Monoid [a]` and not `instance Monoid []`, because `Monoid` requires a concrete type for an instance.
+리스트는 담고 있는 원소의 타입과 관계없이 `Monoid` 타입 클래스의 인스턴스입니다.
+`instance Monoid []`가 아니라 `instance Monoid [a]`라고 썼음을 주목하세요. `Monoid`는 인스턴스에 대해 구체적 타입을 요구하기 때문입니다.
 
-Giving this a test run, we encounter no surprises:
+시험해 보면 놀랄 일은 없습니다.
 
 ```{.haskell:hs}
 ghci> [1,2,3] <> [4,5,6]
@@ -1577,18 +1576,18 @@ ghci> mempty :: [a]
 
 ![smug as hell](assets/images/functors-applicative-functors-and-monoids/smug.png){.left width=157 height=144}
 
-Notice that in the last line, we had to write an explicit type annotation, because if we just did `mempty`, GHCi wouldn't know which instance to use, so we had to say we want the list instance.
-We were able to use the general type of `[a]` (as opposed to specifying `[Int]` or `[String]`) because the empty list can act as if it contains any type.
+마지막 줄에서는 명시적 타입 명시를 써야 했음에 주목하세요. 그냥 `mempty`를 하면 GHCi가 어느 인스턴스를 사용할지 알 수 없으므로 리스트 인스턴스를 원한다고 말해야 했습니다.
+빈 리스트는 어떤 타입을 담은 것처럼 동작할 수 있으므로 `[Int]`이나 `[String]`로 명시하는 대신 일반 타입 `[a]`를 사용할 수 있었습니다.
 
-Because `mconcat` has a default implementation, we get it for free when we make something an instance of `Monoid`.
-In the case of the list, `mconcat` turns out to be just `concat`.
-It takes a list of lists and flattens it, because that's the equivalent of doing `++` between all the adjacent lists in a list.
+`mconcat`에는 기본 구현이 있으므로 어떤 것을 `Monoid`의 인스턴스로 만들면 공짜로 얻습니다.
+리스트의 경우 `mconcat`는 그냥 `concat`입니다.
+리스트들의 리스트를 받아 평탄화합니다. 리스트 안의 모든 인접한 리스트 사이에 `++`를 수행하는 것과 동등하기 때문입니다.
 
-The monoid laws do indeed hold for the list instance.
-When we have several lists and we `<>` (or `++`) them together, it doesn't matter which ones we do first, because they're just joined at the ends anyway.
-Also, the empty list acts as the identity so all is well.
-Notice that monoids don't require that `a <> b` be equal to `b <> a`.
-In the case of the list, they clearly aren't:
+모노이드 법칙은 실제로 리스트 인스턴스에서 성립합니다.
+여러 리스트가 있고 `<>`(또는 `++`)로 연결할 때 어느 것을 먼저 연결하든 상관없습니다. 어차피 끝에서 연결될 뿐이니까요.
+빈 리스트도 항등원 역할을 하므로 모두 잘 맞습니다.
+모노이드는 `a <> b`가 `b <> a`와 같을 것을 요구하지 않는다는 점에 주목하세요.
+리스트의 경우 명백히 같지 않습니다.
 
 ```{.haskell:hs}
 ghci> "one" <> "two"
@@ -1597,15 +1596,15 @@ ghci> "two" <> "one"
 "twoone"
 ```
 
-And that's okay.
-The fact that for multiplication `3 * 5` and `5 * 3` are the same is just a property of multiplication, but it doesn't hold for all (and indeed, most) monoids.
+그래도 괜찮습니다.
+곱셈에서 `3 * 5`과 `5 * 3`가 같은 것은 그저 곱셈의 성질이고 모든 모노이드(사실 대부분의 모노이드)에는 성립하지 않습니다.
 
-### `Product` and `Sum` 
+### `Product`과 `Sum` 
 
-We already examined one way for numbers to be considered monoids.
-Just have the binary function be `*` and the identity value `1`.
-It turns out that that's not the only way for numbers to be monoids.
-Another way is to have the binary function be `+` and the identity value `0`:
+이미 숫자를 모노이드로 볼 수 있는 방법 하나를 조사했습니다.
+이항 함수를 `*`로, 항등원 값을 `1`로 두기만 하면 됩니다.
+실제로 숫자가 모노이드가 되는 유일한 방법은 아닙니다.
+또 다른 방법은 이항 함수를 `+`로, 항등원 값을 `0`으로 두는 것입니다.
 
 ```{.haskell:hs}
 ghci> 0 + 4
@@ -1618,23 +1617,23 @@ ghci> 1 + (3 + 5)
 9
 ```
 
-The monoid laws hold, because if you add 0 to any number, the result is that number.
-And addition is also associative, so we get no problems there.
-So now that there are two equally valid ways for numbers to be monoids, which way do choose?
-Well, we don't have to.
-Remember, when there are several ways for some type to be an instance of the same type class, we can wrap that type in a `newtype` and then make the new type an instance of the type class in a different way.
-We can have our cake and eat it too.
+어떤 숫자에 0을 더해도 그 숫자가 결과가 되므로 모노이드 법칙이 성립합니다.
+덧셈도 결합법칙을 만족하므로 문제가 없습니다.
+이제 숫자가 모노이드가 될 수 있는 동등하게 타당한 방법이 두 가지인데 어느 쪽을 선택할까요?
+선택할 필요가 없습니다.
+어떤 타입이 같은 타입 클래스의 인스턴스가 될 수 있는 방법이 여럿이라면 그 타입을 `newtype`로 감싼 후 새 타입을 다른 방식으로 타입 클래스의 인스턴스로 만들 수 있다는 점을 기억하세요.
+두 가지를 모두 누릴 수 있습니다.
 
-The `Data.Monoid` module exports two types for this, namely `Product` and `Sum`.
-`Product` is defined like this:
+`Data.Monoid` 모듈은 이를 위한 두 타입인 `Product`와 `Sum`을 내보냅니다.
+`Product`는 다음과 같이 정의됩니다.
 
 ```{.haskell:hs}
 newtype Product a =  Product { getProduct :: a }
     deriving (Eq, Ord, Read, Show, Bounded)
 ```
 
-Simple, just a `newtype` wrapper with one type parameter along with some derived instances.
-Its instance for `Monoid` goes a little something like this:
+간단합니다. 타입 매개변수 하나와 몇 가지 유도된 인스턴스가 있는 `newtype` 래퍼입니다.
+`Monoid` 인스턴스는 대략 다음과 같습니다.
 
 ```{.haskell:hs}
 instance Num a => Monoid (Product a) where
@@ -1642,11 +1641,11 @@ instance Num a => Monoid (Product a) where
     Product x <> Product y = Product (x * y)
 ```
 
-`mempty` is just `1` wrapped in a `Product` constructor.
-`<>` pattern matches on the `Product` constructor, multiplies the two numbers and then wraps the resulting number back.
-As you can see, there's a `Num a` class constraint.
-So this means that `Product a` is an instance of `Monoid` for all `a`'s that are already an instance of `Num`.
-To use `Product a` as a monoid, we have to do some `newtype` wrapping and unwrapping:
+`mempty`는 그냥 `Product` 생성자로 감싼 `1`입니다.
+`<>`는 `Product` 생성자에 패턴 매칭하고 두 숫자를 곱한 뒤 결과 숫자를 다시 감쌉니다.
+보다시피 `Num a` 클래스 제약이 있습니다.
+따라서 `Product a`는 이미 `Num`의 인스턴스인 모든 `a`에 대해 `Monoid`의 인스턴스입니다.
+`Product a`를 모노이드로 쓰려면 `newtype`로 감싸고 풀어야 합니다.
 
 ```{.haskell:hs}
 ghci> getProduct $ Product 3 <> Product 9
@@ -1659,11 +1658,11 @@ ghci> getProduct . mconcat . map Product $ [3,4,2]
 24
 ```
 
-This is nice as a showcase of the `Monoid` type class, but no one in their right mind would use this way of multiplying numbers instead of just writing `3 * 9` and `3 * 1`.
-But a bit later, we'll see how these `Monoid` instances that may seem trivial at this time can come in handy.
+`Monoid` 타입 클래스를 보여 주는 예로는 좋지만 제정신인 사람이 그냥 `3 * 9`와 `3 * 1`이라고 쓰는 대신 이러한 방식으로 숫자를 곱하지는 않을 것입니다.
+하지만 조금 뒤에 지금은 사소해 보이는 이러한 `Monoid` 인스턴스가 어떻게 도움이 되는지 보게 될 것입니다.
 
-`Sum` is defined like `Product` and the instance is similar as well.
-We use it in the same way:
+`Sum`은 `Product`와 비슷하게 정의되고 인스턴스도 비슷합니다.
+같은 방식으로 사용합니다.
 
 ```{.haskell:hs}
 ghci> getSum $ Sum 2 <> Sum 9
@@ -1674,21 +1673,21 @@ ghci> getSum . mconcat . map Sum $ [1,2,3]
 6
 ```
 
-### `Any` and `All` 
+### `Any`와 `All` 
 
-Another type which can act like a monoid in two distinct but equally valid ways is `Bool`.
-The first way is to have the *or* function `||` act as the binary function along with `False` as the identity value.
-The way *or* works in logic is that if any of its two parameters is `True`, it returns `True`, otherwise it returns `False`.
-So if we use `False` as the identity value, it will return `False` when *or*-ed with `False` and `True` when *or*-ed with `True`.
-The `newtype` constructor `Any` is an instance of `Monoid` in this fashion.
-It's defined like this:
+서로 다르지만 동등하게 타당한 두 방법으로 모노이드처럼 동작할 수 있는 또 다른 타입은 `Bool`입니다.
+첫 번째 방법은 *or* 함수 `||`를 항등원 값 `False`와 함께 이항 함수 역할을 하게 하는 것입니다.
+논리에서 *or*의 동작 방식은 두 매개변수 중 하나라도 `True`이면 `True`를 반환하고 그렇지 않으면 `False`를 반환하는 것입니다.
+따라서 `False`를 항등원으로 사용하면 `False`와 *or* 연산했을 때 `False`를 반환하고 `True`와 *or* 연산하면 `True`를 반환합니다.
+`newtype` 생성자 `Any`는 이런 방식으로 `Monoid`의 인스턴스입니다.
+다음과 같이 정의됩니다.
 
 ```{.haskell:hs}
 newtype Any = Any { getAny :: Bool }
     deriving (Eq, Ord, Read, Show, Bounded)
 ```
 
-Its instance goes like so:
+인스턴스는 다음과 같습니다.
 
 ```{.haskell:hs}
 instance Monoid Any where
@@ -1696,8 +1695,8 @@ instance Monoid Any where
         Any x <> Any y = Any (x || y)
 ```
 
-The reason it's called `Any` is because `x <> y` will be `True` if *any* one of those two is `True`.
-Even if three or more `Any` wrapped `Bool`s are `<>`ed together, the result will hold `True` if any of them are `True`:
+`Any`라고 불리는 이유는 두 값 중 *어느 하나*라도 `True`이면 `x <> y`가 `True`가 되기 때문입니다.
+`Any`로 감싼 `Bool`을 세 개 이상 서로 `<>`해도 어느 하나라도 `True`이면 결과가 `True`를 담게 됩니다.
 
 ```{.haskell:hs}
 ghci> getAny $ Any True <> Any False
@@ -1710,16 +1709,16 @@ ghci> getAny $ mempty <> mempty
 False
 ```
 
-The other way for `Bool` to be an instance of `Monoid` is to kind of do the opposite: have `&&` be the binary function and then make `True` the identity value.
-Logical *and* will return `True` only if both of its parameters are `True`.
-This is the `newtype` declaration, nothing fancy:
+`Bool`이 `Monoid`의 인스턴스가 되는 또 다른 방식은 반대에 가까운 것입니다. `&&`를 이항 함수로 하고 `True`를 항등원 값으로 만듭니다.
+논리적 *and*는 두 매개변수 모두 `True`일 경우에만 `True`를 반환합니다.
+다음은 `newtype` 선언으로, 특별한 것은 없습니다.
 
 ```{.haskell:hs}
 newtype All = All { getAll :: Bool }
         deriving (Eq, Ord, Read, Show, Bounded)
 ```
 
-And this is the instance:
+그리고 이것은 인스턴스입니다.
 
 ```{.haskell:hs}
 instance Monoid All where
@@ -1727,7 +1726,7 @@ instance Monoid All where
         All x <> All y = All (x && y)
 ```
 
-When we `<>` values of the `All` type, the result will be `True` only if *all* the values used in the `<>` operations are `True`:
+`All` 타입 값들을 `<>`하면 `<>` 연산에 사용된 *모든* 값이 `True`일 경우에만 결과가 `True`입니다.
 
 ```{.haskell:hs}
 ghci> getAll $ mempty <> All True
@@ -1740,13 +1739,13 @@ ghci> getAll . mconcat . map All $ [True, True, False]
 False
 ```
 
-Just like with multiplication and addition, we usually explicitly state the binary functions instead of wrapping them in `newtype`s and then using `<>` and `mempty`.
-`mconcat` seems useful for `Any` and `All`, but usually it's easier to use the `or` and `and` functions, which take lists of `Bool`s and return `True` if any of them are `True` or if all of them are `True`, respectively.
+곱셈과 덧셈처럼 우리는 보통 `newtype`로 감싼 다음 `<>`와 `mempty`를 사용하는 대신 이항 함수를 명시합니다.
+`mconcat`가 `Any`와 `All`에 유용해 보이지만 대체로 `or`과 `and` 함수를 사용하는 편이 더 쉽습니다. 이들은 `Bool`의 리스트를 받아 어느 하나라도 `True`이거나 모든 값이 `True`일 때 각각 `True`를 반환합니다.
 
-### The `Ordering` monoid 
+### `Ordering` 모노이드 
 
-Hey, remember the `Ordering` type?
-It's used as the result when comparing things and it can have three values: `LT`, `EQ` and `GT`, which stand for *less than*, *equal* and *greater than* respectively:
+`Ordering` 타입을 기억하나요?
+어떤 것을 비교할 때 결과로 사용되며 각각 *작음*, *같음*, *큼*을 뜻하는 세 값 `LT`, `EQ`, `GT`을 가질 수 있습니다.
 
 ```{.haskell:hs}
 ghci> 1 `compare` 2
@@ -1757,8 +1756,8 @@ ghci> 3 `compare` 2
 GT
 ```
 
-With lists, numbers and boolean values, finding monoids was just a matter of looking at already existing commonly used functions and seeing if they exhibit some sort of monoid behavior.
-With `Ordering`, we have to look a bit harder to recognize a monoid, but it turns out that its `Monoid` instance is just as intuitive as the ones we've met so far and also quite useful:
+리스트, 숫자, 불리언 값에서 모노이드를 찾는 일은 이미 존재하는 흔히 쓰는 함수를 보며 모노이드 같은 동작을 나타내는지 확인하는 것이었습니다.
+`Ordering`에서는 모노이드를 알아보기 위해 조금 더 깊이 살펴봐야 하지만 결과적으로 `Monoid` 인스턴스는 지금까지 만난 것만큼 직관적이고 유용하기도 합니다.
 
 ```{.haskell:hs}
 instance Monoid Ordering where
@@ -1770,19 +1769,19 @@ instance Monoid Ordering where
 
 ![did anyone ORDER pizza?!?! I can't BEAR these puns!](assets/images/functors-applicative-functors-and-monoids/bear.png){.right width=330 height=339}
 
-The instance is set up like this: when we `<>` two `Ordering` values, the one on the left is kept, unless the value on the left is `EQ`, in which case the right one is the result.
-The identity is `EQ`.
-At first, this may seem kind of arbitrary, but it actually resembles the way we alphabetically compare words.
-We compare the first two letters and if they differ, we can already decide which word would go first in a dictionary.
-However, if the first two letters are equal, then we move on to comparing the next pair of letters and repeat the process.
+인스턴스는 이렇게 구성됩니다. 두 `Ordering` 값을 `<>`할 때 왼쪽 값이 `EQ`이 아닌 이상 왼쪽 값이 유지되고, 그렇지 않으면 오른쪽 값이 결과가 됩니다.
+항등원은 `EQ`입니다.
+처음엔 자의적으로 보일 수도 있지만 실제로는 단어를 알파벳순으로 비교하는 방법과 비슷합니다.
+두 단어의 첫 글자를 비교해 서로 다르다면 이미 어느 단어가 사전에서 먼저 올지 결정할 수 있습니다.
+그러나 첫 글자가 같다면 다음 글자 쌍의 비교로 넘어가 과정을 반복합니다.
 
-For instance, if we were to alphabetically compare the words `"ox"` and `"on"`, we'd first compare the first two letters of each word, see that they are equal and then move on to comparing the second letter of each word.
-We see that `'x'` is alphabetically greater than `'n'`, and so we know how the words compare.
-To gain some intuition for `EQ` being the identity, we can notice that if we were to cram the same letter in the same position in both words, it wouldn't change their alphabetical ordering.
-`"oix"` is still alphabetically greater than and `"oin"`.
+예를 들어 단어 `"ox"`와 `"on"`을 알파벳순으로 비교한다면 먼저 각 단어의 첫 글자를 비교하고 같음을 확인한 다음 각 단어의 두 번째 글자를 비교합니다.
+`'x'`가 알파벳순으로 `'n'`보다 뒤에 있으므로 단어들의 순서를 알 수 있습니다.
+`EQ`가 항등원인 이유에 대한 직관을 얻으려면 양쪽 단어의 같은 위치에 같은 글자를 끼워 넣어도 알파벳순이 바뀌지 않는다는 점을 알아차리면 됩니다.
+`"oix"`는 여전히 `"oin"`보다 알파벳순으로 뒤에 있습니다.
 
-It's important to note that in the `Monoid` instance for `Ordering`, `x <> y` doesn't equal `y <> x`.
-Because the first parameter is kept unless it's `EQ`, `LT <> GT` will result in `LT`, whereas `GT <> LT` will result in `GT`:
+`Ordering`의 `Monoid` 인스턴스에서 `x <> y`가 `y <> x`와 같지 않음을 유의하는 것이 중요합니다.
+첫 매개변수가 `EQ`가 아닌 이상 유지되므로 `LT <> GT`의 결과는 `LT`이고 `GT <> LT`의 결과는 `GT`입니다.
 
 ```{.haskell:hs}
 ghci> LT <> GT
@@ -1795,10 +1794,10 @@ ghci> mempty <> GT
 GT
 ```
 
-OK, so how is this monoid useful?
-Let's say you were writing a function that takes two strings, compares their lengths, and returns an `Ordering`.
-But if the strings are of the same length, then instead of returning `EQ` right away, we want to compare them alphabetically.
-One way to write this would be like so:
+좋습니다. 그래서 이 모노이드가 어떻게 유용할까요?
+문자열 두 개를 받아 길이를 비교한 뒤 `Ordering`을 반환하는 함수를 작성한다고 합시다.
+다만 문자열 길이가 같다면 즉시 `EQ`를 반환하는 대신 알파벳순으로 비교하고 싶습니다.
+한 가지 작성 방법은 다음과 같습니다.
 
 ```{.haskell:hs}
 lengthCompare :: String -> String -> Ordering
@@ -1807,9 +1806,9 @@ lengthCompare x y = let a = length x `compare` length y
                     in  if a == EQ then b else a
 ```
 
-We name the result of comparing the lengths `a` and the result of the alphabetical comparison `b` and then if it turns out that the lengths were equal, we return their alphabetical ordering.
+길이 비교 결과를 `a`, 알파벳 비교 결과를 `b`라고 이름 붙인 뒤 길이가 같다면 알파벳순 비교 결과를 반환합니다.
 
-But by employing our understanding of how `Ordering` is a monoid, we can rewrite this function in a much simpler manner:
+그러나 `Ordering`이 어떻게 모노이드가 되는지에 대한 이해를 활용하면 이 함수를 훨씬 간단하게 다시 쓸 수 있습니다.
 
 ```{.haskell:hs}
 lengthCompare :: String -> String -> Ordering
@@ -1817,7 +1816,7 @@ lengthCompare x y = (length x `compare` length y) <>
                     (x `compare` y)
 ```
 
-We can try this out:
+이를 시험해 볼 수 있습니다.
 
 ```{.haskell:hs}
 ghci> lengthCompare "zen" "ants"
@@ -1826,9 +1825,9 @@ ghci> lengthCompare "zen" "ant"
 GT
 ```
 
-Remember, when we use `<>`, its left parameter is always kept unless it's `EQ`, in which case the right one is kept.
-That's why we put the comparison that we consider to be the first, more important criterion as the first parameter.
-If we wanted to expand this function to also compare for the number of vowels and set this to be the second most important criterion for comparison, we'd just modify it like this:
+`<>`를 사용하면 왼쪽 매개변수가 `EQ`가 아닌 한 항상 유지되며, 그렇지 않으면 오른쪽 것이 유지됨을 기억하세요.
+그래서 첫 번째이자 더 중요한 기준이라고 여기는 비교를 첫 매개변수로 넣습니다.
+이 함수에 모음 개수 비교를 추가하여 두 번째로 중요한 비교 기준으로 삼고 싶다면 다음과 같이 수정하면 됩니다.
 
 ```{.haskell:hs}
 lengthCompare :: String -> String -> Ordering
@@ -1838,7 +1837,7 @@ lengthCompare x y = (length x `compare` length y) <>
     where vowels = length . filter (`elem` "aeiou")
 ```
 
-We made a helper function, which takes a string and tells us how many vowels it has by first filtering it only for letters that are in the string `"aeiou"` and then applying `length` to that.
+문자열을 받아 먼저 `"aeiou"` 문자열에 있는 글자만 남도록 필터링한 뒤 `length`를 적용하여 모음이 몇 개 있는지 알려 주는 보조 함수를 만들었습니다.
 
 ```{.haskell:hs}
 ghci> lengthCompare "zen" "anna"
@@ -1849,20 +1848,20 @@ ghci> lengthCompare "zen" "ann"
 GT
 ```
 
-Very cool.
-Here, we see how in the first example the lengths are found to be different and so `LT` is returned, because the length of `"zen"` is less than the length of `"anna"`.
-In the second example, the lengths are the same, but the second string has more vowels, so `LT` is returned again.
-In the third example, they both have the same length and the same number of vowels, so they're compared alphabetically and `"zen"` wins.
+아주 멋집니다.
+첫 예에서는 길이가 다르므로 `"zen"`의 길이가 `"anna"`의 길이보다 작아 `LT`가 반환됩니다.
+두 번째 예에서는 길이가 같지만 두 번째 문자열의 모음이 더 많으므로 다시 `LT`가 반환됩니다.
+세 번째 예에서는 길이와 모음 개수가 모두 같으므로 알파벳순으로 비교하고 `"zen"`이 이깁니다.
 
-The `Ordering` monoid is very cool because it allows us to easily compare things by many different criteria and put those criteria in an order themselves, ranging from the most important to the least.
+`Ordering` 모노이드는 여러 다른 기준으로 사물을 쉽게 비교하고 그 기준 자체에 가장 중요한 것부터 가장 덜 중요한 것까지 순서를 부여할 수 있게 해 주므로 매우 멋집니다.
 
-### `Maybe` the monoid 
+### 모노이드 `Maybe` 
 
-Let's take a look at the various ways that `Maybe a` can be made an instance of `Monoid` and what those instances are useful for.
+`Maybe a`를 `Monoid`의 인스턴스로 만들 수 있는 다양한 방식과 그 인스턴스들의 쓰임새를 살펴봅시다.
 
-One way is to treat `Maybe a` as a monoid only if its type parameter `a` is a monoid as well and then implement `<>` in such a way that it uses the `<>` operation of the values that are wrapped with `Just`.
-We use `Nothing` as the identity, and so if one of the two values that we're `<>`ing is `Nothing`, we keep the other value.
-Here's the instance declaration:
+한 가지 방법은 `Maybe a`의 타입 매개변수 `a` 역시 모노이드일 경우에만 모노이드로 취급하고 `Just`로 감싼 값들의 `<>` 연산을 사용하도록 `<>`를 구현하는 것입니다.
+`Nothing`을 항등원으로 사용하므로 `<>`하는 값 둘 중 하나가 `Nothing`이면 다른 값을 유지합니다.
+인스턴스 선언은 다음과 같습니다.
 
 ```{.haskell:hs}
 instance Monoid a => Monoid (Maybe a) where
@@ -1872,11 +1871,11 @@ instance Monoid a => Monoid (Maybe a) where
     Just m1 <> Just m2 = Just (m1 <> m2)
 ```
 
-Notice the class constraint.
-It says that `Maybe a` is an instance of `Monoid` only if `a` is an instance of `Monoid`.
-If we `<>` something with a `Nothing`, the result is that something.
-If we `<>` two `Just` values, the contents of the `Just`s get `<>`ed and then wrapped back in a `Just`.
-We can do this because the class constraint ensures that the type of what's inside the `Just` is an instance of `Monoid`.
+클래스 제약에 주목하세요.
+`a`가 `Monoid`의 인스턴스일 때에만 `Maybe a`가 `Monoid`의 인스턴스라고 말합니다.
+무언가를 `Nothing`과 `<>`하면 결과는 그 무언가입니다.
+두 `Just` 값을 `<>`하면 `Just` 내부의 값들이 `<>`된 뒤 다시 `Just`로 감싸집니다.
+클래스 제약이 `Just` 내부 값의 타입이 `Monoid`의 인스턴스임을 보장하므로 이렇게 할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> Nothing <> Just "andy"
@@ -1887,22 +1886,22 @@ ghci> Just (Sum 3) <> Just (Sum 4)
 Just (Sum {getSum = 7})
 ```
 
-This comes in use when you're dealing with monoids as results of computations that may have failed.
-Because of this instance, we don't have to check if the computations have failed by seeing if they're a `Nothing` or `Just` value; we can just continue to treat them as normal monoids.
+실패했을 수 있는 계산의 결과로 모노이드를 다룰 때 유용합니다.
+이 인스턴스 덕분에 계산이 실패했는지 `Nothing` 또는 `Just` 값인지 검사할 필요 없이 일반 모노이드로 계속 취급하면 됩니다.
 
-But what if the type of the contents of the `Maybe` aren't an instance of `Monoid`?
-Notice that in the previous instance declaration, the only case where we have to rely on the contents being monoids is when both parameters of `<>` are `Just` values.
-But if we don't know if the contents are monoids, we can't use `<>` between them, so what are we to do?
-Well, one thing we can do is to just discard the second value and keep the first one.
-For this, the `First a` type exists and this is its definition:
+그렇지만 `Maybe`의 내용물 타입이 `Monoid`의 인스턴스가 아니라면 어떨까요?
+앞 인스턴스 선언에서 내용물이 모노이드라는 점에 의존해야 하는 유일한 경우는 `<>`의 두 매개변수 모두 `Just` 값일 때임을 주목하세요.
+하지만 내용물이 모노이드인지 모르면 둘 사이에 `<>`를 사용할 수 없으니 어떻게 해야 할까요?
+한 가지 방법은 두 번째 값을 그냥 버리고 첫 번째 값을 유지하는 것입니다.
+이를 위해 `First a` 타입이 있으며 정의는 다음과 같습니다.
 
 ```{.haskell:hs}
 newtype First a = First { getFirst :: Maybe a }
     deriving (Eq, Ord, Read, Show)
 ```
 
-We take a `Maybe a` and we wrap it with a `newtype`.
-The `Monoid` instance is as follows:
+`Maybe a`를 받아 `newtype`로 감쌉니다.
+`Monoid` 인스턴스는 다음과 같습니다.
 
 ```{.haskell:hs}
 instance Monoid (First a) where
@@ -1911,10 +1910,10 @@ instance Monoid (First a) where
     First Nothing <> x = x
 ```
 
-Just like we said.
-`mempty` is just a `Nothing` wrapped with the `newtype` constructor `First`.
-If `<>`'s first parameter is a `Just` value, we ignore the second one.
-If the first one is a `Nothing`, then we present the second parameter as a result, regardless of whether it's a `Just` or a `Nothing`:
+말한 그대로입니다.
+`mempty`는 `newtype` 생성자 `First`로 감싼 `Nothing`일 뿐입니다.
+`<>`의 첫 매개변수가 `Just` 값이면 두 번째 것은 무시합니다.
+첫 번째 것이 `Nothing`이면 두 번째 매개변수가 `Just`인지 `Nothing`인지 관계없이 결과로 제시합니다.
 
 ```{.haskell:hs}
 ghci> getFirst $ First (Just 'a') <> First (Just 'b')
@@ -1925,15 +1924,15 @@ ghci> getFirst $ First (Just 'a') <> First Nothing
 Just 'a'
 ```
 
-`First` is useful when we have a bunch of `Maybe` values and we just want to know if any of them is a `Just`.
-The `mconcat` function comes in handy:
+여러 `Maybe` 값이 있고 그중 `Just`인 것이 있는지만 알고 싶을 때 `First`가 유용합니다.
+`mconcat` 함수가 도움이 됩니다.
 
 ```{.haskell:hs}
 ghci> getFirst . mconcat . map First $ [Nothing, Just 9, Just 10]
 Just 9
 ```
 
-If we want a monoid on `Maybe a` such that the second parameter is kept if both parameters of `<>` are `Just` values, `Data.Monoid` provides a `Last a` type, which works like `First a`, only the last non-`Nothing` value is kept when `<>`ing and using `mconcat`:
+`<>`의 두 매개변수가 모두 `Just` 값이면 두 번째 매개변수를 유지하는 `Maybe a`의 모노이드를 원한다면 `Data.Monoid`는 `Last a` 타입을 제공합니다. `First a`와 비슷하게 동작하지만 `<>`과 `mconcat`를 사용할 때 마지막으로 등장하는 `Nothing`이 아닌 값이 유지됩니다.
 
 ```{.haskell:hs}
 ghci> getLast . mconcat . map Last $ [Nothing, Just 9, Just 10]
@@ -1942,27 +1941,27 @@ ghci> getLast $ Last (Just "one") <> Last (Just "two")
 Just "two"
 ```
 
-### Using monoids to fold data structures 
+### 모노이드로 데이터 구조 폴드하기 
 
-One of the more interesting ways to put monoids to work is to make them help us define folds over various data structures.
-So far, we've only done folds over lists, but lists aren't the only data structure that can be folded over.
-We can define folds over almost any data structure.
-Trees especially lend themselves well to folding.
+모노이드를 활용하는 더 흥미로운 방법 중 하나는 다양한 데이터 구조에 대한 폴드 정의에 도움을 받는 것입니다.
+지금까지 리스트에 대해서만 폴드했지만 폴드 가능한 데이터 구조는 리스트만이 아닙니다.
+거의 모든 데이터 구조에 폴드를 정의할 수 있습니다.
+특히 트리는 폴드에 아주 적합합니다.
 
-Because there are so many data structures that work nicely with folds, the `Foldable`{.label .class} type class was introduced.
-Much like `Functor` is for things that can be mapped over, `Foldable` is for things that can be folded up!
-It can be found in `Data.Foldable` and because it exports functions whose names clash with the ones from the `Prelude`, it's best imported qualified (and served with basil):
+폴드와 잘 어울리는 데이터 구조가 매우 많으므로 `Foldable`{.label .class} 타입 클래스가 도입되었습니다.
+`Functor`가 매핑 가능한 것들을 위한 것과 비슷하게 `Foldable`는 폴드 가능한 것들을 위한 것입니다!
+`Data.Foldable`에서 찾을 수 있고 `Prelude`의 함수들과 이름이 충돌하는 함수들을 내보내므로 한정 임포트하는 것이 가장 좋습니다(그리고 바질을 곁들여 내세요).
 
 ```{.haskell:hs}
 import qualified Foldable as F
 ```
 
-To save ourselves precious keystrokes, we've chosen to import it qualified as `F`.
-Alright, so what are some of the functions that this type class defines?
-Well, among them are `foldr`, `foldl`, `foldr1` and `foldl1`.
-Huh?
-But we already know these functions, what's so new about this?
-Let's compare the types of `Foldable`'s `foldr` and the `foldr` from the `Prelude` to see how they differ:
+소중한 타이핑을 줄이려고 `F`로 한정 임포트하기로 했습니다.
+좋습니다. 이 타입 클래스가 정의하는 함수에는 어떤 것들이 있을까요?
+그중 `foldr`, `foldl`, `foldr1`, `foldl1`가 있습니다.
+어라?
+이미 아는 함수들인데 뭐가 새롭다는 걸까요?
+`Foldable`의 `foldr`와 `Prelude`의 `foldr` 타입을 비교해 차이를 살펴봅시다.
 
 ```{.haskell:hs}
 ghci> :t foldr
@@ -1971,9 +1970,9 @@ ghci> :t F.foldr
 F.foldr :: (F.Foldable t) => (a -> b -> b) -> b -> t a -> b
 ```
 
-Ah!
-So whereas `foldr` takes a list and folds it up, the `foldr` from `Data.Foldable` accepts any type that can be folded up, not just lists!
-As expected, both `foldr` functions do the same for lists:
+아하!
+`foldr`는 리스트를 받아 폴드하지만 `Data.Foldable`의 `foldr`는 리스트뿐 아니라 폴드 가능한 모든 타입을 받아들입니다!
+예상대로 리스트에는 두 `foldr` 함수가 같은 일을 합니다.
 
 ```{.haskell:hs}
 ghci> foldr (*) 1 [1,2,3]
@@ -1982,8 +1981,8 @@ ghci> F.foldr (*) 1 [1,2,3]
 6
 ```
 
-Okay then, what are some other data structures that support folds?
-Well, there's the `Maybe` we all know and love!
+좋습니다. 폴드를 지원하는 다른 데이터 구조에는 어떤 것이 있을까요?
+우리 모두 알고 좋아하는 `Maybe`가 있습니다!
 
 ```{.haskell:hs}
 ghci> F.foldl (+) 2 (Just 9)
@@ -1992,36 +1991,36 @@ ghci> F.foldr (||) False (Just True)
 True
 ```
 
-But folding over a `Maybe` value isn't terribly interesting, because when it comes to folding, it just acts like a list with one element if it's a `Just` value and as an empty list if it's `Nothing`.
-So let's examine a data structure that's a little more complex then.
+하지만 `Maybe` 값을 폴드하는 것은 매우 흥미롭지는 않습니다. 폴드할 때 `Just` 값이면 원소 하나를 가진 리스트처럼, `Nothing`이면 빈 리스트처럼 동작할 뿐이기 때문입니다.
+그러면 조금 더 복잡한 데이터 구조를 조사해 봅시다.
 
-Remember the tree data structure from the [Making Our Own Types and Typeclasses](making-our-own-types-and-typeclasses.html#recursive-data-structures) chapter?
-We defined it like this:
+[Making Our Own Types and Typeclasses](making-our-own-types-and-typeclasses.html#recursive-data-structures)(직접 타입과 타입 클래스 만들기) 장의 트리 데이터 구조를 기억하나요?
+다음과 같이 정의했습니다.
 
 ```{.haskell:hs}
 data Tree a = Empty | Node a (Tree a) (Tree a) deriving (Show, Read, Eq)
 ```
 
-We said that a tree is either an empty tree that doesn't hold any values or it's a node that holds one value and also two other trees.
-After defining it, we made it an instance of `Functor` and with that we gained the ability to `fmap` functions over it.
-Now, we're going to make it an instance of `Foldable` so that we get the ability to fold it up.
-One way to make a type constructor an instance of `Foldable` is to just directly implement `foldr` for it.
-But another, often much easier way, is to implement the `foldMap` function, which is also a part of the `Foldable` type class.
-The `foldMap` function has the following type:
+트리는 값을 담지 않는 빈 트리이거나 값 하나와 다른 트리 두 개를 담는 노드라고 했습니다.
+정의한 후 `Functor`의 인스턴스로 만들었고 그 덕분에 함수를 `fmap`로 매핑할 수 있게 되었습니다.
+이제 폴드할 수 있도록 `Foldable`의 인스턴스로 만들 것입니다.
+타입 생성자를 `Foldable`의 인스턴스로 만드는 한 방법은 `foldr`를 직접 구현하는 것입니다.
+하지만 또 다른, 흔히 훨씬 쉬운 방법은 `Foldable` 타입 클래스의 일부이기도 한 `foldMap` 함수를 구현하는 것입니다.
+`foldMap` 함수의 타입은 다음과 같습니다.
 
 ```{.haskell:hs}
 foldMap :: (Monoid m, Foldable t) => (a -> m) -> t a -> m
 ```
 
-Its first parameter is a function that takes a value of the type that our foldable structure contains (denoted here with `a`) and returns a monoid value.
-Its second parameter is a foldable structure that contains values of type `a`.
-It maps that function over the foldable structure, thus producing a foldable structure that contains monoid values.
-Then, by doing `<>` between those monoid values, it joins them all into a single monoid value.
-This function may sound kind of odd at the moment, but we'll see that it's very easy to implement.
-What's also cool is that implementing this function is all it takes for our type to be made an instance of `Foldable`.
-So if we just implement `foldMap` for some type, we get `foldr` and `foldl` on that type for free!
+첫 매개변수는 폴드 가능한 구조가 담는 타입(여기서는 `a`로 표시)의 값을 받아 모노이드 값을 반환하는 함수입니다.
+두 번째 매개변수는 `a` 타입의 값들을 담은 폴드 가능한 구조입니다.
+그 함수를 폴드 가능한 구조에 매핑하여 모노이드 값들을 담은 폴드 가능한 구조를 만듭니다.
+그다음 모노이드 값들 사이에 `<>`를 수행해 하나의 모노이드 값으로 결합합니다.
+지금은 조금 이상하게 들릴 수 있지만 아주 쉽게 구현할 수 있음을 보게 될 것입니다.
+또 멋진 점은 이 함수만 구현하면 우리 타입이 `Foldable`의 인스턴스가 된다는 것입니다.
+그래서 어떤 타입에 `foldMap`만 구현하면 그 타입에 대한 `foldr`와 `foldl`를 공짜로 얻습니다!
 
-This is how we make `Tree` an instance of `Foldable`:
+`Tree`을 `Foldable`의 인스턴스로 만드는 방법은 다음과 같습니다.
 
 ```{.haskell:hs}
 instance F.Foldable Tree where
@@ -2033,25 +2032,25 @@ instance F.Foldable Tree where
 
 ![find the visual pun or whatever](assets/images/functors-applicative-functors-and-monoids/accordion.png){.right width=366 height=280}
 
-We think like this: if we are provided with a function that takes an element of our tree and returns a monoid value, how do we reduce our whole tree down to one single monoid value?
-When we were doing `fmap` over our tree, we applied the function that we were mapping to a node and then we recursively mapped the function over the left subtree as well as the right one.
-Here, we're tasked with not only mapping a function, but with also joining up the results into a single monoid value by using `<>`.
-First we consider the case of the empty tree --- a sad and lonely tree that has no values or subtrees.
-It doesn't hold any value that we can give to our monoid-making function, so we just say that if our tree is empty, the monoid value it becomes is `mempty`.
+이렇게 생각합니다. 트리의 원소를 받아 모노이드 값을 반환하는 함수가 주어졌을 때 전체 트리를 하나의 모노이드 값으로 어떻게 축약할까요?
+트리에 `fmap`를 수행했을 때는 매핑할 함수를 노드에 적용하고 왼쪽 서브트리뿐 아니라 오른쪽 서브트리에도 재귀적으로 매핑했습니다.
+여기서는 함수를 매핑할 뿐 아니라 `<>`를 사용해 결과들을 하나의 모노이드 값으로 결합하는 일을 해야 합니다.
+먼저 빈 트리의 경우를 고려합니다. 값이나 서브트리가 없는 슬프고 외로운 트리입니다.
+모노이드를 만드는 함수에 줄 값이 없으므로 트리가 비어 있으면 그것이 되는 모노이드 값은 `mempty`라고 명시하기만 하면 됩니다.
 
-The case of a non-empty node is a bit more interesting.
-It contains two subtrees as well as a value.
-In this case, we recursively `foldMap` the same function `f` over the left and the right subtrees.
-Remember, our `foldMap` results in a single monoid value.
-We also apply our function `f` to the value in the node.
-Now we have three monoid values (two from our subtrees and one from applying `f` to the value in the node) and we just have to bang them together into a single value.
-For this purpose we use `<>`, and naturally the left subtree comes first, then the node value and then the right subtree.
+비어 있지 않은 노드의 경우 조금 더 흥미롭습니다.
+값뿐 아니라 서브트리 두 개를 포함합니다.
+이 경우 같은 함수 `f`를 왼쪽과 오른쪽 서브트리에 재귀적으로 `foldMap`합니다.
+우리 `foldMap`는 단일 모노이드 값을 결과로 내놓음을 기억하세요.
+노드의 값에도 함수 `f`를 적용합니다.
+이제 모노이드 값 세 개(서브트리에서 두 개, 노드 값에 `f`를 적용해서 하나)가 있으므로 이를 하나의 값으로 합치면 됩니다.
+이를 위해 `<>`를 사용하며 당연히 왼쪽 서브트리가 먼저 오고 그다음 노드 값, 그다음 오른쪽 서브트리가 옵니다.
 
-Notice that we didn't have to provide the function that takes a value and returns a monoid value.
-We receive that function as a parameter to `foldMap` and all we have to decide is where to apply that function and how to join up the resulting monoids from it.
+값을 받아 모노이드 값을 반환하는 함수를 제공할 필요가 없었음에 주목하세요.
+우리는 그 함수를 `foldMap`의 매개변수로 받으므로 어디에 적용할지, 결과 모노이드들을 어떻게 합칠지만 정하면 됩니다.
 
-Now that we have a `Foldable` instance for our tree type, we get `foldr` and `foldl` for free!
-Consider this tree:
+이제 트리 타입에 `Foldable` 인스턴스가 있으므로 `foldr`와 `foldl`를 공짜로 얻습니다!
+이 트리를 생각해 보세요.
 
 ```{.haskell:hs}
 testTree = Node 5
@@ -2065,9 +2064,9 @@ testTree = Node 5
             )
 ```
 
-It has `5` at its root and then its left node has `3` with `1` on the left and `6` on the right.
-The root's right node has a `9` and then an `8` to its left and a `10` on the far right side.
-With a `Foldable` instance, we can do all of the folds that we can do on lists:
+루트에는 `5`가 있고 왼쪽 노드에는 `3`이 있으며 그 왼쪽에 `1`, 오른쪽에 `6`이 있습니다.
+루트의 오른쪽 노드에는 `9`가 있고 그 왼쪽에는 `8`, 맨 오른쪽에는 `10`이 있습니다.
+`Foldable` 인스턴스로 리스트에서 수행 가능한 모든 폴드를 수행할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> F.foldl (+) 0 testTree
@@ -2076,35 +2075,34 @@ ghci> F.foldl (*) 1 testTree
 64800
 ```
 
-And also, `foldMap` isn't only useful for making new instances of `Foldable`; it comes in handy for reducing our structure to a single monoid value.
-For instance, if we want to know if any number in our tree is equal to `3`, we can do this:
+또한 `foldMap`는 `Foldable`의 새 인스턴스를 만드는 데만 유용한 것이 아니라 우리의 구조를 단일 모노이드 값으로 축약하는 데도 편리합니다.
+예를 들어 트리의 어느 숫자라도 `3`과 같은지 알고 싶으면 이렇게 할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> getAny $ F.foldMap (\x -> Any $ x == 3) testTree
 True
 ```
 
-Here, `\x -> Any $ x == 3` is a function that takes a number and returns a monoid value, namely a `Bool` wrapped in `Any`.
-`foldMap` applies this function to every element in our tree and then reduces the resulting monoids into a single monoid with `<>`.
-If we do this:
+여기서 `\x -> Any $ x == 3`은 숫자를 받아 모노이드 값, 즉 `Any`로 감싼 `Bool`을 반환하는 함수입니다.
+`foldMap`는 트리의 모든 원소에 이 함수를 적용한 후 `<>`로 결과 모노이드들을 단일 모노이드로 축약합니다.
+다음과 같이 하면요.
 
 ```{.haskell:hs}
 ghci> getAny $ F.foldMap (\x -> Any $ x > 15) testTree
 False
 ```
 
-All of the nodes in our tree would hold the value `Any False` after having the function in the lambda applied to them.
-But to end up `True`, `<>` for `Any` has to have at least one `True` value as a parameter.
-That's why the final result is `False`, which makes sense because no value in our tree is greater than `15`.
+람다의 함수를 적용한 후에는 트리의 모든 노드에 `Any False` 값이 들어 있을 것입니다.
+하지만 최종적으로 `True`가 되려면 `Any`의 `<>`는 적어도 하나의 `True` 값을 매개변수로 받아야 합니다.
+따라서 최종 결과는 `False`이며, 트리에 `15`보다 큰 값이 없으므로 말이 됩니다.
 
-We can also easily turn our tree into a list by doing a `foldMap` with the `\x -> [x]` function.
-By first projecting that function onto our tree, each element becomes a singleton list.
-The `<>` action that takes place between all those singleton list results in a single list that holds all of the elements that are in our tree:
+`\x -> [x]` 함수로 `foldMap`를 수행하여 트리를 쉽게 리스트로 바꿀 수도 있습니다.
+먼저 그 함수를 트리에 사영하면 각 원소는 원소 하나인 리스트가 됩니다.
+그 원소 하나인 모든 리스트 사이에 일어나는 `<>` 연산은 트리의 모든 원소를 담은 단일 리스트를 결과로 냅니다.
 
 ```{.haskell:hs}
 ghci> F.foldMap (\x -> [x]) testTree
 [1,3,6,5,8,9,10]
 ```
-
-What's cool is that all of these trick aren't limited to trees, they work on any instance of `Foldable`.
+이 모든 기법이 트리에만 국한되지 않고 `Foldable`의 어떤 인스턴스에도 동작한다는 점이 멋집니다.
 
