@@ -1,62 +1,62 @@
 ---
 chapter: 11
-title: "Functors, Applicative Functors and Monoids"
+title: "펑터, 애플리케이티브 펑터와 모노이드"
 ---
 
-Haskell's combination of purity, higher order functions, parameterized algebraic data types, and typeclasses allows us to implement polymorphism on a much higher level than possible in other languages.
-We don't have to think about types belonging to a big hierarchy of types.
-Instead, we think about what the types can act like and then connect them with the appropriate typeclasses.
-An `Int` can act like a lot of things.
-It can act like an equatable thing, like an ordered thing, like an enumerable thing, etc.
+하스켈은 순수성, 고차 함수, 매개변수화된 대수적 데이터 타입, 타입 클래스의 조합으로 다른 언어에서 가능한 것보다 훨씬 높은 수준의 다형성을 구현할 수 있습니다.
+타입이 거대한 타입 계층 구조에 속한다고 생각할 필요가 없습니다.
+대신 타입이 어떤 역할을 할 수 있는지 생각하고 적절한 타입 클래스와 연결합니다.
+`Int`는 다양한 역할을 할 수 있습니다.
+동등성을 비교할 수 있는 것, 순서를 정할 수 있는 것, 열거할 수 있는 것 등으로 동작합니다.
 
-Typeclasses are open, which means that we can define our own data type, think about what it can act like and connect it with the typeclasses that define its behaviors.
-Because of that and because of Haskell's great type system that allows us to know a lot about a function just by knowing its type declaration, we can define typeclasses that define behavior that's very general and abstract.
-We've met typeclasses that define operations for seeing if two things are equal or comparing two things by some ordering.
-Those are very abstract and elegant behaviors, but we just don't think of them as anything very special because we've been dealing with them for most of our lives.
-We recently met functors, which are basically things that can be mapped over.
-That's an example of a useful and yet still pretty abstract property that typeclasses can describe.
-In this chapter, we'll take a closer look at functors, along with slightly stronger and more useful versions of functors called applicative functors.
-We'll also take a look at monoids, which are sort of like socks.
+타입 클래스는 열려 있습니다. 즉 직접 데이터 타입을 정의하고 어떤 역할을 할 수 있을지 생각한 뒤 그 동작을 정의하는 타입 클래스와 연결할 수 있습니다.
+그 덕분에, 그리고 타입 선언만으로 함수에 대해 많은 것을 알 수 있게 해 주는 하스켈의 훌륭한 타입 시스템 덕분에 매우 일반적이고 추상적인 동작을 정의하는 타입 클래스를 정의할 수 있습니다.
+두 값이 같은지 검사하거나 어떤 순서 관계로 두 값을 비교하는 연산을 정의하는 타입 클래스를 만났습니다.
+매우 추상적이고 우아한 동작이지만 평생 대부분의 시간 그런 것을 다뤄 왔기 때문에 별로 특별하다고 생각하지는 않습니다.
+최근에는 기본적으로 매핑이 가능한 것들인 펑터를 만났습니다.
+타입 클래스가 설명할 수 있는 유용하면서도 상당히 추상적인 성질의 예입니다.
+이 장에서는 펑터를 좀 더 자세히 살펴보고 애플리케이티브 펑터라는 조금 더 강력하고 유용한 버전의 펑터도 알아봅니다.
+또한 양말과 약간 비슷한 모노이드도 살펴보겠습니다.
 
-## Functors redux {#functors-redux}
+## 펑터 다시 보기 {#functors-redux}
 
 ![frogs dont even need money](assets/images/functors-applicative-functors-and-monoids/frogtor.png){.right width=369 height=243}
 
-We've already talked about functors in [their own little section](making-our-own-types-and-typeclasses.html#the-functor-typeclass).
-If you haven't read it yet, you should probably give it a glance right now, or maybe later when you have more time.
-Or you can just pretend you read it.
+이미 [their own little section](making-our-own-types-and-typeclasses.html#the-functor-typeclass)에서 펑터를 이야기했습니다.
+아직 읽지 않았다면 지금 또는 시간이 더 있을 때 훑어보는 것이 좋을 것입니다.
+아니면 그냥 읽은 척해도 됩니다.
 
-Still, here's a quick refresher: Functors are things that can be mapped over, like lists, `Maybe`s, trees, and such.
-In Haskell, they're described by the typeclass `Functor`, which has only one typeclass method, namely `fmap`, which has a type of `fmap :: (a -> b) -> f a -> f b`.
-It says: give me a function that takes an `a` and returns a `b` and a box with an `a` (or several of them) inside it and I'll give you a box with a `b` (or several of them) inside it.
-It kind of applies the function to the element inside the box.
+그래도 간단히 복습해 봅시다. 펑터는 리스트, `Maybe`, 트리 등 매핑을 적용할 수 있는 것들입니다.
+하스켈에서는 타입 클래스 `Functor`로 기술하며, 타입 클래스 메서드는 `fmap` 하나뿐이고 타입은 `fmap :: (a -> b) -> f a -> f b`입니다.
+즉 `a`를 받아 `b`를 반환하는 함수와 `a` 하나(또는 여러 개)가 들어 있는 상자를 주면 `b` 하나(또는 여러 개)가 든 상자를 주겠다는 뜻입니다.
+말하자면 상자 안의 원소에 함수를 적용합니다.
 
 ::: {.hintbox}
-**A word of advice.**
-Many times the box analogy is used to help you get some intuition for how functors work, and later, we'll probably use the same analogy for applicative functors and monads.
-It's an okay analogy that helps people understand functors at first, just don't take it too literally, because for some functors the box analogy has to be stretched really thin to still hold some truth.
-A more correct term for what a functor is would be *computational context*.
-The context might be that the computation can have a value or it might have failed (`Maybe` and `Either a`) or that there might be more values (lists), stuff like that.
+**조언 한마디.**
+펑터의 동작을 직관적으로 이해하는 데 상자 비유를 사용할 때가 많고 나중에는 애플리케이티브 펑터와 모나드에도 같은 비유를 사용할 것입니다.
+처음 펑터를 이해하는 데 도움이 되는 괜찮은 비유지만 너무 문자 그대로 받아들이지는 마세요. 일부 펑터에 대해서는 상자 비유를 무리하게 확장해야 겨우 적용되기 때문입니다.
+펑터가 무엇인지 나타내는 더 정확한 용어는 *계산 문맥(computational context)*입니다.
+문맥은 계산의 값이 있을 수도 있고 계산에 실패했을 수도 있다거나(`Maybe`와 `Either a`), 값이 여러 개일 수도 있다거나(리스트) 하는 것들입니다.
 :::
 
-If we want to make a type constructor an instance of `Functor`, it has to have a kind of `* -> *`, which means that it has to take exactly one concrete type as a type parameter.
-For example, `Maybe` can be made an instance because it takes one type parameter to produce a concrete type, like `Maybe Int` or `Maybe String`.
-If a type constructor takes two parameters, like `Either`, we have to partially apply the type constructor until it only takes one type parameter.
-So we can't write `instance Functor Either where`, but we can write `instance Functor (Either a) where` and then if we imagine that `fmap` is only for `Either a`, it would have a type declaration of `fmap :: (b -> c) -> Either a b -> Either a c`.
-As you can see, the `Either a` part is fixed, because `Either a` takes only one type parameter, whereas just `Either` takes two so `fmap :: (b -> c) -> Either b -> Either c` wouldn't really make sense.
+타입 생성자를 `Functor`의 인스턴스로 만들려면 카인드가 `* -> *`이어야 합니다. 즉 정확히 하나의 구체적 타입을 타입 매개변수로 받아야 합니다.
+예를 들어 `Maybe`는 타입 매개변수 하나를 받아 `Maybe Int`나 `Maybe String` 같은 구체적 타입을 생성하므로 인스턴스로 만들 수 있습니다.
+`Either`처럼 타입 생성자가 매개변수 두 개를 받는다면 타입 매개변수 하나만 받도록 타입 생성자를 부분 적용해야 합니다.
+따라서 `instance Functor Either where`라고 쓸 수 없지만 `instance Functor (Either a) where`라고 쓸 수 있고, `fmap`가 오직 `Either a`에 대해서만 정의된다고 상상하면 타입 선언은 `fmap :: (b -> c) -> Either a b -> Either a c`이 됩니다.
+보시다시피 `Either a` 부분은 고정되어 있습니다. `Either a`은 타입 매개변수를 하나만 받지만 `Either`는 둘을 받으므로 `fmap :: (b -> c) -> Either b -> Either c`는 말이 되지 않기 때문입니다.
 
-We've learned by now how a lot of types (well, type constructors really) are instances of `Functor`, like `[]`, `Maybe`, `Either a` and a `Tree` type that we made on our own.
-We saw how we can map functions over them for great good.
-In this section, we'll take a look at two more instances of functor, namely `IO` and `(->) r`.
+지금까지 `[]`, `Maybe`, `Either a`, 그리고 직접 만들었던 `Tree` 타입 등 많은 타입(정확히는 타입 생성자)이 `Functor`의 인스턴스라는 것을 배웠습니다.
+어떻게 그 위에 함수를 매핑하여 멋지게 활용하는지도 보았습니다.
+이 절에서는 펑터의 두 가지 인스턴스, 즉 `IO`와 `(->) r`를 더 살펴보겠습니다.
 
-If some value has a type of, say, `IO String`, that means that it's an I/O action that, when performed, will go out into the real world and get some string for us, which it will yield as a result.
-We can use `<-` in `do` syntax to bind that result to a name.
-We mentioned that I/O actions are like boxes with little feet that go out and fetch some value from the outside world for us.
-We can inspect what they fetched, but after inspecting, we have to wrap the value back in `IO`.
-By thinking about this box with little feet analogy, we can see how `IO` acts like a functor.
+어떤 값의 타입이 가령 `IO String`이라면 실행했을 때 실제 세계로 나가서 문자열을 얻고 그 문자열을 결과로 내놓는 I/O 액션이라는 뜻입니다.
+`do` 문법에서 `<-`를 사용하여 결과를 이름에 바인딩할 수 있습니다.
+I/O 액션은 작은 발이 달려 외부 세계에서 어떤 값을 가져다주는 상자와 비슷하다고 이야기했습니다.
+가져온 것을 검사할 수 있지만 검사한 뒤에는 값을 다시 `IO`로 감싸야 합니다.
+이 작은 발이 달린 상자라는 비유로 생각하면 `IO`가 어떤 방식으로 펑터처럼 동작하는지 알 수 있습니다.
 
-Let's see how `IO` is an instance of `Functor`.
-When we `fmap` a function over an I/O action, we want to get back an I/O action that does the same thing, but has our function applied over its result value.
+`IO`가 어떻게 `Functor`의 인스턴스가 되는지 알아봅시다.
+I/O 액션에 함수를 `fmap`할 때는 원래와 같은 일을 하지만 결과값에는 함수가 적용된 I/O 액션을 돌려받고자 합니다.
 
 ```{.haskell:hs}
 instance Functor IO where
@@ -65,16 +65,16 @@ instance Functor IO where
         return (f result)
 ```
 
-The result of mapping something over an I/O action will be an I/O action, so right off the bat we use `do` syntax to glue two actions and make a new one.
-In the implementation for `fmap`, we make a new I/O action that first performs the original I/O action and calls its result `result`.
-Then, we do `return (f result)`.
-`return` is, as you know, a function that makes an I/O action that doesn't do anything but only presents something as its result.
-The action that a `do` block produces will always have the result value of its last action.
-That's why we use return to make an I/O action that doesn't really do anything, it just presents `f result` as the result of the new I/O action.
+I/O 액션에 무엇인가를 매핑한 결과는 I/O 액션이므로 처음부터 `do` 문법으로 두 액션을 연결하여 새 액션을 만듭니다.
+`fmap` 구현에서는 먼저 원래 I/O 액션을 수행하고 결과를 `result`라고 부르는 새 I/O 액션을 만듭니다.
+그런 다음 `return (f result)`를 실행합니다.
+아시다시피 `return`은 아무 일도 하지 않고 어떤 값을 결과로 내놓기만 하는 I/O 액션을 만드는 함수입니다.
+`do` 블록이 만들어 내는 액션은 항상 마지막 액션의 결과값을 가집니다.
+그래서 return으로 실제로 아무 일도 하지 않고 `f result`를 새 I/O 액션의 결과로 내놓기만 하는 I/O 액션을 만듭니다.
 
-We can play around with it to gain some intuition.
-It's pretty simple really.
-Check out this piece of code:
+직관을 기르기 위해 이것을 가지고 놀아 봅시다.
+실제로 아주 간단합니다.
+이 코드를 보세요.
 
 ```{.haskell:hs}
 main = do line <- getLine
@@ -83,8 +83,8 @@ main = do line <- getLine
           putStrLn $ "Yes, you really said" ++ line' ++ " backwards!"
 ```
 
-The user is prompted for a line and we give it back to the user, only reversed.
-Here's how to rewrite this by using `fmap`:
+사용자에게 한 줄을 입력하게 하고 그것을 역순으로 바꾸어 돌려줍니다.
+`fmap`를 사용하면 이렇게 다시 작성할 수 있습니다.
 
 ```{.haskell:hs}
 main = do line <- fmap reverse getLine
@@ -94,18 +94,18 @@ main = do line <- fmap reverse getLine
 
 ![w00ooOoooOO](assets/images/functors-applicative-functors-and-monoids/alien.png){.left width=262 height=212}
 
-Just like when we `fmap` `reverse` over `Just "blah"` to get `Just "halb"`, we can `fmap` `reverse` over `getLine`.
-`getLine` is an I/O action that has a type of `IO String` and mapping `reverse` over it gives us an I/O action that will go out into the real world and get a line and then apply `reverse` to its result.
-Like we can apply a function to something that's inside a `Maybe` box, we can apply a function to what's inside an `IO` box, only it has to go out into the real world to get something.
-Then when we bind it to a name by using `<-`, the name will reflect the result that already has `reverse` applied to it.
+`Just "blah"`에 `fmap`로 `reverse`를 매핑해 `Just "halb"`를 얻는 것처럼, `getLine`에 `fmap`로 `reverse`를 매핑할 수 있습니다.
+`getLine`은 타입이 `IO String`인 I/O 액션이고 여기에 `reverse`를 매핑하면 실제 세계로 나가 한 줄을 가져온 뒤 그 결과에 `reverse`를 적용하는 I/O 액션을 얻습니다.
+`Maybe` 상자 안에 있는 것에 함수를 적용하듯 `IO` 상자 안에 있는 것에도 함수를 적용할 수 있습니다. 다만 실제 세계로 나가 어떤 것을 가져와야 할 뿐입니다.
+그런 다음 `<-`로 이름에 바인딩하면 그 이름은 이미 `reverse`가 적용된 결과를 나타냅니다.
 
-The I/O action `fmap (++"!") getLine` behaves just like `getLine`, only that its result always has `"!"` appended to it!
+I/O 액션 `fmap (++"!") getLine`은 `getLine`과 똑같이 동작하되 결과에는 항상 `"!"`가 덧붙습니다!
 
-If we look at what `fmap`'s type would be if it were limited to `IO`, it would be `fmap :: (a -> b) -> IO a -> IO b`.
-`fmap` takes a function and an I/O action and returns a new I/O action that's like the old one, except that the function is applied to its contained result.
+`fmap`의 타입을 `IO`로 한정하면 `fmap :: (a -> b) -> IO a -> IO b`이 됩니다.
+`fmap`는 함수와 I/O 액션을 받아 원래 것과 같지만 포함된 결과에 함수가 적용되는 새 I/O 액션을 반환합니다.
 
-If you ever find yourself binding the result of an I/O action to a name, only to apply a function to that and call that something else, consider using `fmap`, because it looks prettier.
-If you want to apply multiple transformations to some data inside a functor, you can declare your own function at the top level, make a lambda function or ideally, use function composition:
+I/O 액션의 결과를 어떤 이름에 바인딩해서 함수를 적용하고 또 다른 이름으로 부르기만 한다면 더 보기 좋은 `fmap` 사용을 고려하세요.
+펑터 내부의 데이터에 여러 변환을 적용하고 싶다면 최상위 수준에서 직접 함수를 선언하거나 람다 함수를 만들거나, 가장 이상적으로는 함수 합성을 사용하세요.
 
 ```{.haskell:hs}
 import Data.Char
@@ -121,22 +121,22 @@ hello there
 E-R-E-H-T- -O-L-L-E-H
 ```
 
-As you probably know, `intersperse '-' . reverse . map toUpper` is a function that takes a string, maps `toUpper` over it, the applies `reverse` to that result and then applies `intersperse '-'` to that result.
-It's like writing `(\xs -> intersperse '-' (reverse (map toUpper xs)))`, only prettier.
+아마 아시겠지만 `intersperse '-' . reverse . map toUpper`은 문자열을 받아 `toUpper`를 매핑하고, 결과에 `reverse`를 적용한 뒤 또 그 결과에 `intersperse '-'`를 적용하는 함수입니다.
+`(\xs -> intersperse '-' (reverse (map toUpper xs)))`라고 쓰는 것과 같지만 더 보기 좋습니다.
 
-Another instance of `Functor` that we've been dealing with all along but didn't know was a `Functor` is `(->) r`.
-You're probably slightly confused now, since what the heck does `(->) r` mean?
-The function type `r -> a` can be rewritten as `(->) r a`, much like we can write `2 + 3` as `(+) 2 3`.
-When we look at it as `(->) r a`, we can see `(->)` in a slightly different light, because we see that it's just a type constructor that takes two type parameters, just like `Either`.
-But remember, we said that a type constructor has to take exactly one type parameter so that it can be made an instance of `Functor`.
-That's why we can't make `(->)` an instance of `Functor`, but if we partially apply it to `(->) r`, it doesn't pose any problems.
-If the syntax allowed for type constructors to be partially applied with sections (like we can partially apply `+` by doing `(2+)`, which is the same as `(+) 2`), you could write `(->) r` as `(r ->)`.
-How are functions functors?
-Well, let's take a look at the implementation, which lies in `Control.Monad.Instances`
+지금까지 계속 다뤄 왔지만 `Functor`인 줄 몰랐던 또 다른 `Functor` 인스턴스는 `(->) r`입니다.
+`(->) r`가 도대체 무엇인지 약간 혼란스러울 것입니다.
+함수 타입 `r -> a`는 `(->) r a`으로 다시 쓸 수 있습니다. `2 + 3`을 `(+) 2 3`로 쓸 수 있는 것과 비슷합니다.
+`(->) r a`으로 보면 `(->)`에 대한 관점이 조금 달라집니다. `Either`처럼 타입 매개변수를 두 개 받는 타입 생성자일 뿐이기 때문입니다.
+그러나 `Functor`의 인스턴스로 만들려면 타입 생성자가 정확히 하나의 타입 매개변수를 받아야 한다고 했음을 기억하세요.
+따라서 `(->)`을 `Functor`의 인스턴스로 만들 수는 없지만 `(->) r`로 부분 적용하면 아무런 문제가 없습니다.
+문법에서 섹션으로 타입 생성자를 부분 적용할 수 있다면(`+`를 `(2+)`로 부분 적용하는 것처럼, 이는 `(+) 2`와 같습니다), `(->) r`를 `(r ->)`으로 쓸 수 있을 것입니다.
+함수가 어떻게 펑터가 될까요?
+`Control.Monad.Instances`에 있는 구현을 살펴봅시다.
 
 ::: {.hintbox}
-We usually mark functions that take anything and return anything as `a -> b`.
-`r -> a` is the same thing, we just used different letters for the type variables.
+보통 무엇이든 받아 무엇이든 반환하는 함수를 `a -> b`로 표시합니다.
+`r -> a`도 같은 뜻이며 타입 변수에 다른 문자를 사용했을 뿐입니다.
 :::
 
 ```{.haskell:hs}
@@ -144,41 +144,41 @@ instance Functor ((->) r) where
     fmap f g = (\x -> f (g x))
 ```
 
-If the syntax allowed for it, it could have been written as
+문법이 허용한다면 다음과 같이 쓸 수도 있었을 것입니다.
 
 ```{.haskell:hs}
 instance Functor (r ->) where
     fmap f g = (\x -> f (g x))
 ```
 
-But it doesn't, so we have to write it in the former fashion.
+하지만 허용하지 않으므로 앞의 방식으로 써야 합니다.
 
-First of all, let's think about `fmap`'s type.
-It's `fmap :: (a -> b) -> f a -> f b`.
-Now what we'll do is mentally replace all the `f`'s, which are the role that our functor instance plays, with `(->) r`'s.
-We'll do that to see how `fmap` should behave for this particular instance.
-We get `fmap :: (a -> b) -> ((->) r a) -> ((->) r b)`.
-Now what we can do is write the `(->) r a` and `(-> r b)` types as infix `r -> a` and `r -> b`, like we normally do with functions.
-What we get now is `fmap :: (a -> b) -> (r -> a) -> (r -> b)`.
+우선 `fmap`의 타입을 생각해 봅시다.
+`fmap :: (a -> b) -> f a -> f b`입니다.
+이제 펑터 인스턴스 역할을 하는 모든 `f`를 머릿속에서 `(->) r`로 바꿔 봅시다.
+이 특정 인스턴스에서 `fmap`가 어떻게 동작해야 하는지 보기 위해서입니다.
+`fmap :: (a -> b) -> ((->) r a) -> ((->) r b)`을 얻습니다.
+이제 `(->) r a`와 `(-> r b)` 타입을 평소 함수에 하듯 중위 표기인 `r -> a`와 `r -> b`로 쓸 수 있습니다.
+이제 `fmap :: (a -> b) -> (r -> a) -> (r -> b)`을 얻습니다.
 
-Hmmm OK.
-Mapping one function over a function has to produce a function, just like mapping a function over a `Maybe` has to produce a `Maybe` and mapping a function over a list has to produce a list.
-What does the type `fmap :: (a -> b) -> (r -> a) -> (r -> b)` for this instance tell us?
-Well, we see that it takes a function from `a` to `b` and a function from `r` to `a` and returns a function from `r` to `b`.
-Does this remind you of anything?
-Yes!
-Function composition!
-We pipe the output of `r -> a` into the input of `a -> b` to get a function `r -> b`, which is exactly what function composition is about.
-If you look at how the instance is defined above, you'll see that it's just function composition.
-Another way to write this instance would be:
+음, 좋습니다.
+`Maybe`에 함수를 매핑하면 `Maybe`를 만들어 내고 리스트에 함수를 매핑하면 리스트를 만들어 내듯, 함수에 함수를 매핑하면 함수가 나와야 합니다.
+이 인스턴스의 타입 `fmap :: (a -> b) -> (r -> a) -> (r -> b)`은 무엇을 알려 줄까요?
+`a`에서 `b`로 가는 함수와 `r`에서 `a`로 가는 함수를 받아 `r`에서 `b`로 가는 함수를 반환한다는 것을 알 수 있습니다.
+무엇이 떠오르나요?
+네!
+함수 합성입니다!
+`r -> a`의 출력을 `a -> b`의 입력으로 연결하여 함수 `r -> b`를 얻는데, 이것이 바로 함수 합성입니다.
+위의 인스턴스 정의를 살펴보면 단순한 함수 합성임을 알 수 있습니다.
+이 인스턴스를 다음과 같이 작성할 수도 있습니다.
 
 ```{.haskell:hs}
 instance Functor ((->) r) where
     fmap = (.)
 ```
 
-This makes the revelation that using `fmap` over functions is just composition sort of obvious.
-Do `:m + Control.Monad.Instances`, since that's where the instance is defined and then try playing with mapping over functions.
+함수에 `fmap`를 사용하는 것이 그냥 합성이라는 놀라운 사실이 꽤 명백해집니다.
+인스턴스가 정의된 곳이므로 `:m + Control.Monad.Instances`를 실행한 후 함수에 매핑을 적용해 봅시다.
 
 ```{.haskell:hs}
 ghci> :t fmap (*3) (+100)
@@ -193,37 +193,37 @@ ghci> fmap (show . (*3)) (*100) 1
 "300"
 ```
 
-We can call `fmap` as an infix function so that the resemblance to `.` is clear.
-In the second input line, we're mapping `(*3)` over `(+100)`, which results in a function that will take an input, call `(+100)` on that and then call `(*3)` on that result.
-We call that function with `1`.
+`fmap`를 중위 함수로 호출하면 `.`과의 유사성이 분명해집니다.
+두 번째 입력 줄에서는 `(+100)`에 `(*3)`을 매핑합니다. 입력을 받아 `(+100)`을 호출한 뒤 그 결과에 `(*3)`을 호출하는 함수가 나옵니다.
+그 함수를 `1`로 호출합니다.
 
-How does the box analogy hold here?
-Well, if you stretch it, it holds.
-When we use `fmap (+3)` over `Just 3`, it's easy to imagine the `Maybe` as a box that has some contents on which we apply the function `(+3)`.
-But what about when we're doing `fmap (*3) (+100)`?
-Well, you can think of the function `(+100)` as a box that contains its eventual result.
-Sort of like how an I/O action can be thought of as a box that will go out into the real world and fetch some result.
-Using `fmap (*3)` on `(+100)` will create another function that acts like `(+100)`, only before producing a result, `(*3)` will be applied to that result.
-Now we can see how `fmap` acts just like `.` for functions.
+상자 비유는 여기서 어떻게 성립할까요?
+좀 확장해서 생각하면 성립합니다.
+`Just 3`에 `fmap (+3)`을 사용하면 `Maybe`를 함수 `(+3)`를 적용할 내용물이 담긴 상자로 상상하기 쉽습니다.
+하지만 `fmap (*3) (+100)`를 할 때는 어떨까요?
+함수 `(+100)`를 결국 얻을 결과가 담긴 상자라고 생각할 수 있습니다.
+I/O 액션을 실제 세계로 나가 어떤 결과를 가져오는 상자로 볼 수 있는 것과 비슷합니다.
+`(+100)`에 `fmap (*3)`을 사용하면 `(+100)`처럼 동작하지만 결과를 내놓기 전에 그 결과에 `(*3)`을 적용하는 또 다른 함수를 만듭니다.
+이제 함수에 대해서는 `fmap`가 `.`과 정확히 같은 역할을 하는 것을 알 수 있습니다.
 
-The fact that `fmap` is function composition when used on functions isn't so terribly useful right now, but at least it's very interesting.
-It also bends our minds a bit and let us see how things that act more like computations than boxes (`IO` and `(->) r`) can be functors.
-The function being mapped over a computation results in the same computation but the result of that computation is modified with the function.
+함수에 `fmap`를 사용하면 함수 합성이라는 사실은 지금 당장은 그렇게 유용하지 않지만 적어도 아주 흥미롭습니다.
+또 사고 방식을 조금 바꿔 상자보다는 계산에 가까운 것들(`IO`와 `(->) r`)도 펑터가 될 수 있음을 보여 줍니다.
+계산에 함수를 매핑하면 동일한 계산을 하되 그 계산의 결과에 함수로 변형을 가합니다.
 
 ![lifting a function is easier than lifting a million pounds](assets/images/functors-applicative-functors-and-monoids/lifter.png){.right width=443 height=450}
 
-Before we go on to the rules that `fmap` should follow, let's think about the type of `fmap` once more.
-Its type is `fmap :: (a -> b) -> f a -> f b`.
-We're missing the class constraint `(Functor f) =>`, but we left it out here for brevity, because we're talking about functors anyway so we know what the `f` stands for.
-When we first learned about [curried functions](higher-order-functions.html#curried-functions), we said that all Haskell functions actually take one parameter.
-A function `a -> b -> c` actually takes just one parameter of type `a` and then returns a function `b -> c`, which takes one parameter and returns a `c`.
-That's how if we call a function with too few parameters (i.e. partially apply it), we get back a function that takes the number of parameters that we left out (if we're thinking about functions as taking several parameters again).
-So `a -> b -> c` can be written as `a -> (b -> c)`, to make the currying more apparent.
+`fmap`가 따라야 할 규칙으로 넘어가기 전에 `fmap`의 타입을 다시 생각해 봅시다.
+타입은 `fmap :: (a -> b) -> f a -> f b`입니다.
+클래스 제약 `(Functor f) =>`가 빠져 있지만 이미 펑터에 대한 이야기이므로 `f`가 무엇을 나타내는지 알고 있기에 간결성을 위해 생략했습니다.
+처음 [curried functions](higher-order-functions.html#curried-functions)(커링된 함수)를 배울 때 하스켈의 모든 함수는 실제로 매개변수를 하나만 받는다고 했습니다.
+함수 `a -> b -> c`는 실제로 `a` 타입 매개변수를 하나만 받은 뒤 `b -> c` 함수를 반환하며, 이 함수는 매개변수를 하나 받고 `c`를 반환합니다.
+그래서 함수에 매개변수를 너무 적게 주어 호출하면(즉 부분 적용하면) 생략한 수만큼의 매개변수를 받는 함수를 돌려받습니다(함수가 여러 매개변수를 받는다고 생각한다면요).
+따라서 `a -> b -> c`는 커링이 더 잘 드러나도록 `a -> (b -> c)`로 쓸 수 있습니다.
 
-In the same vein, if we write `fmap :: (a -> b) -> (f a -> f b)`, we can think of `fmap` not as a function that takes one function and a functor and returns a functor, but as a function that takes a function and returns a new function that's just like the old one, only it takes a functor as a parameter and returns a functor as the result.
-It takes an `a -> b` function and returns a function `f a -> f b`.
-This is called *lifting* a function.
-Let's play around with that idea by using GHCi's `:t` command:
+같은 맥락에서 `fmap :: (a -> b) -> (f a -> f b)`이라고 쓰면 `fmap`를 함수와 펑터를 받아 펑터를 반환하는 함수가 아니라 함수를 받아 이전 함수와 같지만 펑터를 인자로 받아 펑터를 반환하는 새 함수를 만드는 함수로 볼 수 있습니다.
+`a -> b` 함수를 받아 `f a -> f b` 함수를 반환합니다.
+이를 함수의 *리프팅(lifting)*이라고 부릅니다.
+GHCi의 `:t` 명령으로 이 개념을 가지고 놀아 봅시다.
 
 ```{.haskell:hs}
 ghci> :t fmap (*2)
@@ -232,24 +232,24 @@ ghci> :t fmap (replicate 3)
 fmap (replicate 3) :: (Functor f) => f a -> f [a]
 ```
 
-The expression `fmap (*2)` is a function that takes a functor `f` over numbers and returns a functor over numbers.
-That functor can be a list, a `Maybe`, an `Either String`, whatever.
-The expression `fmap (replicate 3)` will take a functor over any type and return a functor over a list of elements of that type.
+표현식 `fmap (*2)`는 숫자에 대한 펑터 `f`를 받아 숫자에 대한 펑터를 반환하는 함수입니다.
+그 펑터는 리스트, `Maybe`, `Either String` 등 무엇이든 될 수 있습니다.
+표현식 `fmap (replicate 3)`는 임의의 타입에 대한 펑터를 받아 그 타입 원소의 리스트에 대한 펑터를 반환합니다.
 
 ::: {.hintbox}
-When we say *a functor over numbers*, you can think of that as *a functor that has numbers in it*.
-The former is a bit fancier and more technically correct, but the latter is usually easier to get.
+*숫자에 대한 펑터*라고 하면 *숫자를 담고 있는 펑터*라고 생각할 수 있습니다.
+앞의 표현이 조금 더 멋지고 기술적으로 정확하지만 뒤의 표현이 대개 이해하기 더 쉽습니다.
 :::
 
-This is even more apparent if we partially apply, say, `fmap (++"!")` and then bind it to a name in GHCi.
+예를 들어 `fmap (++"!")`을 부분 적용한 다음 GHCi에서 이름에 바인딩하면 더욱 분명합니다.
 
-You can think of `fmap` as either a function that takes a function and a functor and then maps that function over the functor, or you can think of it as a function that takes a function and lifts that function so that it operates on functors.
-Both views are correct and in Haskell, equivalent.
+`fmap`는 함수와 펑터를 받아 펑터에 그 함수를 매핑하는 함수로 생각할 수도 있고, 함수를 받아 펑터에 작용하도록 그 함수를 리프팅하는 함수로 생각할 수도 있습니다.
+두 관점 모두 올바르며 하스켈에서는 동등합니다.
 
-The type `fmap (replicate 3) :: (Functor f) => f a -> f [a]` means that the function will work on any functor.
-What exactly it will do depends on which functor we use it on.
-If we use `fmap (replicate 3)` on a list, the list's implementation for `fmap` will be chosen, which is just `map`.
-If we use it on a `Maybe a`, it'll apply `replicate 3` to the value inside the `Just`, or if it's `Nothing`, then it stays `Nothing`.
+타입 `fmap (replicate 3) :: (Functor f) => f a -> f [a]`은 그 함수가 모든 펑터에서 동작한다는 뜻입니다.
+정확히 무엇을 수행하는지는 어떤 펑터에 사용하는지에 따라 달라집니다.
+리스트에 `fmap (replicate 3)`을 사용하면 리스트의 `fmap` 구현인 `map`가 선택됩니다.
+`Maybe a`에 사용하면 `Just` 내부의 값에 `replicate 3`을 적용하거나, `Nothing`이라면 `Nothing` 그대로 남습니다.
 
 ```{.haskell:hs}
 ghci> fmap (replicate 3) [1,2,3,4]
@@ -264,23 +264,23 @@ ghci> fmap (replicate 3) (Left "foo")
 Left "foo"
 ```
 
-Next up, we're going to look at the **functor laws**.
-In order for something to be a functor, it should satisfy some laws.
-All functors are expected to exhibit certain kinds of functor-like properties and behaviors.
-They should reliably behave as things that can be mapped over.
-Calling `fmap` on a functor should just map a function over the functor, nothing more.
-This behavior is described in the functor laws.
-There are two of them that all instances of `Functor` should abide by.
-They aren't enforced by Haskell automatically, so you have to test them out yourself.
+다음으로 **펑터 법칙**을 살펴보겠습니다.
+어떤 것이 펑터이기 위해서는 일정한 법칙을 만족해야 합니다.
+모든 펑터는 펑터다운 특정 성질과 동작을 나타내야 합니다.
+함수를 매핑할 수 있는 것으로서 신뢰할 수 있게 동작해야 합니다.
+펑터에 `fmap`를 호출하면 그 펑터에 함수를 매핑하기만 해야 하며 그 이상은 하지 않아야 합니다.
+이 동작은 펑터 법칙에 기술되어 있습니다.
+`Functor`의 모든 인스턴스가 지켜야 하는 법칙은 두 가지입니다.
+하스켈이 자동으로 강제하지 않으므로 직접 검사해야 합니다.
 
-**The first functor law states that if we map the `id` function over a functor, the functor that we get back should be the same as the original functor.**
-If we write that a bit more formally, it means that `fmap id = id`{.label .law}.
-So essentially, this says that if we do `fmap id` over a functor, it should be the same as just calling `id` on the functor.
-Remember, `id` is the identity function, which just returns its parameter unmodified.
-It can also be written as `\x -> x`.
-If we view the functor as something that can be mapped over, the `fmap id = id`{.label .law} law seems kind of trivial or obvious.
+**첫 번째 펑터 법칙은 펑터에 `id` 함수를 매핑하면 돌려받는 펑터가 원래 펑터와 같아야 한다는 것입니다.**
+조금 더 형식적으로 쓰면 `fmap id = id`{.label .law}이라는 뜻입니다.
+따라서 근본적으로 펑터에 `fmap id`를 하는 것은 펑터에 그냥 `id`를 호출하는 것과 같아야 한다는 말입니다.
+`id`는 인자를 변경하지 않고 그대로 반환하는 항등 함수임을 기억하세요.
+`\x -> x`로도 쓸 수 있습니다.
+펑터를 함수가 매핑될 수 있는 것으로 본다면 `fmap id = id`{.label .law} 법칙은 다소 자명해 보입니다.
 
-Let's see if this law holds for a few values of functors.
+몇 가지 펑터 값에 이 법칙이 성립하는지 살펴봅시다.
 
 ```{.haskell:hs}
 ghci> fmap id (Just 3)
@@ -297,7 +297,7 @@ ghci> fmap id Nothing
 Nothing
 ```
 
-If we look at the implementation of `fmap` for, say, `Maybe`, we can figure out why the first functor law holds.
+예를 들어 `Maybe`에 대한 `fmap` 구현을 보면 첫 번째 펑터 법칙이 성립하는 이유를 알아낼 수 있습니다.
 
 ```{.haskell:hs}
 instance Functor Maybe where
@@ -305,22 +305,23 @@ instance Functor Maybe where
     fmap f Nothing = Nothing
 ```
 
-We imagine that `id` plays the role of the `f` parameter in the implementation.
-We see that if we `fmap id` over `Just x`, the result will be `Just (id x)`, and because `id` just returns its parameter, we can deduce that `Just (id x)` equals `Just x`.
-So now we know that if we map `id` over a `Maybe` value with a `Just` value constructor, we get that same value back.
+`id`가 구현에서 매개변수 `f`의 역할을 한다고 상상해 봅시다.
+`Just x`에 `fmap id`를 수행하면 결과는 `Just (id x)`이고, `id`는 인자를 그대로 반환하므로 `Just (id x)`이 `Just x`와 같다고 추론할 수 있습니다.
+이제 `Just` 값 생성자로 만들어진 `Maybe` 값에 `id`를 매핑하면 같은 값을 돌려받음을 알았습니다.
 
-Seeing that mapping `id` over a `Nothing` value returns the same value is trivial.
-So from these two equations in the implementation for `fmap`, we see that the law `fmap id = id` holds.
+`Nothing` 값에 `id`를 매핑하면 같은 값이 반환된다는 점은 자명합니다.
+따라서 `fmap` 구현의 두 등식에서 `fmap id = id` 법칙이 성립하는 것을 확인할 수 있습니다.
 
 ![justice is blind, but so is my dog](assets/images/functors-applicative-functors-and-monoids/justice.png){.left width=345 height=428}
 
-**The second law says that composing two functions and then mapping the resulting function over a functor should be the same as first mapping one function over the functor and then mapping the other one.**
-Formally written, that means that `fmap (f . g) = fmap f . fmap g`{.label .law}.
-Or to write it in another way, for any functor *F*, the following should hold: `fmap (f . g) F = fmap f (fmap g F)`{.label .law}.
 
-If we can show that some type obeys both functor laws, we can rely on it having the same fundamental behaviors as other functors when it comes to mapping.
-We can know that when we use `fmap` on it, there won't be anything other than mapping going on behind the scenes and that it will act like a thing that can be mapped over, i.e. a functor.
-You figure out how the second law holds for some type by looking at the implementation of `fmap` for that type and then using the method that we used to check if `Maybe` obeys the first law.
+**두 번째 법칙은 두 함수를 합성한 후 그 결과 함수를 펑터에 매핑하는 것이 펑터에 한 함수를 먼저 매핑하고 다른 하나를 매핑하는 것과 같아야 한다는 것입니다.**
+형식적으로 쓰면 `fmap (f . g) = fmap f . fmap g`{.label .law}이라는 뜻입니다.
+다르게 쓰면 임의의 펑터 *F*에 대해 `fmap (f . g) F = fmap f (fmap g F)`{.label .law}이 성립해야 합니다.
+
+어떤 타입이 두 펑터 법칙을 모두 지킨다는 것을 보일 수 있다면 매핑에 관해 다른 펑터와 동일한 근본적 동작을 한다고 믿을 수 있습니다.
+`fmap`를 사용하면 내부에서 매핑 외의 다른 일은 일어나지 않으며 매핑이 가능한 것, 즉 펑터처럼 동작한다는 사실을 알 수 있습니다.
+해당 타입에 대한 `fmap` 구현을 살펴보고 `Maybe`가 첫 번째 법칙을 지키는지 검사할 때 사용한 방법으로 두 번째 법칙이 성립하는 방식을 알아낼 수 있습니다.
 
 If you want, we can check out how the second functor law holds for `Maybe`.
 If we do `fmap (f . g)` over `Nothing`, we get `Nothing`, because doing a `fmap` with any function over `Nothing` returns `Nothing`.
