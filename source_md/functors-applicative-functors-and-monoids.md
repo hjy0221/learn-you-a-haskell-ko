@@ -20,9 +20,9 @@ title: "펑터, 애플리케이티브 펑터와 모노이드"
 
 ## 펑터 다시 보기 {#functors-redux}
 
-![frogs dont even need money](assets/images/functors-applicative-functors-and-monoids/frogtor.png){.right width=369 height=243}
+![개구리는 돈도 필요 없어요](assets/images/functors-applicative-functors-and-monoids/frogtor.png){.right width=369 height=243}
 
-이미 [their own little section](making-our-own-types-and-typeclasses.html#the-functor-typeclass)에서 펑터를 이야기했습니다.
+이미 [별도의 절](making-our-own-types-and-typeclasses.html#the-functor-typeclass)에서 펑터를 이야기했습니다.
 아직 읽지 않았다면 지금 또는 시간이 더 있을 때 훑어보는 것이 좋을 것입니다.
 아니면 그냥 읽은 척해도 됩니다.
 
@@ -92,7 +92,7 @@ main = do line <- fmap reverse getLine
           putStrLn $ "Yes, you really said" ++ line ++ " backwards!"
 ```
 
-![w00ooOoooOO](assets/images/functors-applicative-functors-and-monoids/alien.png){.left width=262 height=212}
+![우와아아](assets/images/functors-applicative-functors-and-monoids/alien.png){.left width=262 height=212}
 
 `Just "blah"`에 `fmap`로 `reverse`를 매핑해 `Just "halb"`를 얻는 것처럼, `getLine`에 `fmap`로 `reverse`를 매핑할 수 있습니다.
 `getLine`은 타입이 `IO String`인 I/O 액션이고 여기에 `reverse`를 매핑하면 실제 세계로 나가 한 줄을 가져온 뒤 그 결과에 `reverse`를 적용하는 I/O 액션을 얻습니다.
@@ -210,12 +210,12 @@ I/O 액션을 실제 세계로 나가 어떤 결과를 가져오는 상자로 �
 또 사고 방식을 조금 바꿔 상자보다는 계산에 가까운 것들(`IO`와 `(->) r`)도 펑터가 될 수 있음을 보여 줍니다.
 계산에 함수를 매핑하면 동일한 계산을 하되 그 계산의 결과에 함수로 변형을 가합니다.
 
-![lifting a function is easier than lifting a million pounds](assets/images/functors-applicative-functors-and-monoids/lifter.png){.right width=443 height=450}
+![함수를 들어 올리는 것은 백만 파운드를 들어 올리는 것보다 쉽습니다](assets/images/functors-applicative-functors-and-monoids/lifter.png){.right width=443 height=450}
 
 `fmap`가 따라야 할 규칙으로 넘어가기 전에 `fmap`의 타입을 다시 생각해 봅시다.
 타입은 `fmap :: (a -> b) -> f a -> f b`입니다.
 클래스 제약 `(Functor f) =>`가 빠져 있지만 이미 펑터에 대한 이야기이므로 `f`가 무엇을 나타내는지 알고 있기에 간결성을 위해 생략했습니다.
-처음 [curried functions](higher-order-functions.html#curried-functions)(커링된 함수)를 배울 때 하스켈의 모든 함수는 실제로 매개변수를 하나만 받는다고 했습니다.
+처음 [커리된 함수](higher-order-functions.html#curried-functions)를 배울 때 하스켈의 모든 함수는 실제로 매개변수를 하나만 받는다고 했습니다.
 함수 `a -> b -> c`는 실제로 `a` 타입 매개변수를 하나만 받은 뒤 `b -> c` 함수를 반환하며, 이 함수는 매개변수를 하나 받고 `c`를 반환합니다.
 그래서 함수에 매개변수를 너무 적게 주어 호출하면(즉 부분 적용하면) 생략한 수만큼의 매개변수를 받는 함수를 돌려받습니다(함수가 여러 매개변수를 받는다고 생각한다면요).
 따라서 `a -> b -> c`는 커링이 더 잘 드러나도록 `a -> (b -> c)`로 쓸 수 있습니다.
@@ -312,7 +312,7 @@ instance Functor Maybe where
 `Nothing` 값에 `id`를 매핑하면 같은 값이 반환된다는 점은 자명합니다.
 따라서 `fmap` 구현의 두 등식에서 `fmap id = id` 법칙이 성립하는 것을 확인할 수 있습니다.
 
-![justice is blind, but so is my dog](assets/images/functors-applicative-functors-and-monoids/justice.png){.left width=345 height=428}
+![정의의 여신은 눈을 가리고 있지만 내 개도 앞을 못 봅니다](assets/images/functors-applicative-functors-and-monoids/justice.png){.left width=345 height=428}
 
 
 **두 번째 법칙은 두 함수를 합성한 후 그 결과 함수를 펑터에 매핑하는 것이 펑터에 한 함수를 먼저 매핑하고 다른 하나를 매핑하는 것과 같아야 한다는 것입니다.**
@@ -334,7 +334,7 @@ instance Functor Maybe where
 그러므로 `fmap f (fmap g (Just x))`는 `fmap f (Just (g x))`과 같고 구현에 따르면 이것은 `Just (f (g x))`와 같습니다.
 
 이 증명이 조금 혼란스럽더라도 걱정하지 마세요.
-[function composition](higher-order-functions.html#composition)(함수 합성)이 어떻게 동작하는지 확실히 이해하세요.
+[함수 합성](higher-order-functions.html#composition)이 어떻게 동작하는지 확실히 이해하세요.
 타입이 컨테이너나 함수처럼 동작하므로 이 법칙들이 어떻게 성립하는지 직관적으로 알 수 있는 경우가 많습니다.
 타입의 여러 값으로 법칙을 시험해 보고 그 타입이 실제로 법칙을 따른다고 어느 정도 확신할 수도 있습니다.
 
@@ -428,7 +428,7 @@ CJust 0 "haha"
 
 ## 애플리케이티브 펑터 {#applicative-functors}
 
-![disregard this analogy](assets/images/functors-applicative-functors-and-monoids/present.png){.right width=302 height=284}
+![이 비유는 무시하세요](assets/images/functors-applicative-functors-and-monoids/present.png){.right width=302 height=284}
 
 이번 절에서는 강화된 펑터인 애플리케이티브 펑터를 살펴봅니다. 하스켈에서는 `Control.Applicative` 모듈에 있는 `Applicative` 타입 클래스로 나타냅니다.
 
@@ -575,7 +575,7 @@ ghci> pure (+) <*> Nothing <*> Just 5
 Nothing
 ```
 
-![whaale](assets/images/functors-applicative-functors-and-monoids/whale.png){.right width=214 height=177}
+![고래](assets/images/functors-applicative-functors-and-monoids/whale.png){.right width=214 height=177}
 
 무슨 일이 일어나고 있나요?
 단계별로 살펴봅시다.
@@ -671,7 +671,7 @@ Just "Hey"
 
 `<*>`는 어떨까요?
 `<*>`의 타입을 리스트에만 한정하면 `(<*>) :: [a -> b] -> [a] -> [b]`을 얻습니다.
-[list comprehension](starting-out.html#im-a-list-comprehension)(리스트 컴프리헨션)로 구현되어 있습니다.
+[리스트 컴프리헨션](starting-out.html#im-a-list-comprehension)으로 구현되어 있습니다.
 `<*>`는 왼쪽 매개변수에서 함수를 꺼내 오른쪽 매개변수에 매핑해야 합니다.
 그런데 왼쪽 리스트 내부에는 함수가 없거나 하나 또는 여러 개 있을 수 있습니다.
 오른쪽 리스트 역시 여러 값을 담을 수 있습니다.
@@ -748,7 +748,7 @@ instance Applicative IO where
         return (f x)
 ```
 
-![ahahahah!](assets/images/functors-applicative-functors-and-monoids/knight.png){.left width=195 height=458}
+![아하하하!](assets/images/functors-applicative-functors-and-monoids/knight.png){.left width=195 height=458}
 
 `pure`는 값을 여전히 결과로 담는 최소 문맥에 넣는 것이므로 `pure`가 단지 `return`라는 것은 당연합니다. `return`가 정확히 그 일을 합니다. 아무것도 하지 않고 어떤 값을 결과로 내놓기만 하는 I/O 액션을 만들며 터미널에 출력하거나 파일에서 읽는 것 같은 실제 I/O 연산을 하지 않습니다.
 
@@ -848,7 +848,7 @@ ghci> (\x y z -> [x,y,z]) <$> (+3) <*> (*2) <*> (/2) $ 5
 [8.0,10.0,2.5]
 ```
 
-![SLAP](assets/images/functors-applicative-functors-and-monoids/jazzb.png){.right width=400px height=230px}
+![철썩](assets/images/functors-applicative-functors-and-monoids/jazzb.png){.right width=400px height=230px}
 
 여기서도 마찬가지입니다.
 `(+3)`, `(*2)`, `(/2)`의 최종 결과로 함수 `\x y z -> [x,y,z]`를 호출하는 함수를 만듭니다.
@@ -1121,7 +1121,7 @@ woo
 
 ## newtype 키워드 {#the-newtype-keyword}
 
-![why so serious?](assets/images/functors-applicative-functors-and-monoids/maoi.png){.left width=107 height=202}
+![왜 그렇게 심각해?](assets/images/functors-applicative-functors-and-monoids/maoi.png){.left width=107 height=202}
 
 지금까지 `data` 키워드로 직접 대수적 데이터 타입을 만드는 법을 배웠습니다.
 `type` 키워드로 기존 타입에 동의어를 부여하는 법도 배웠습니다.
@@ -1254,7 +1254,7 @@ instance Functor Maybe where
 fmap :: (a -> b) -> Maybe a -> Maybe b
 ```
 
-![wow, very evil](assets/images/functors-applicative-functors-and-monoids/krakatoa.png){.right width=322px height=280px}
+![와, 정말 사악하군요](assets/images/functors-applicative-functors-and-monoids/krakatoa.png){.right width=322px height=280px}
 
 아주 근사하지 않나요?
 그러면 튜플에 함수를 `fmap`하면 튜플의 첫 번째 성분에 적용되도록 튜플을 `Functor`의 인스턴스로 만들고 싶다면 어떨까요?
@@ -1366,7 +1366,7 @@ ghci> helloMe undefined
 "hello"
 ```
 
-![top of the mornin to ya!!!](assets/images/functors-applicative-functors-and-monoids/shamrock.png){.right width=184 height=230}
+![좋은 아침입니다!!!](assets/images/functors-applicative-functors-and-monoids/shamrock.png){.right width=184 height=230}
 
 성공했습니다!
 음, 왜 그럴까요?
@@ -1431,8 +1431,7 @@ newtype CharList = CharList { getCharList :: [Char] }
 
 ## 모노이드 {#monoids}
 
-![wow this is pretty much the gayest pirate ship
-ever](assets/images/functors-applicative-functors-and-monoids/pirateship.png){.right width=460 height=417}
+![와, 정말 화려한 해적선이군요](assets/images/functors-applicative-functors-and-monoids/pirateship.png){.right width=460 height=417}
 
 하스켈의 타입 클래스는 공통된 동작을 갖는 타입들에 대한 인터페이스를 제시하는 데 쓰입니다.
 값의 동등성을 비교할 수 있는 타입을 위한 `Eq`와 순서를 정할 수 있는 것들을 위한 `Ord` 같은 간단한 타입 클래스에서 시작하여 `Functor`와 `Applicative`처럼 더 흥미로운 것들로 넘어왔습니다.
@@ -1502,7 +1501,7 @@ class Monoid m where
     mconcat = foldr (<>) mempty
 ```
 
-![woof dee do!!!](assets/images/functors-applicative-functors-and-monoids/balloondog.png){.right width=260 height=326}
+![멍멍!!!](assets/images/functors-applicative-functors-and-monoids/balloondog.png){.right width=260 height=326}
 
 시간을 좀 들여 제대로 친숙해져 봅시다.
 
@@ -1574,7 +1573,7 @@ ghci> mempty :: [a]
 []
 ```
 
-![smug as hell](assets/images/functors-applicative-functors-and-monoids/smug.png){.left width=157 height=144}
+![몹시 의기양양한 모습](assets/images/functors-applicative-functors-and-monoids/smug.png){.left width=157 height=144}
 
 마지막 줄에서는 명시적 타입 명시를 써야 했음에 주목하세요. 그냥 `mempty`를 하면 GHCi가 어느 인스턴스를 사용할지 알 수 없으므로 리스트 인스턴스를 원한다고 말해야 했습니다.
 빈 리스트는 어떤 타입을 담은 것처럼 동작할 수 있으므로 `[Int]`이나 `[String]`로 명시하는 대신 일반 타입 `[a]`를 사용할 수 있었습니다.
@@ -1599,7 +1598,7 @@ ghci> "two" <> "one"
 그래도 괜찮습니다.
 곱셈에서 `3 * 5`과 `5 * 3`가 같은 것은 그저 곱셈의 성질이고 모든 모노이드(사실 대부분의 모노이드)에는 성립하지 않습니다.
 
-### `Product`과 `Sum` 
+### `Product`와 `Sum` 
 
 이미 숫자를 모노이드로 볼 수 있는 방법 하나를 조사했습니다.
 이항 함수를 `*`로, 항등원 값을 `1`로 두기만 하면 됩니다.
@@ -1767,7 +1766,7 @@ instance Monoid Ordering where
     GT <> _ = GT
 ```
 
-![did anyone ORDER pizza?!?! I can't BEAR these puns!](assets/images/functors-applicative-functors-and-monoids/bear.png){.right width=330 height=339}
+![누가 피자를 주문(ORDER)했나요?! 곰(BEAR) 말장난은 더는 못 참겠어요!](assets/images/functors-applicative-functors-and-monoids/bear.png){.right width=330 height=339}
 
 인스턴스는 이렇게 구성됩니다. 두 `Ordering` 값을 `<>`할 때 왼쪽 값이 `EQ`이 아닌 이상 왼쪽 값이 유지되고, 그렇지 않으면 오른쪽 값이 결과가 됩니다.
 항등원은 `EQ`입니다.
@@ -1994,7 +1993,7 @@ True
 하지만 `Maybe` 값을 폴드하는 것은 매우 흥미롭지는 않습니다. 폴드할 때 `Just` 값이면 원소 하나를 가진 리스트처럼, `Nothing`이면 빈 리스트처럼 동작할 뿐이기 때문입니다.
 그러면 조금 더 복잡한 데이터 구조를 조사해 봅시다.
 
-[Making Our Own Types and Typeclasses](making-our-own-types-and-typeclasses.html#recursive-data-structures)(직접 타입과 타입 클래스 만들기) 장의 트리 데이터 구조를 기억하나요?
+[직접 만드는 타입과 타입 클래스](making-our-own-types-and-typeclasses.html#recursive-data-structures) 장의 트리 데이터 구조를 기억하나요?
 다음과 같이 정의했습니다.
 
 ```{.haskell:hs}
@@ -2030,7 +2029,7 @@ instance F.Foldable Tree where
                              F.foldMap f r
 ```
 
-![find the visual pun or whatever](assets/images/functors-applicative-functors-and-monoids/accordion.png){.right width=366 height=280}
+![그림 속 말장난을 찾아 보세요](assets/images/functors-applicative-functors-and-monoids/accordion.png){.right width=366 height=280}
 
 이렇게 생각합니다. 트리의 원소를 받아 모노이드 값을 반환하는 함수가 주어졌을 때 전체 트리를 하나의 모노이드 값으로 어떻게 축약할까요?
 트리에 `fmap`를 수행했을 때는 매핑할 함수를 노드에 적용하고 왼쪽 서브트리뿐 아니라 오른쪽 서브트리에도 재귀적으로 매핑했습니다.
