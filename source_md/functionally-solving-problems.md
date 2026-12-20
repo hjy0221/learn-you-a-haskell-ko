@@ -16,7 +16,7 @@ title: "함수형 문제 해결"
 사람은 이런 식을 보고 머릿속에서 쉽게 분석할 수 있으므로 편리합니다.
 단점은 연산 우선순위를 나타내기 위해 괄호를 사용해야 한다는 것입니다.
 
-[Reverse Polish notation](https://en.wikipedia.org/wiki/Reverse_Polish_notation)(역폴란드 표기법)은 수학식을 적는 또 다른 방식입니다.
+[역폴란드 표기법](https://en.wikipedia.org/wiki/Reverse_Polish_notation)은 수학식을 적는 또 다른 방식입니다.
 처음에는 좀 이상해 보이지만 괄호가 필요 없고 계산기에 입력하기도 매우 쉬우므로 실제로는 이해하고 사용하기 쉽습니다.
 현대 계산기 대부분이 중위 표기법을 사용하지만 여전히 RPN 계산기를 애용하는 사람들도 있습니다.
 앞의 중위 표기식을 RPN으로 쓰면 `10 4 3 + 2 * -`입니다.
@@ -27,7 +27,7 @@ title: "함수형 문제 해결"
 연산자를 만나면 스택 맨 위의 숫자 두 개를 꺼내고(*pop*한다고도 합니다), 그 두 숫자에 연산자를 적용한 뒤 결과를 다시 스택에 넣습니다.
 식의 끝에 도달했을 때 올바른 식이었다면 숫자가 하나만 남으며 그 수가 결과입니다.
 
-![this expression](assets/images/functionally-solving-problems/rpn.png){.center width=626 height=224}
+![이 표기식](assets/images/functionally-solving-problems/rpn.png){.center width=626 height=224}
 
 `10 4 3 + 2 * -` 식을 함께 살펴봅시다!
 먼저 `10`을 스택에 넣으면 스택은 `10`입니다.
@@ -55,7 +55,7 @@ title: "함수형 문제 해결"
 하스켈은 매우 강력한 타입 시스템을 갖추고 있으므로 함수의 타입 선언만으로도 그 함수에 대해 아주 많은 것을 알 수 있습니다.
 :::
 
-![HA HA HA](assets/images/functionally-solving-problems/calculator.png){.left width=220 height=190}
+![하하하](assets/images/functionally-solving-problems/calculator.png){.left width=220 height=190}
 
 좋습니다.
 하스켈로 문제의 해결책을 구현할 때는 직접 손으로 풀었던 방법을 되돌아보고 어떤 통찰을 얻을 수 있는지 알아보는 것도 좋습니다.
@@ -65,7 +65,7 @@ title: "함수형 문제 해결"
 다음으로 머릿속에서 그 항목 리스트로 무엇을 했나요?
 왼쪽에서 오른쪽으로 살펴보면서 스택을 유지했습니다.
 앞 문장이 무엇을 떠올리게 하나요?
-[folds](higher-order-functions.html#folds) 절에서 리스트를 왼쪽에서 오른쪽으로 또는 오른쪽에서 왼쪽으로 한 원소씩 순회하면서 어떤 결과(숫자, 리스트, 스택 등 무엇이든)를 만들어 누적하는 거의 모든 함수는 폴드로 구현할 수 있다고 했습니다.
+[폴드](higher-order-functions.html#folds) 절에서 리스트를 왼쪽에서 오른쪽으로 또는 오른쪽에서 왼쪽으로 한 원소씩 순회하면서 어떤 결과(숫자, 리스트, 스택 등 무엇이든)를 만들어 누적하는 거의 모든 함수는 폴드로 구현할 수 있다고 했습니다.
 
 이번에는 리스트를 왼쪽에서 오른쪽으로 훑으므로 왼쪽 폴드를 사용하겠습니다.
 누산기 값은 스택이 될 것이므로 폴드의 결과도 스택입니다. 다만 앞에서 보았듯 항목은 하나만 남습니다.
@@ -99,7 +99,7 @@ solveRPN expression = head (foldl foldingFunction [] (words expression))
 
 이제 `[4,10]` 같은 스택과 `"3"` 같은 항목을 받아 새 스택 `[3,4,10]`을 반환하는 폴딩 함수만 구현하면 됩니다.
 스택이 `[4,10]`이고 항목이 `"*"`라면 `[40]`을 반환해야 합니다.
-하지만 그 전에 너무 많은 괄호가 저를 불안하게 하므로 함수를 [point-free style](higher-order-functions.html#composition)(포인트 프리 스타일)로 바꿉시다.
+하지만 그 전에 너무 많은 괄호가 저를 불안하게 하므로 함수를 [포인트 프리 스타일](higher-order-functions.html#composition)로 바꿉시다.
 
 ```{.haskell:hs}
 import Data.List
@@ -232,7 +232,7 @@ ghci> solveRPN "43.2425 0.5 ^"
 런던에 최대한 빨리 도착하도록 최적 경로를 찾아야 합니다!
 왼쪽에서 출발해 다른 주요 도로로 건너가거나 앞으로 갈 수 있습니다.
 
-![Heathrow - London](assets/images/functionally-solving-problems/roads.png){.center width=780 height=237}
+![히스로 - 런던](assets/images/functionally-solving-problems/roads.png){.center width=780 height=237}
 
 그림에서 볼 수 있듯이 이 경우 히스로에서 런던까지의 최단 경로는 주요 도로 B에서 시작하여 건너가고, A에서 앞으로 가고, 다시 건너간 다음 B에서 두 번 앞으로 가는 것입니다.
 이 경로를 선택하면 75분이 걸립니다.
@@ -280,7 +280,7 @@ RPN 계산기 절에서는 먼저 손으로 식을 계산할 때 머릿속에 �
 그건 좋은 해결책이 아니겠군요.
 도로 체계를 단순화한 그림이 여기 있습니다.
 
-![roads](assets/images/functionally-solving-problems/roads_simple.png){.center width=686 height=245}
+![도로](assets/images/functionally-solving-problems/roads_simple.png){.center width=686 height=245}
 
 좋습니다. 도로 A의 첫 교차로(A의 첫 파란 점, *A1*이라고 표시된 곳)까지의 최단 경로를 알아낼 수 있나요?
 아주 간단합니다.
@@ -438,7 +438,7 @@ roadStep (pathA, pathB) (Section a b c) =
     in  (newPathToA, newPathToB)
 ```
 
-![this is you](assets/images/functionally-solving-problems/guycar.png){.right width=420 height=381}
+![바로 여러분입니다](assets/images/functionally-solving-problems/guycar.png){.right width=420 height=381}
 
 무슨 일이 일어나고 있나요?
 먼저 현재까지 A의 최적 경로를 기준으로 A 도로의 최적 비용을 계산하고 B에도 같은 일을 합니다.
