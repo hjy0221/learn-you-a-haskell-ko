@@ -15,8 +15,8 @@
     function createToggleButton() {
         const toggleButton = document.createElement('button');
         toggleButton.className = 'dark-mode-toggle';
-        toggleButton.setAttribute('aria-label', 'Toggle dark mode');
-        toggleButton.setAttribute('title', 'Toggle dark mode');
+        toggleButton.setAttribute('aria-label', '다크 모드 전환');
+        toggleButton.setAttribute('title', '다크 모드 전환');
         
         // Set initial icon based on current theme
         updateButtonIcon(toggleButton);
@@ -42,12 +42,12 @@
     function updateButtonIcon(button) {
         if (document.body.classList.contains('dark-mode')) {
             button.textContent = '☀️';
-            button.setAttribute('title', 'Switch to light mode');
-            button.setAttribute('aria-label', 'Switch to light mode');
+            button.setAttribute('title', '라이트 모드로 전환');
+            button.setAttribute('aria-label', '라이트 모드로 전환');
         } else {
             button.textContent = '🌙';
-            button.setAttribute('title', 'Switch to dark mode');
-            button.setAttribute('aria-label', 'Switch to dark mode');
+            button.setAttribute('title', '다크 모드로 전환');
+            button.setAttribute('aria-label', '다크 모드로 전환');
         }
     }
     
