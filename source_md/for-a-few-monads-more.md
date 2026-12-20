@@ -3,7 +3,7 @@ chapter: 13
 title: "모나드 조금 더"
 ---
 
-![there are two kinds of people in the world, my friend. those who learn them a haskell and those who have the job of coding java](assets/images/for-a-few-monads-more/clint.png){.right width=189 height=400}
+![친구여, 세상에는 두 종류의 사람이 있어. 하스켈을 배우는 사람과 자바 코딩을 하는 사람이지](assets/images/for-a-few-monads-more/clint.png){.right width=189 height=400}
 
 모나드를 사용해 문맥 있는 값을 받아 함수에 적용하는 방법과 `>>=` 또는 `do` 표기법을 사용하면 문맥 처리는 맡겨 둔 채 값 자체에 집중할 수 있음을 보았습니다.
 
@@ -57,7 +57,7 @@ ghci> isBigGang 30
 (True,"Compared gang size to 9.")
 ```
 
-![when you have to poop, poop, don't talk](assets/images/for-a-few-monads-more/tuco.png){.left width=196 height=280}
+![볼일을 봐야 할 때는 말하지 말고 볼일을 봐](assets/images/for-a-few-monads-more/tuco.png){.left width=196 height=280}
 
 지금까지는 좋습니다.
 `isBigGang`는 일반 값을 받아 문맥 있는 값을 반환합니다.
@@ -110,7 +110,7 @@ ghci> ("Bathcat","Got outlaw name.") `applyLog` (\x -> (length x, "Applied lengt
 ### 모노이드가 구조에 나서다 
 
 ::: {.hintbox}
-이 시점에서는 [monoids](functors-applicative-functors-and-monoids.html#monoids)(모노이드)가 무엇인지 확실히 알아 두세요!
+이 시점에서는 [모노이드](functors-applicative-functors-and-monoids.html#monoids)가 무엇인지 확실히 알아 두세요!
 건배.
 :::
 
@@ -230,7 +230,7 @@ instance (Monoid w) => Monad (Writer w) where
     (Writer (x,v)) >>= f = let (Writer (y, v')) = f x in Writer (y, v <> v')
 ```
 
-![when you have to poop, poop, don't talk](assets/images/for-a-few-monads-more/angeleyes.png){.right width=383 height=248}
+![볼일을 봐야 할 때는 말하지 말고 볼일을 봐](assets/images/for-a-few-monads-more/angeleyes.png){.right width=383 height=248}
 
 먼저 `>>=`를 살펴봅시다.
 구현은 본질적으로 `applyLog`와 같지만 이제 튜플이 `Writer` `newtype`로 감싸져 있으므로 패턴 매칭할 때 풀어야 합니다.
@@ -478,7 +478,7 @@ Finished with 1
 
 ### 차이 리스트(Difference lists) 
 
-![cactuses](assets/images/for-a-few-monads-more/cactus.png){.left width=147 height=300}
+![선인장들](assets/images/for-a-few-monads-more/cactus.png){.left width=147 height=300}
 
 이런 방식으로 반복해서 연결하면 리스트가 비효율적일 수 있으므로 항상 효율적인 연결을 지원하는 데이터 구조를 사용하는 것이 좋습니다.
 그러한 데이터 구조 가운데 하나는 차이 리스트입니다.
@@ -623,9 +623,9 @@ ghci> mapM_ putStrLn . snd . runWriter $ finalCountDown 500000
 
 ## Reader라고요? 으, 또 그 농담은 그만하세요. {#reader}
 
-![bang youre dead](assets/images/for-a-few-monads-more/revolver.png){.left width=280 height=106}
+![탕, 넌 죽었어](assets/images/for-a-few-monads-more/revolver.png){.left width=280 height=106}
 
-[chapter about applicatives](functors-applicative-functors-and-monoids.html)(애플리케이티브에 관한 장)에서 함수 타입 `(->) r`가 `Functor`의 인스턴스임을 보았습니다.
+[애플리케이티브 펑터를 다루는 장](functors-applicative-functors-and-monoids.html)에서 함수 타입 `(->) r`가 `Functor`의 인스턴스임을 보았습니다.
 함수 `g`에 함수 `f`를 매핑하면 `g`와 같은 것을 받아 그것에 `g`를 적용하고 그 결과에 `f`를 적용하는 함수를 만듭니다.
 기본적으로 `g`와 같지만 결과를 반환하기 전에 그 결과에 `f`도 적용하는 새 함수를 만듭니다.
 예를 들어요.
@@ -725,7 +725,7 @@ addStuff x = let
 
 ## 세련된 상태 있는 계산 {#state}
 
-![don't jest with texas](assets/images/for-a-few-monads-more/texas.png){.left width=244 height=230}
+![텍사스와 농담하지 마세요](assets/images/for-a-few-monads-more/texas.png){.left width=244 height=230}
 
 하스켈은 순수 언어이므로 프로그램은 전역 상태나 변수를 변경할 수 없고 계산한 결과만 반환하는 함수들로 이루어집니다.
 이 제약은 사실 프로그램을 추론하기 더 쉽게 합니다. 어느 시점에 모든 변수의 값이 무엇인지 걱정하지 않아도 되기 때문입니다.
@@ -733,7 +733,7 @@ addStuff x = let
 그런 문제는 하스켈에 문제가 되지 않지만 때로는 모델링하기 조금 번거롭습니다.
 그래서 하스켈에는 모든 것을 깔끔하고 순수하게 유지하면서 상태 있는 문제를 아주 쉽게 처리할 수 있게 해 주는 상태(State) 모나드라는 것이 있습니다.
 
-[When we were dealing with random numbers](input-and-output.html#randomness)(난수를 다룰 때) 난수 생성기를 매개변수로 받아 난수와 새로운 난수 생성기를 반환하는 함수들을 다루었습니다.
+[난수를 다룰 때](input-and-output.html#randomness) 난수 생성기를 매개변수로 받아 난수와 새로운 난수 생성기를 반환하는 함수들을 다루었습니다.
 여러 난수를 생성하려면 이전 함수가 결과와 함께 반환한 난수 생성기를 항상 사용해야 했습니다.
 `StdGen`을 받아 그 생성기를 바탕으로 동전을 세 번 던지는 함수를 만들 때 다음처럼 해야 했습니다.
 
@@ -871,7 +871,7 @@ instance Monad (State s) where
 항상 `x`를 상태 있는 계산의 결과로 제시하고 상태는 변경하지 않습니다. `return`은 값을 최소 문맥에 넣어야 하기 때문입니다.
 따라서 `return`은 특정 값을 결과로 제시하고 상태는 변경하지 않는 상태 있는 계산을 만듭니다.
 
-![im a cop](assets/images/for-a-few-monads-more/badge.png){.right width=182 height=160}
+![나는 경찰입니다](assets/images/for-a-few-monads-more/badge.png){.right width=182 height=160}
 
 `>>=`는 어떨까요?
 `>>=`로 상태 있는 계산을 함수에 전달한 결과는 상태 있는 계산이어야 합니다. 그렇죠?
@@ -1126,7 +1126,7 @@ Left "no way!"
 
 ### liftM과 친구들 
 
-![im a cop too](assets/images/for-a-few-monads-more/wolf.png){.right width=394 height=222}
+![나도 경찰입니다](assets/images/for-a-few-monads-more/wolf.png){.right width=394 height=222}
 
 모나드 산 정상으로 가는 여정을 시작했을 때 먼저 매핑할 수 있는 것들을 위한 펑터를 살펴보았습니다.
 그다음 애플리케이티브 펑터라는 개선된 펑터를 배웠습니다. 여러 애플리케이티브 값 사이에 일반 함수를 적용하고 일반 값을 받아 어떤 기본 문맥에 넣을 수 있게 해 주었습니다.
@@ -1354,7 +1354,7 @@ joinedMaybes = do
     m
 ```
 
-![im a cop too as well also](assets/images/for-a-few-monads-more/tipi.png){.right width=253 height=379}
+![나 역시 경찰입니다](assets/images/for-a-few-monads-more/tipi.png){.right width=253 height=379}
 
 아마 `join`에 관해 가장 흥미로운 점은 모든 모나드에 대해 `>>=`로 모나드 값을 함수에 전달하는 것이 그 값에 함수를 매핑한 뒤 `join`으로 결과인 중첩 모나드 값을 평탄화하는 것과 같다는 것입니다!
 다시 말해 `m >>= f`는 항상 `join (fmap f m)`와 같습니다!
@@ -1493,7 +1493,7 @@ ghci> powerset [1,2,3]
 ### foldM 
 
 `foldl`의 모나드 버전은 `foldM`입니다.
-[folds section](../higher-order-functions.html#folds)(폴드 절)에서 배운 폴드를 기억한다면 `foldl`이 이항 함수, 초기 누산기, 폴드할 리스트를 받아 이항 함수로 왼쪽부터 단일 값으로 폴드함을 알 것입니다.
+[폴드 절](higher-order-functions.html#folds)에서 배운 폴드를 기억한다면 `foldl`이 이항 함수, 초기 누산기, 폴드할 리스트를 받아 이항 함수로 왼쪽부터 단일 값으로 폴드함을 알 것입니다.
 `foldM`도 같은 일을 하지만 모나드 값을 생성하는 이항 함수를 받아 그것으로 리스트를 폴드합니다.
 놀랄 일도 아니지만 결과값도 모나드 값입니다.
 `foldl`의 타입은 다음과 같습니다.
@@ -1547,9 +1547,9 @@ Nothing
 
 ### 안전한 RPN 계산기 만들기 
 
-![i've found yellow!](assets/images/for-a-few-monads-more/miner.png){.left width=280 height=396}
+![노란색을 찾았어요!](assets/images/for-a-few-monads-more/miner.png){.left width=280 height=396}
 
-[implementing an RPN calculator](http://learnyouahaskell.com/reverse-polish-notation-calculator)(RPN 계산기 구현) 문제를 해결할 때 입력이 말이 되는 한 잘 동작한다는 사실을 언급했습니다.
+[역폴란드 표기법 계산기를 구현](http://learnyouahaskell.com/reverse-polish-notation-calculator)하는 문제를 해결할 때 입력이 말이 되는 한 잘 동작한다는 사실을 언급했습니다.
 하지만 뭔가 잘못되면 전체 프로그램이 중단되었습니다.
 이제 기존 코드를 받아 모나드적으로 만드는 방법을 알았으니 RPN 계산기에 `Maybe` 모나드를 활용하여 오류 처리를 추가합시다.
 
@@ -1705,7 +1705,7 @@ ghci> f 1
 어쨌든 같은 방식으로 모나드 함수도 합성할 수 있습니다. 다만 일반 합성 대신 `<=<`를 쓰고 `id` 대신 `return`을 사용합니다.
 `foldr` 대신 `foldM`을 쓰거나 할 필요는 없습니다. `<=<` 함수가 합성이 모나드 방식으로 이루어지도록 보장하기 때문입니다.
 
-[previous chapter](a-fistful-of-monads.html#the-list-monad)(앞 장)에서 리스트 모나드를 알아갈 때 체스판에서 나이트가 한 위치에서 다른 위치로 정확히 세 번 이동해 갈 수 있는지 알아보는 데 사용했습니다.
+[앞 장](a-fistful-of-monads.html#the-list-monad)에서 리스트 모나드를 알아갈 때 체스판에서 나이트가 한 위치에서 다른 위치로 정확히 세 번 이동해 갈 수 있는지 알아보는 데 사용했습니다.
 체스판 위에서 나이트의 위치를 받고 다음에 할 수 있는 모든 이동을 반환하는 `moveKnight`라는 함수가 있었습니다.
 그다음 세 번 이동한 뒤 있을 수 있는 모든 위치를 생성하기 위해 다음 함수를 만들었습니다.
 
@@ -1745,7 +1745,7 @@ canReachIn x start end = end `elem` inMany x start
 
 ## 모나드 만들기 {#making-monads}
 
-![kewl](assets/images/for-a-few-monads-more/spearhead.png){.center width=780 height=244}
+![멋지군요](assets/images/for-a-few-monads-more/spearhead.png){.center width=780 height=244}
 
 이번 절에서는 타입이 만들어지고 모나드로 식별된 뒤 적절한 `Monad` 인스턴스를 부여받는 예를 살펴봅니다.
 보통 단지 모나드를 만들려는 목적으로 모나드를 만들기 시작하지는 않습니다.
@@ -1847,7 +1847,7 @@ Prob {getProb = [(-3,1 % 2),(-5,1 % 4),(-9,1 % 4)]}
 `'c'`과 `'d'` 역시 일어날 가능성이 서로 같습니다.
 이 상황을 모델링한 확률 리스트의 그림입니다:
 
-![probs](assets/images/for-a-few-monads-more/prob.png){.left width=456 height=142}
+![확률](assets/images/for-a-few-monads-more/prob.png){.left width=456 height=142}
 
 각 문자가 발생할 확률은 얼마일까요?
 확률이 적힌 상자 네 개만으로 그린다면 각 확률은 얼마일까요?
@@ -1889,7 +1889,7 @@ instance Monad Prob where
     fail _ = Prob []
 ```
 
-![ride em cowboy](assets/images/for-a-few-monads-more/ride.png){.right width=177 height=406}
+![달려라, 카우보이](assets/images/for-a-few-monads-more/ride.png){.right width=177 height=406}
 
 어려운 일은 이미 다 했기 때문에 인스턴스는 매우 간단합니다.
 리스트와 동일한 `fail` 함수도 정의했습니다. 그래서 `do` 표현식에서 패턴 매칭에 실패하면 확률 리스트의 문맥 안에서 실패가 일어납니다.
