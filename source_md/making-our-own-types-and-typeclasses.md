@@ -32,7 +32,7 @@ data Bool = False | True
 data Int = -2147483648 | -2147483647 | ... | -1 | 0 | 1 | 2 | ... | 2147483647
 ```
 
-![caveman](assets/images/making-our-own-types-and-typeclasses/caveman.png){.left width=220 height=215}
+![원시인](assets/images/making-our-own-types-and-typeclasses/caveman.png){.left width=220 height=215}
 
 처음과 마지막 값 생성자는 `Int`이 가질 수 있는 최솟값과 최댓값입니다.
 실제로 이렇게 정의되지는 않습니다. 수많은 숫자들을 생략해서 줄임표가 있으며 설명을 위한 예제일 뿐입니다.
@@ -222,7 +222,7 @@ module Shapes
 
 ## 레코드 문법 {#record-syntax}
 
-![record](assets/images/making-our-own-types-and-typeclasses/record.png){.right width=208 height=97}
+![레코드](assets/images/making-our-own-types-and-typeclasses/record.png){.right width=208 height=97}
 
 좋습니다. 사람을 묘사하는 자료형을 만들라는 과제를 받았습니다.
 저장할 정보는 이름, 성, 나이, 키, 전화번호, 좋아하는 아이스크림 맛입니다.
@@ -360,7 +360,7 @@ C++의 템플릿에 익숙하다면 비슷한 점을 찾을 수 있습니다.
 data Maybe a = Nothing | Just a
 ```
 
-![yeti](assets/images/making-our-own-types-and-typeclasses/yeti.png){.left width=209 height=260}
+![예티](assets/images/making-our-own-types-and-typeclasses/yeti.png){.left width=209 height=260}
 
 여기서 `a`는 타입 매개변수입니다.
 그리고 타입 매개변수가 있으므로 `Maybe`를 타입 생성자라고 부릅니다.
@@ -463,7 +463,7 @@ ghci> :t Car "Ford" "Mustang" "nineteen sixty seven"
 Car "Ford" "Mustang" "nineteen sixty seven" :: Car [Char] [Char] [Char]
 ```
 
-![meekrat](assets/images/making-our-own-types-and-typeclasses/meekrat.png){.right width=150 height=267}
+![미어캣](assets/images/making-our-own-types-and-typeclasses/meekrat.png){.right width=150 height=267}
 
 하지만 실제로는 대부분 `Car String String Int`를 사용하게 될 것이므로 `Car` 타입을 매개변수화할 가치가 크지 않아 보입니다.
 보통 자료형의 여러 값 생성자 안에 담긴 타입이 해당 자료형의 동작에 크게 중요하지 않을 때 타입 매개변수를 사용합니다.
@@ -537,7 +537,7 @@ Vector 148 666 222
 
 ## 자동으로 유도하는 인스턴스 {#derived-instances}
 
-![gob](assets/images/making-our-own-types-and-typeclasses/gob.png){.right width=112 height=350}
+![고브](assets/images/making-our-own-types-and-typeclasses/gob.png){.right width=112 height=350}
 
 [타입 클래스 기초](types-and-typeclasses.html#typeclasses-101)에서 타입 클래스의 기본을 설명했습니다.
 타입 클래스는 어떤 동작을 정의하는 일종의 인터페이스라고 했습니다.
@@ -768,7 +768,7 @@ ghci> [minBound .. maxBound] :: [Day]
 type String = [Char]
 ```
 
-![chicken](assets/images/making-our-own-types-and-typeclasses/chicken.png){.left width=169 height=225}
+![닭](assets/images/making-our-own-types-and-typeclasses/chicken.png){.left width=169 height=225}
 
 여기서 `type` 키워드가 처음 나왔습니다.
 이름이 조금 헷갈릴 수 있습니다. `data` 때와 달리 새 타입을 만드는 게 아니라 이미 있는 타입에 별칭을 붙이는 것이니까요.
@@ -938,11 +938,11 @@ lockerLookup lockerNumber map =
 ```
 
 맵에서 평소처럼 조회합니다.
-결과가 `Nothing`이면 그 번호의 사물함이 없다는 설명을 `Left`로 감싸 돌려줍니다.
+결과가 `Nothing`이면 그 번호의 사물함이 없다는 설명을 `Left`에 담아 돌려줍니다(`Left String` 형태).
 사물함을 찾았다면 이미 사용 중인지 한 번 더 확인합니다.
 사용 중이라면 이미 사용 중이라는 설명을 `Left`로 돌려줍니다.
-비어 있다면 올바른 비밀번호를 `Right`에 담아 학생에게 줍니다.
-실제로 `Right`에 담긴 건 `String`이지만, 타입 선언만 읽어도 그 문자열이 무엇인지 알 수 있도록 `Code`라는 별칭을 붙였습니다.
+비어 있다면 올바른 비밀번호를 `Right`에 담아 학생에게 줍니다(`Right Code` 형태).
+실제로는 `Right String` 형태이지만, 타입 선언만 읽어도 그 문자열이 무엇인지 알 수 있도록 `Code`라는 별칭을 붙였습니다.
 맵의 예는 다음과 같습니다.
 
 ```{.haskell:hs}
@@ -977,7 +977,7 @@ Right "QOTSA"
 
 ## 재귀적 자료 구조 {#recursive-data-structures}
 
-![the fonz](assets/images/making-our-own-types-and-typeclasses/thefonz.png){.right width=168 height=301}
+![폰즈](assets/images/making-our-own-types-and-typeclasses/thefonz.png){.right width=168 height=301}
 
 앞서 보았듯 대수적 자료형의 생성자는 필드를 여럿 가질 수도, 하나도 갖지 않을 수도 있고, 각 필드는 어떤 구체 타입에 속해야 합니다.
 그렇다면 생성자의 필드가 지금 정의하는 바로 그 타입에 속하게 할 수도 있습니다!
@@ -1095,7 +1095,7 @@ ghci> a .++ b
 `[]`도 마찬가지입니다.
 패턴 매칭은 기본적으로 생성자를 대상으로 하므로 이런 생성자나 일반적인 전위 생성자를 쓸 수 있습니다. `8`이나 `'a'`처럼 수와 문자 타입의 생성자에 해당한다고 볼 수 있는 리터럴도 패턴으로 쓸 수 있습니다.
 
-![binary search tree](assets/images/making-our-own-types-and-typeclasses/binarytree.png){.left width=323 height=225}
+![이진 탐색 트리](assets/images/making-our-own-types-and-typeclasses/binarytree.png){.left width=323 height=225}
 
 이제 **이진 탐색 트리**를 구현해 봅시다.
 C 같은 언어에서 이진 탐색 트리를 다뤄 보지 않았다면 이렇게 생각하세요. 각 원소는 왼쪽과 오른쪽의 다른 원소를 하나씩 가리킵니다.
@@ -1214,7 +1214,7 @@ False
 
 ## 타입 클래스 한 걸음 더 {#typeclasses-102}
 
-![tweet](assets/images/making-our-own-types-and-typeclasses/trafficlight.png){.right width=175 height=480}
+![새의 지저귐](assets/images/making-our-own-types-and-typeclasses/trafficlight.png){.right width=175 height=480}
 
 지금까지 하스켈의 표준 타입 클래스 몇 가지와 각 클래스에 속하는 타입들을 알아봤습니다.
 하스켈에 인스턴스를 자동으로 유도해 달라고 해서 우리 타입을 표준 타입 클래스의 인스턴스로 만드는 방법도 배웠습니다.
@@ -1428,7 +1428,7 @@ instance (Eq m) => Eq (Maybe m) where
 
 ## 예·아니요 타입 클래스 {#a-yes-no-typeclass}
 
-![yesno](assets/images/making-our-own-types-and-typeclasses/yesno.png){.left width=201 height=111}
+![예와 아니요](assets/images/making-our-own-types-and-typeclasses/yesno.png){.left width=201 height=111}
 
 JavaScript와 몇몇 약한 타입 언어에서는 `if` 식의 조건에 거의 아무 값이나 넣을 수 있습니다.
 예를 들어 `if (0) alert("YEAH!") else alert("NO!")`, `if ("") alert ("YEAH!") else alert("NO!")`, `if (false) alert("YEAH") else alert("NO!)` 같은 식의 조건은 모두 거짓으로 간주되어 `NO!` 알림을 띄웁니다.
@@ -1580,7 +1580,7 @@ class Functor f where
     fmap :: (a -> b) -> f a -> f b
 ```
 
-![I AM FUNCTOOOOR!!!](assets/images/making-our-own-types-and-typeclasses/functor.png){.right width=220 height=441}
+![나는 펑터다!!!](assets/images/making-our-own-types-and-typeclasses/functor.png){.right width=220 height=441}
 
 좋습니다.
 함수 `fmap` 하나를 정의하고 기본 구현은 제공하지 않습니다.
@@ -1737,7 +1737,7 @@ data Either a b = Left a | Right b
 
 ## 카인드와 타입 다루기 {#kinds-and-some-type-foo}
 
-![TYPE FOO MASTER](assets/images/making-our-own-types-and-typeclasses/typefoo.png){.right width=287 height=400}
+![타입 고수](assets/images/making-our-own-types-and-typeclasses/typefoo.png){.right width=287 height=400}
 
 타입 생성자는 다른 타입들을 매개변수로 받아 최종적으로 구체 타입을 만들어 냅니다.
 값을 인자로 받아 값을 만들어 내는 함수가 떠오르네요.
