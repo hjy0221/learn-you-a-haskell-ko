@@ -5,7 +5,7 @@ title: "모듈"
 
 ## 모듈 불러오기 {#loading-modules}
 
-![modules](assets/images/modules/modules.png){.right width=230 height=162}
+![모듈](assets/images/modules/modules.png){.right width=230 height=162}
 
 하스켈의 모듈은 서로 관련된 함수, 타입, 타입 클래스의 모음입니다.
 하스켈 프로그램은 모듈들의 모음이며, 메인 모듈이 다른 모듈을 불러와 그 안에 정의된 함수를 이용해 작업을 수행합니다.
@@ -86,7 +86,7 @@ import qualified Data.Map as M
 
 이제 `Data.Map`의 `filter` 함수를 참조하려면 `M.filter`라고 쓰면 됩니다.
 
-표준 라이브러리의 모듈을 확인하려면 [this handy reference](https://downloads.haskell.org/~ghc/latest/docs/html/libraries/)를 이용하세요.
+표준 라이브러리의 모듈을 확인하려면 [이 유용한 참조 문서](https://downloads.haskell.org/~ghc/latest/docs/html/libraries/)를 이용하세요.
 표준 라이브러리 문서를 둘러보며 모듈과 함수들을 탐색하는 것은 새로운 하스켈 지식을 얻는 좋은 방법입니다.
 각 모듈의 하스켈 소스 코드도 볼 수 있습니다.
 모듈의 소스 코드를 읽으면 하스켈을 배우고 감각을 익히는 데 도움이 됩니다.
@@ -144,7 +144,7 @@ ghci> map sum $ transpose [[0,3,5,9],[10,0,0,9],[8,5,1,-1]]
 세 리스트를 전치하면 3차항이 첫 번째 행에, 2차항이 두 번째 행에 놓이는 식입니다.
 여기에 `sum`을 매핑하면 원하는 결과를 얻습니다.
 
-![shopping lists](assets/images/modules/legolists.png){.left width=230 height=212}
+![장보기 목록](assets/images/modules/legolists.png){.left width=230 height=212}
 
 `foldl'`{.label .function}과 `foldl1'`{.label .function}은 각각 지연 폴드의 엄격한 버전입니다.
 아주 큰 리스트에 지연 폴드를 사용하다 보면 스택 오버플로 오류가 종종 발생할 수 있습니다.
@@ -653,7 +653,7 @@ ghci> sortBy (compare `on` length) xs
 
 ## Data.Char {#data-char}
 
-![lego char](assets/images/modules/legochar.png){.right width=230 height=323}
+![레고 문자](assets/images/modules/legochar.png){.right width=230 height=323}
 
 `Data.Char` 모듈은 이름이 암시하는 작업을 합니다.
 문자를 다루는 함수들을 내보냅니다.
@@ -929,7 +929,7 @@ ghci> findKey "christopher" phoneBook
 Nothing
 ```
 
-![legomap](assets/images/modules/legomap.png){.left width=214 height=240}
+![레고 맵](assets/images/modules/legomap.png){.left width=214 height=240}
 
 아주 잘 동작합니다!
 친구의 전화번호가 있다면 `Just`로 감싼 번호를 얻고, 그렇지 않으면 `Nothing`을 얻습니다.
@@ -1136,11 +1136,11 @@ fromList [(3,104),(5,103),(6,339)]
 ```
 
 이것들은 `Data.Map`의 일부 함수일 뿐입니다.
-전체 함수 목록은 [documentation](https://hackage.haskell.org/package/containers/docs/Data-Map.html)에서 확인할 수 있습니다.
+전체 함수 목록은 [문서](https://hackage.haskell.org/package/containers/docs/Data-Map.html)에서 확인할 수 있습니다.
 
 ## Data.Set {#data-set}
 
-![legosets](assets/images/modules/legosets.png){.right width=150 height=236}
+![레고 집합](assets/images/modules/legosets.png){.right width=150 height=236}
 
 `Data.Set` 모듈은 집합을 제공합니다.
 수학의 집합과 같습니다.
@@ -1263,7 +1263,7 @@ ghci> nub "HEY WHATS CRACKALACKIN"
 
 ## 직접 모듈 만들기 {#making-our-own-modules}
 
-![making modules](assets/images/modules/making_modules.png){.right width=345 height=224}
+![모듈 만들기](assets/images/modules/making_modules.png){.right width=345 height=224}
 
 지금까지 멋진 모듈 몇 가지를 살펴보았는데, 직접 모듈을 만들려면 어떻게 해야 할까요?
 거의 모든 프로그래밍 언어는 코드를 여러 파일로 나눌 수 있게 해 주며 하스켈도 마찬가지입니다.
