@@ -5,7 +5,7 @@ title: "재귀"
 
 ## 안녕, 재귀! {#hello-recursion}
 
-![SOVIET RUSSIA](assets/images/recursion/recursion.png){.left width=250 height=179}
+![소련](assets/images/recursion/recursion.png){.left width=250 height=179}
 
 앞 장에서 재귀를 간단히 언급했습니다.
 이번 장에서는 재귀가 무엇인지, 왜 Haskell에서 중요한지, 재귀적으로 사고하면 어떻게 아주 간결하고 우아한 문제 해결 방법을 얻을 수 있는지 자세히 살펴보겠습니다.
@@ -99,7 +99,7 @@ maximum' (x:xs) = max x (maximum' xs)
 정말 우아하지 않나요!
 본질적으로 리스트의 최댓값은 첫 번째 원소와 꼬리 리스트의 최댓값 중 더 큰 값입니다.
 
-![max](assets/images/recursion/maxs.png){.center width=651 height=267}
+![최댓값](assets/images/recursion/maxs.png){.center width=651 height=267}
 
 ## 재귀 함수 몇 가지 더 {#a-few-more-recursive-functions}
 
@@ -146,7 +146,7 @@ take' _ []     = []
 take' n (x:xs) = x : take' (n-1) xs
 ```
 
-![painter](assets/images/recursion/painter.png){.right width=350 height=276}
+![화가](assets/images/recursion/painter.png){.right width=350 height=276}
 
 첫 번째 패턴은 0개 또는 음수 개의 원소를 가져오려고 하면 빈 리스트를 얻는다고 명시합니다.
 여기서 리스트가 무엇인지는 중요하지 않으므로 `_`로 리스트를 매칭하고 있다는 점에 주목하세요.
@@ -237,7 +237,7 @@ elem' a (x:xs)
 퀵 정렬은 Haskell을 대표하는 예제처럼 되었습니다.
 그러므로 Haskell의 우아함을 보여 주기 위해 누구나 구현하는 진부한 예제로 여겨지더라도 여기서 구현해 봅시다.
 
-![quickman](assets/images/recursion/quickman.png){.left width=180 height=235}
+![퀵맨](assets/images/recursion/quickman.png){.left width=180 height=235}
 
 타입 시그니처는 `quicksort :: (Ord a) => [a] -> [a]`가 될 것입니다.
 놀랄 것은 없습니다.
@@ -280,7 +280,7 @@ ghci> quicksort "the quick brown fox jumps over the lazy dog"
 결국 리스트를 계속 쪼개면 빈 리스트에 도달합니다. 빈 리스트는 비어 있다는 사실 자체 때문에 이미 정렬되어 있다고 볼 수 있습니다.
 다음 그림을 보세요.
 
-![quicksort](assets/images/recursion/quicksort.png){.center width=799 height=332}
+![퀵 정렬](assets/images/recursion/quicksort.png){.center width=799 height=332}
 
 제자리에 있어서 더 이상 움직이지 않을 원소는 [주황색]{style=color:#FF6600;font-weight:bold;}으로 표시되어 있습니다.
 왼쪽에서 오른쪽으로 읽으면 정렬된 리스트를 볼 수 있습니다.
@@ -301,7 +301,7 @@ ghci> quicksort "the quick brown fox jumps over the lazy dog"
 리스트의 길이는 리스트의 꼬리 길이에 1을 더한 것입니다.
 이런 식으로 계속됩니다...
 
-![brain](assets/images/recursion/brain.png){.left width=250 height=219}
+![뇌](assets/images/recursion/brain.png){.left width=250 height=219}
 
 물론 여기에도 종료 조건이 있습니다.
 보통 종료 조건은 재귀적 적용이 의미 없는 상황입니다.
