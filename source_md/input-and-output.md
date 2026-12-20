@@ -3,7 +3,7 @@ chapter: 9
 title: "입출력"
 ---
 
-![poor dog](assets/images/input-and-output/dognap.png){.right width=261 height=382}
+![불쌍한 개](assets/images/input-and-output/dognap.png){.right width=261 height=382}
 
 하스켈은 순수 함수형 언어라고 이야기했습니다.
 명령형 언어에서는 보통 컴퓨터에 실행할 일련의 단계를 전달하여 작업을 처리하는 반면, 함수형 프로그래밍에서는 무엇이 무엇인지 정의하는 데 더 집중합니다.
@@ -25,7 +25,7 @@ title: "입출력"
 
 ## 안녕, 세상! {#hello-world}
 
-![HELLO!](assets/images/input-and-output/helloworld.png){.left width=223 height=179}
+![안녕하세요!](assets/images/input-and-output/helloworld.png){.left width=223 height=179}
 
 지금까지는 함수를 시험해 보고 사용해 보기 위해 항상 GHCi에 불러왔습니다.
 표준 라이브러리 함수도 그런 방식으로 탐색했습니다.
@@ -125,7 +125,7 @@ ghci> :t getLine
 getLine :: IO String
 ```
 
-![luggage](assets/images/input-and-output/luggage.png){.left width=204 height=200}
+![여행 가방](assets/images/input-and-output/luggage.png){.left width=204 height=200}
 
 아하, 알겠습니다.
 `getLine`은 결과 타입이 `String`인 I/O 동작입니다.
@@ -218,7 +218,7 @@ HEEY
 GHCi에 단순히 숫자를 입력하거나 함수를 호출한 뒤 엔터를 눌러도 필요한 만큼 평가하고, 결과에 `show`을 호출한 다음 암묵적으로 `putStrLn`을 사용하여 문자열을 터미널에 출력합니다.
 
 `let` 바인딩을 기억하나요?
-기억나지 않는다면 [this section](syntax-in-functions.html#let-it-be)을 읽고 기억을 되살려 보세요.
+기억나지 않는다면 [이 절](syntax-in-functions.html#let-it-be)을 읽고 기억을 되살려 보세요.
 형식은 <code>let *bindings* in *expression*</code>입니다. 여기서 <code>*bindings*</code>는 표현식들에 붙일 이름들이고 <code>*expression*</code>은 그 이름들을 참조할 수 있는 평가 대상 표현식입니다.
 리스트 컴프리헨션과 GHCi에서는 `in` 부분이 필요하지 않다고도 말했습니다.
 `do` 블록에서는 거의 같은 방식으로 사용할 수 있습니다.
@@ -637,7 +637,7 @@ I/O 동작이 무엇인지, 어떻게 입출력을 가능하게 하는지, 언�
 
 ## 파일과 스트림 {#files-and-streams}
 
-![streams](assets/images/input-and-output/streams.png){.right width=464 height=322}
+![스트림](assets/images/input-and-output/streams.png){.right width=464 height=322}
 
 `getChar`는 터미널에서 문자 하나를 읽는 I/O 동작입니다.
 `getLine`은 터미널에서 한 줄을 읽는 I/O 동작입니다.
@@ -944,7 +944,7 @@ I think you need a new one!
 타입 시그니처는 `openFile :: FilePath -> IOMode -> IO Handle`입니다.
 소리 내어 읽으면 `openFile`은 파일 경로와 `IOMode`를 받고, 파일을 열어 파일에 연결된 핸들을 결과로 담는 I/O 동작을 반환한다는 뜻입니다.
 
-`FilePath`는 `String`의 [type synonym](making-our-own-types-and-typeclasses.html#type-synonyms)일 뿐이며 다음처럼 정의됩니다.
+`FilePath`는 `String`의 [타입 동의어](making-our-own-types-and-typeclasses.html#type-synonyms)일 뿐이며 다음처럼 정의됩니다.
 
 ```{.haskell:hs}
 type FilePath = String
@@ -956,7 +956,7 @@ type FilePath = String
 data IOMode = ReadMode | WriteMode | AppendMode | ReadWriteMode
 ```
 
-![A FILE IN A CAKE!!!](assets/images/input-and-output/file.png){.left width=232 height=340}
+![케이크 속의 파일이라니!!!](assets/images/input-and-output/file.png){.left width=232 height=340}
 
 일주일의 요일을 나타내는 일곱 가지 값의 타입처럼, 이 타입은 열린 파일에 무엇을 하려는지 나타내는 열거형입니다.
 아주 간단하죠.
@@ -1017,7 +1017,7 @@ withFile' path mode f = do
     return result
 ```
 
-![butter toast](assets/images/input-and-output/edd.png){.right width=246 height=360}
+![버터 토스트](assets/images/input-and-output/edd.png){.right width=246 height=360}
 
 결과가 I/O 동작임을 알므로 `do`로 시작하면 됩니다.
 먼저 파일을 열어 핸들을 얻습니다.
@@ -1252,7 +1252,7 @@ Take salad out of the oven
 
 ## 명령줄 인자 {#command-line-arguments}
 
-![COMMAND LINE ARGUMENTS!!! ARGH](assets/images/input-and-output/arguments.png){width=449 height=380 .right}
+![명령줄 인자!!! 으악](assets/images/input-and-output/arguments.png){width=449 height=380 .right}
 
 터미널에서 실행하는 스크립트나 애플리케이션을 만들려면 명령줄 인자를 다루는 것이 거의 필수입니다.
 다행히 하스켈 표준 라이브러리는 프로그램의 명령줄 인자를 가져오는 편리한 방법을 제공합니다.
@@ -1459,7 +1459,7 @@ remove [fileName, numberString] = do
     renameFile tempName fileName
 ```
 
-![fresh baked salad](assets/images/input-and-output/salad.png){.left width=143 height=200}
+![갓 구운 샐러드](assets/images/input-and-output/salad.png){.left width=143 height=200}
 
 해결책을 정리하면, 명령을 명령줄 인자를 받아 I/O 액션을 반환하는 함수에 대응시키는 연관 리스트를 만들었습니다.
 명령을 확인하고 그에 맞는 함수를 명령 분배 리스트에서 얻습니다.
@@ -1500,7 +1500,7 @@ $ ./todo view todo.txt
 
 ## 난수 {#randomness}
 
-![this picture is the ultimate source of randomness and wackiness](assets/images/input-and-output/random.png){width=358 height=362 .right}
+![이 그림은 무작위성과 엉뚱함의 궁극적인 원천입니다](assets/images/input-and-output/random.png){width=358 height=362 .right}
 
 프로그래밍을 하다 보면 무작위 데이터가 필요한 경우가 많습니다.
 주사위를 던져야 하는 게임을 만들거나 프로그램을 시험할 테스트 데이터를 생성해야 할 수도 있지요.
@@ -1809,7 +1809,7 @@ askForNumber gen = do
         askForNumber newGen
 ```
 
-![jack of diamonds](assets/images/input-and-output/jackofdiamonds.png){.left width=313 height=280}
+![다이아몬드 잭](assets/images/input-and-output/jackofdiamonds.png){.left width=313 height=280}
 
 난수 생성기를 받아 사용자에게 숫자를 입력받고 정답을 맞혔는지 알려 주는 I/O 액션을 반환하는 `askForNumber` 함수를 만듭니다.
 이 함수에서 먼저 인자로 받은 생성기를 기반으로 난수와 새로운 생성기를 만들어 각각 `randNumber`과 `newGen`이라고 부릅니다.
@@ -1875,7 +1875,7 @@ main = do
 
 ## 바이트 문자열 {#bytestrings}
 
-![like normal string, only they byte ... what a pedestrian pun this is](assets/images/input-and-output/chainchomp.png){.right width=306 height=390}
+![일반 문자열과 같지만 바이트(byte) 단위입니다… 참 평범한 말장난이군요](assets/images/input-and-output/chainchomp.png){.right width=306 height=390}
 
 리스트는 멋지고 유용한 자료 구조입니다.
 지금까지 거의 모든 곳에서 리스트를 사용했습니다.
@@ -1918,7 +1918,7 @@ main = do
 지연된 바이트 문자열로 파일을 처리하면 청크 단위로 읽습니다.
 메모리 사용량이 급증하지 않고 32 KiB는 CPU의 L2 캐시에도 잘 들어맞을 가능성이 높으므로 좋습니다.
 
-`Data.ByteString.Lazy`의 [documentation](https://hackage.haskell.org/package/bytestring/docs/Data-ByteString-Lazy.html)를 살펴보면 `Data.List`의 함수들과 이름이 같은 함수가 많고, 타입 시그니처에서 `[a]` 대신 `ByteString`이, `a` 대신 `Word8`이 사용된다는 것을 알 수 있습니다.
+`Data.ByteString.Lazy`의 [문서](https://hackage.haskell.org/package/bytestring/docs/Data-ByteString-Lazy.html)를 살펴보면 `Data.List`의 함수들과 이름이 같은 함수가 많고, 타입 시그니처에서 `[a]` 대신 `ByteString`이, `a` 대신 `Word8`이 사용된다는 것을 알 수 있습니다.
 이름이 같은 함수는 대부분 리스트에 적용하는 함수와 똑같이 동작합니다.
 이름이 같으므로 스크립트에서 한정된 임포트를 한 뒤 GHCi에 그 스크립트를 불러와 바이트 문자열을 가지고 놀아 봅시다.
 
@@ -2028,7 +2028,7 @@ $ runhaskell bytestringcopy.hs something.txt ../../something.txt
 
 ## 예외 {#exceptions}
 
-![timberr!!!!](assets/images/input-and-output/timber.png){.left width=308 height=394}
+![나무가 쓰러진다!!!!](assets/images/input-and-output/timber.png){.left width=308 height=394}
 
 모든 언어에는 어떤 식으로든 실패할 수 있는 프로시저, 함수, 코드 조각이 있습니다.
 어쩔 수 없는 현실입니다.
@@ -2068,7 +2068,7 @@ ghci> head []
 *** Exception: Prelude.head: empty list
 ```
 
-![Stop right there, criminal scum! Nobody breaks the law on my watch! Now pay your fine or it's off to jail.](assets/images/input-and-output/police.png){width=241 height=328 .left}
+![거기 멈춰라, 범죄자! 내가 지키는 동안에는 누구도 법을 어길 수 없다! 벌금을 내지 않으면 감옥행이다.](assets/images/input-and-output/police.png){width=241 height=328 .left}
 
 순수 코드도 예외를 던질 수 있지만 예외를 잡는 것은 코드의 I/O 부분(`main`으로 이어지는 `do` 블록 안에 있을 때)에서만 가능합니다.
 순수 코드는 지연적이며 명확한 실행 순서가 없으므로 어떤 것이 언제 평가될지(또는 평가되기는 할지) 알 수 없지만 I/O 코드는 그렇지 않기 때문입니다.
@@ -2146,7 +2146,7 @@ main = do (fileName:_) <- getArgs
 `catch`에 전달한 첫 I/O 액션이 I/O 예외를 던지면 그 예외가 핸들러에 전달되고 핸들러가 무엇을 할지 결정합니다.
 따라서 최종 결과는 첫 번째 인자와 똑같이 동작하거나 첫 I/O 액션이 예외를 던졌을 때 핸들러가 지시하는 일을 수행하는 I/O 액션입니다.
 
-![non sequitor](assets/images/input-and-output/puppy.png){.right width=334 height=240}
+![앞뒤가 맞지 않는 이야기](assets/images/input-and-output/puppy.png){.right width=334 height=240}
 
 Java나 Python 같은 언어의 *try-catch* 블록에 익숙하다면 `catch` 함수는 그와 비슷합니다.
 첫 번째 인자는 시도할 대상으로, 다른 명령형 언어의 *try* 블록에 있는 내용과 비슷합니다.
@@ -2222,7 +2222,7 @@ handler e
 여기서는 `System.IO.Error`의 두 가지 새로운 함수인 `isDoesNotExistError`{.label .function}와 `ioError`{.label .function}를 사용했습니다.
 `isDoesNotExistError`는 `IOError`에 대한 술어입니다. 즉 `IOError`를 받아 `True` 또는 `False`를 반환하는 함수로, 타입은 `isDoesNotExistError :: IOError -> Bool`입니다.
 핸들러에 전달된 예외에 적용해 파일이 존재하지 않아 발생한 오류인지 확인합니다.
-여기서는 [guard](syntax-in-functions.html#guards-guards) 문법을 사용했지만 *if else*를 사용할 수도 있었습니다.
+여기서는 [가드](syntax-in-functions.html#guards-guards) 문법을 사용했지만 *if else*를 사용할 수도 있었습니다.
 파일이 존재하지 않아 발생한 오류가 아니라면 `ioError` 함수를 사용해 핸들러에 전달된 예외를 다시 던집니다.
 타입은 `ioError :: IOException -> IO a`이므로 `IOError`를 받아 그 예외를 던지는 I/O 액션을 생성합니다.
 I/O 액션은 실제로 결과를 내지 않으므로 타입이 `IO a`이며 <code>IO *anything*</code>처럼 동작할 수 있습니다.
@@ -2261,7 +2261,7 @@ handler e
 정해 둔 어떤 조건에도 맞지 않는 예외는 반드시 다시 던지세요. 그렇지 않으면 프로그램이 실패를 알렸어야 할 상황에서도 조용히 실패하게 됩니다.
 
 `System.IO.Error`은 오류를 일으킨 파일의 핸들이나 파일 이름처럼 예외가 갖는 속성을 알아내는 함수도 내보냅니다.
-이 함수들은 `ioe`로 시작하며 문서에서 [full list of them](https://hackage.haskell.org/package/base/docs/System-IO-Error.html#g:3)을 확인할 수 있습니다.
+이 함수들은 `ioe`로 시작하며 문서에서 [전체 목록](https://hackage.haskell.org/package/base/docs/System-IO-Error.html#g:3)을 확인할 수 있습니다.
 오류가 발생한 파일의 이름을 출력하고 싶다고 합시다.
 핸들러에는 오직 `IOError`만 전달되어 다른 것은 알지 못하므로 `getArgs`에서 얻은 `fileName`을 출력할 수 없습니다.
 함수는 자신이 호출될 때 받은 인자에만 의존합니다.
