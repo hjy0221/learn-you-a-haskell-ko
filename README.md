@@ -2,7 +2,7 @@
 
 **[한국어 교재 웹사이트에서 읽기 (GitHub Pages)](https://hjy0221.github.io/learn-you-a-haskell-ko/chapters.html)**
 
-> 번역 진행 중: 현재 1~7장과 FAQ가 한국어로 번역되었으며, 나머지 7장은 영어 원문입니다. 완역이나 감수를 완료한 판본이 아닙니다.
+> 번역 진행 중: 현재 1~8장과 FAQ가 한국어로 번역되었으며, 나머지 6장은 영어 원문입니다. 완역이나 감수를 완료한 판본이 아닙니다.
 
 - 원저자: Miran Lipovača
 - 원본: [Learn You a Haskell — 커뮤니티 판](https://github.com/learnyouahaskell/learnyouahaskell.github.io)
@@ -20,7 +20,7 @@
 - [x] [5. 재귀](source_md/recursion.md)
 - [x] [6. 고차 함수](source_md/higher-order-functions.md)
 - [x] [7. 모듈](source_md/modules.md)
-- [ ] [8. 직접 만드는 타입과 타입 클래스](source_md/making-our-own-types-and-typeclasses.md)
+- [x] [8. 직접 만드는 타입과 타입 클래스](source_md/making-our-own-types-and-typeclasses.md)
 - [ ] [9. 입출력](source_md/input-and-output.md)
 - [ ] [10. 함수형 문제 해결](source_md/functionally-solving-problems.md)
 - [ ] [11. 펑터, 애플리케이티브 펑터와 모노이드](source_md/functors-applicative-functors-and-monoids.md)
