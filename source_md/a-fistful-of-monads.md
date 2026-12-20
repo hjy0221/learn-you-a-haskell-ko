@@ -1,51 +1,51 @@
 ---
 chapter: 12
-title: "A Fistful of Monads"
+title: "모나드 한 줌"
 ---
 
-When we first talked about functors, we saw that they were a useful concept for values that can be mapped over.
-Then, we took that concept one step further by introducing applicative functors, which allow us to view values of certain data types as values with contexts and use normal functions on those values while preserving the meaning of those contexts.
+처음 펑터를 이야기할 때 펑터가 매핑을 적용할 수 있는 값에 유용한 개념임을 보았습니다.
+그다음 애플리케이티브 펑터를 도입해 그 개념을 한 걸음 발전시켰습니다. 특정 데이터 타입의 값을 문맥 있는 값으로 보고 문맥의 의미를 보존하면서 일반 함수를 이용할 수 있게 해 줍니다.
 
-In this chapter, we'll learn about monads, which are just beefed up applicative functors, much like applicative functors are only beefed up functors.
+이번 장에서는 모나드를 배웁니다. 애플리케이티브 펑터가 강화된 펑터일 뿐인 것처럼 모나드는 강화된 애플리케이티브 펑터입니다.
 
 ![more cool than u](assets/images/a-fistful-of-monads/smugpig.png){.right width=307 height=168}
 
-When we started off with functors, we saw that it's possible to map functions over various data types.
-We saw that for this purpose, the `Functor` type class was introduced and it had us asking the question: when we have a function of type `a -> b` and some data type `f a`, how do we map that function over the data type to end up with `f b`?
-We saw how to map something over a `Maybe a`, a list `[a]`, an `IO a` etc.
-We even saw how to map a function `a -> b` over other functions of type `r -> a` to get functions of type `r -> b`.
-To answer this question of how to map a function over some data type, all we had to do was look at the type of `fmap`:
+펑터부터 시작할 때 다양한 데이터 타입에 함수를 매핑할 수 있음을 보았습니다.
+이 목적에 `Functor` 타입 클래스가 도입되었고 다음 질문을 하게 되었습니다. 타입 `a -> b`의 함수와 데이터 타입 `f a`가 있을 때 어떻게 그 데이터 타입에 함수를 매핑하여 `f b`를 얻을까요?
+`Maybe a`, 리스트 `[a]`, `IO a` 등에 무언가를 매핑하는 방법을 보았습니다.
+심지어 `a -> b` 함수를 `r -> a` 타입인 다른 함수에 매핑하여 `r -> b` 타입 함수를 얻는 방법도 보았습니다.
+어떤 데이터 타입에 함수를 매핑하는 방법에 대한 질문에 답하기 위해서는 `fmap`의 타입을 살펴보기만 하면 되었습니다.
 
 ```{.haskell:hs}
 fmap :: (Functor f) => (a -> b) -> f a -> f b
 ```
 
-And then make it work for our data type by writing the appropriate `Functor` instance.
+그런 다음 적절한 `Functor` 인스턴스를 작성하여 우리의 데이터 타입에서 동작하도록 했습니다.
 
-Then we saw a possible improvement of functors and said, hey, what if that function `a -> b` is already wrapped inside a functor value?
-Like, what if we have `Just (*3)`, how do we apply that to `Just 5`?
-What if we don't want to apply it to `Just 5` but to a `Nothing` instead?
-Or if we have `[(*2),(+4)]`, how would we apply that to `[1,2,3]`?
-How would that work even?
-For this, the `Applicative` type class was introduced, in which we wanted the answer to the following type:
+그 후 펑터를 개선할 가능성을 보고 말했습니다. 어라, 함수 `a -> b` 자체가 이미 펑터 값으로 감싸져 있다면 어떨까요?
+가령 `Just (*3)`가 있을 때 `Just 5`에 어떻게 적용할까요?
+`Just 5`가 아닌 `Nothing`에 적용하고 싶다면요?
+또한 `[(*2),(+4)]`이 있다면 `[1,2,3]`에 어떻게 적용할까요?
+어떻게 동작할 수 있을까요?
+이를 위해 `Applicative` 타입 클래스가 도입되었고 다음 타입에 대한 답을 원했습니다.
 
 ```{.haskell:hs}
 (<*>) :: (Applicative f) => f (a -> b) -> f a -> f b
 ```
 
-We also saw that we can take a normal value and wrap it inside a data type.
-For instance, we can take a `1` and wrap it so that it becomes a `Just 1`.
-Or we can make it into a `[1]`.
-Or an I/O action that does nothing and just yields `1`.
-The function that does this is called `pure`.
+또한 일반 값을 받아 데이터 타입 안에 감쌀 수 있다는 점도 보았습니다.
+가령 `1`을 받아 `Just 1`이 되도록 감쌀 수 있습니다.
+또는 `[1]`로 만들 수도 있습니다.
+아무것도 하지 않고 `1`만 내놓는 I/O 액션으로 만들 수도 있습니다.
+이 일을 하는 함수를 `pure`라고 부릅니다.
 
-Like we said, an applicative value can be seen as a value with an added context.
-A *fancy* value, to put it in technical terms.
-For instance, the character `'a'` is just a normal character, whereas `Just 'a'` has some added context.
-Instead of a `Char`, we have a `Maybe Char`, which tells us that its value might be a character, but it could also be an absence of a character.
+말했듯 애플리케이티브 값은 문맥이 추가된 값으로 볼 수 있습니다.
+기술적 용어로 말하면 *고급스러운* 값입니다.
+예를 들어 문자 `'a'`는 그냥 일반 문자이고 `Just 'a'`에는 문맥이 추가되어 있습니다.
+`Char` 대신 `Maybe Char`가 있고 이는 값이 문자일 수도 있지만 문자가 없을 수도 있음을 알려 줍니다.
 
-It was neat to see how the `Applicative` type class allowed us to use normal functions on these values with context and how that context was preserved.
-Observe:
+`Applicative` 타입 클래스가 문맥 있는 값에 일반 함수를 사용할 수 있게 해 주고 그 문맥을 보존하는 모습을 보는 것은 근사했습니다.
+보세요.
 
 ```{.haskell:hs}
 ghci> (*) <$> Just 2 <*> Just 8
@@ -56,43 +56,43 @@ ghci> (-) <$> [3,4] <*> [1,2,3]
 [2,1,0,3,2,1]
 ```
 
-Ah, cool, so now that we treat them as applicative values, `Maybe a` values represent computations that might have failed, `[a]` values represent computations that have several results (non-deterministic computations), `IO a` values represent values that have side-effects, etc.
+아하, 멋집니다. 이제 애플리케이티브 값으로 취급하므로 `Maybe a` 값은 실패했을 수도 있는 계산을, `[a]` 값은 여러 결과를 갖는 계산(비결정적 계산)을, `IO a` 값은 부수 효과가 있는 값을 나타내는 식입니다.
 
-Monads are a natural extension of applicative functors and with them we're concerned with this: if you have a value with a context, `m a`, how do you apply to it a function that takes a normal `a` and returns a value with a context?
-That is, how do you apply a function of type `a -> m b` to a value of type `m a`?
-So essentially, we will want this function:
+모나드는 애플리케이티브 펑터의 자연스러운 확장이며 모나드에서는 다음에 관심을 가집니다. 문맥이 있는 값 `m a`가 있다면, 일반적인 `a`를 받아 문맥 있는 값을 반환하는 함수를 어떻게 적용할까요?
+즉 `a -> m b` 타입 함수를 `m a` 타입 값에 어떻게 적용할까요?
+따라서 본질적으로 다음 함수를 원합니다.
 
 ```{.haskell:hs}
 (>>=) :: (Monad m) => m a -> (a -> m b) -> m b
 ```
 
-**If we have a fancy value and a function that takes a normal value but returns a fancy value, how do we feed that fancy value into the function?**
-This is the main question that we will concern ourselves when dealing with monads.
-We write `m a` instead of `f a` because the `m` stands for `Monad`, but monads are just applicative functors that support `>>=`.
-The `>>=` function is pronounced as *bind*.
+**고급스러운 값과 일반 값을 받아 고급스러운 값을 반환하는 함수가 있다면 그 고급스러운 값을 어떻게 함수에 전달할까요?**
+이것이 모나드를 다룰 때 우리가 관심을 가질 주된 질문입니다.
+`m`이 `Monad`를 뜻하므로 `f a` 대신 `m a`라고 쓰지만 모나드는 그저 `>>=`을 지원하는 애플리케이티브 펑터입니다.
+`>>=` 함수는 *bind*(바인드)라고 발음합니다.
 
-When we have a normal value `a` and a normal function `a -> b` it's really easy to feed the value to the function --- you just apply the function to the value normally and that's it.
-But when we're dealing with values that come with certain contexts, it takes a bit of thinking to see how these fancy values are fed to functions and how to take into account their behavior, but you'll see that it's easy as one two three.
+일반 값 `a`와 일반 함수 `a -> b`가 있다면 함수에 값을 전달하기는 아주 쉽습니다. 평범하게 함수를 값에 적용하고 끝입니다.
+하지만 특정 문맥을 가진 값들을 다루면 이런 고급스러운 값을 어떻게 함수에 전달하고 어떻게 동작을 고려할지 약간 생각해야 합니다. 그렇지만 하나, 둘, 셋만큼 쉽다는 것을 알게 될 것입니다.
 
-## Getting our feet wet with Maybe {#getting-our-feet-wet-with-maybe}
+## Maybe로 첫발 내딛기 {#getting-our-feet-wet-with-maybe}
 
 ![monads, grasshoppa](assets/images/a-fistful-of-monads/buddha.png){.left width=302 height=387}
 
-Now that we have a vague idea of what monads are about, let's see if we can make that idea a bit less vague.
+이제 모나드가 무엇인지 어렴풋이 알았으니 그 생각을 조금 더 명확히 할 수 있는지 봅시다.
 
-Much to no one's surprise, `Maybe` is a monad, so let's explore it a bit more and see if we can combine it with what we know about monads.
+놀랄 일도 아니지만 `Maybe`는 모나드이므로 조금 더 탐구하고 모나드에 대해 아는 것과 결합할 수 있는지 봅시다.
 
 ::: {.hintbox}
-Make sure you understand [applicatives](functors-applicative-functors-and-monoids.html#applicative-functors) at this point.
-It's good if you have a feel for how the various `Applicative` instances work and what kind of computations they represent, because monads are nothing more than taking our existing applicative knowledge and upgrading it.
+이 시점에서 [applicatives](functors-applicative-functors-and-monoids.html#applicative-functors)(애플리케이티브)를 이해했는지 확인하세요.
+모나드는 기존 애플리케이티브 지식을 발전시키는 것에 지나지 않으므로 다양한 `Applicative` 인스턴스가 어떻게 동작하고 어떤 종류의 계산을 나타내는지 감을 잡아 두면 좋습니다.
 :::
 
-A value of type `Maybe a` represents a value of type `a` with the context of possible failure attached.
-A value of `Just "dharma"` means that the string `"dharma"` is there whereas a value of `Nothing` represents its absence, or if you look at the string as the result of a computation, it means that the computation has failed.
+`Maybe a` 타입의 값은 실패 가능성이라는 문맥이 붙은 `a` 타입 값을 나타냅니다.
+`Just "dharma"` 값은 문자열 `"dharma"`이 있음을 뜻하지만 `Nothing` 값은 그것의 부재, 또는 문자열을 계산의 결과로 본다면 계산이 실패했음을 나타냅니다.
 
-When we looked at `Maybe` as a functor, we saw that if we want to `fmap` a function over it, it gets mapped over the insides if it's a `Just` value, otherwise the `Nothing` is kept because there's nothing to map it over!
+`Maybe`를 펑터로 보았을 때 `fmap`로 함수 매핑을 하고 싶다면 `Just` 값인 경우 내부에 매핑되고, 그렇지 않으면 매핑할 것이 없으니 `Nothing`이 유지됨을 보았습니다!
 
-Like this:
+이렇게요.
 
 ```{.haskell:hs}
 ghci> fmap (++"!") (Just "wisdom")
@@ -101,10 +101,10 @@ ghci> fmap (++"!") Nothing
 Nothing
 ```
 
-As an applicative functor, it functions similarly.
-However, applicatives also have the function wrapped.
-`Maybe` is an applicative functor in such a way that when we use `<*>` to apply a function inside a `Maybe` to a value that's inside a `Maybe`, they both have to be `Just` values for the result to be a `Just` value, otherwise the result is `Nothing`.
-It makes sense because if you're missing either the function or the thing you're applying it to, you can't make something up out of thin air, so you have to propagate the failure:
+애플리케이티브 펑터로서도 비슷하게 작동합니다.
+다만 애플리케이티브에서는 함수도 감싸져 있습니다.
+`Maybe`는 `<*>`로 `Maybe` 안의 함수를 `Maybe` 안의 값에 적용할 때 양쪽 모두 `Just` 값이어야 결과가 `Just` 값이 되고, 그렇지 않으면 결과는 `Nothing`인 방식의 애플리케이티브 펑터입니다.
+함수나 적용 대상 중 어느 하나라도 없다면 무에서 무언가를 만들어 낼 수 없으므로 실패를 전파해야 한다는 점에서 말이 됩니다.
 
 ```{.haskell:hs}
 ghci> Just (+3) <*> Just 3
@@ -115,8 +115,8 @@ ghci> Just ord <*> Nothing
 Nothing
 ```
 
-When we use the applicative style to have normal functions act on `Maybe` values, it's similar.
-All the values have to be `Just` values, otherwise it's all for `Nothing`!
+일반 함수가 `Maybe` 값에 작용하도록 애플리케이티브 스타일을 사용할 때도 비슷합니다.
+모든 값이 `Just` 값이어야 합니다. 그렇지 않으면 모두 `Nothing`입니다!
 
 ```{.haskell:hs}
 ghci> max <$> Just 3 <*> Just 6
@@ -125,15 +125,15 @@ ghci> max <$> Just 3 <*> Nothing
 Nothing
 ```
 
-And now, let's think about how we would do `>>=` for `Maybe`.
-Like we said, `>>=` takes a monadic value, and a function that takes a normal value and returns a monadic value and manages to apply that function to the monadic value.
-How does it do that, if the function takes a normal value?
-Well, to do that, it has to take into account the context of that monadic value.
+이제 `Maybe`에 대한 `>>=`를 어떻게 할지 생각해 봅시다.
+말했듯 `>>=`는 모나드 값과 일반 값을 받아 모나드 값을 반환하는 함수를 받아, 모나드 값에 그 함수를 적용해 냅니다.
+함수는 일반 값을 받는데 어떻게 그것을 할까요?
+그러려면 모나드 값의 문맥을 고려해야 합니다.
 
-In this case, `>>=` would take a `Maybe a` value and a function of type `a -> Maybe b` and somehow apply the function to the `Maybe a`.
-To figure out how it does that, we can use the intuition that we have from `Maybe` being an applicative functor.
-Let's say that we have a function `\x -> Just (x+1)`.
-It takes a number, adds `1` to it and wraps it in a `Just`:
+이 경우 `>>=`는 `Maybe a` 값과 `a -> Maybe b` 타입 함수를 받아 어떻게든 `Maybe a`에 함수를 적용할 것입니다.
+어떻게 하는지 알아내기 위해 `Maybe`가 애플리케이티브 펑터임에서 얻은 직관을 쓸 수 있습니다.
+함수 `\x -> Just (x+1)`가 있다고 합시다.
+숫자를 받아 `1`을 더하고 `Just`로 감쌉니다.
 
 ```{.haskell:hs}
 ghci> (\x -> Just (x+1)) 1
@@ -142,18 +142,18 @@ ghci> (\x -> Just (x+1)) 100
 Just 101
 ```
 
-If we feed it `1`, it evaluates to `Just 2`.
-If we give it the number `100`, the result is `Just 101`.
-Very straightforward.
-Now here's the kicker: how do we feed a `Maybe` value to this function?
-If we think about how `Maybe` acts as an applicative functor, answering this is pretty easy.
-If we feed it a `Just` value, take what's inside the `Just` and apply the function to it.
-If give it a `Nothing`, hmm, well, then we're left with a function but `Nothing` to apply it to.
-In that case, let's just do what we did before and say that the result is `Nothing`.
+`1`을 전달하면 `Just 2`로 평가됩니다.
+숫자 `100`을 주면 결과는 `Just 101`입니다.
+아주 단순합니다.
+이제 핵심 질문입니다. `Maybe` 값을 어떻게 이 함수에 전달할까요?
+`Maybe`가 애플리케이티브 펑터로 어떻게 동작하는지 생각하면 답하기 아주 쉽습니다.
+`Just` 값을 전달한다면 `Just` 내부의 것을 꺼내 함수를 적용합니다.
+`Nothing`을 주면, 음, 함수는 있지만 적용할 것은 `Nothing`입니다.
+그 경우 전에 했던 대로 결과는 `Nothing`이라고 합시다.
 
-Instead of calling it `>>=`, let's call it `applyMaybe` for now.
-It takes a `Maybe a` and a function that returns a `Maybe b` and manages to apply that function to the `Maybe a`.
-Here it is in code:
+지금은 `>>=`라고 부르지 말고 `applyMaybe`라고 부릅시다.
+`Maybe a`와 `Maybe b`를 반환하는 함수를 받아 `Maybe a`에 그 함수를 적용해 냅니다.
+다음은 코드입니다.
 
 ```{.haskell:hs}
 applyMaybe :: Maybe a -> (a -> Maybe b) -> Maybe b
@@ -161,8 +161,8 @@ applyMaybe Nothing f  = Nothing
 applyMaybe (Just x) f = f x
 ```
 
-Okay, now let's play with it for a bit.
-We'll use it as an infix function so that the `Maybe` value is on the left side and the function on the right:
+좋습니다. 이제 조금 가지고 놀아 봅시다.
+`Maybe` 값이 왼쪽에, 함수가 오른쪽에 있도록 중위 함수로 사용합니다.
 
 ```{.haskell:hs}
 ghci> Just 3 `applyMaybe` \x -> Just (x+1)
@@ -175,10 +175,10 @@ ghci> Nothing `applyMaybe` \x -> Just (x ++ " :)")
 Nothing
 ```
 
-In the above example, we see that when we used `applyMaybe` with a `Just` value and a function, the function simply got applied to the value inside the `Just`.
-When we tried to use it with a `Nothing`, the whole result was `Nothing`.
-What about if the function returns a `Nothing`?
-Let's see:
+위 예에서 `Just` 값과 함수에 `applyMaybe`를 사용했을 때 함수가 단순히 `Just` 내부 값에 적용되는 것을 보았습니다.
+`Nothing`과 사용하려 했을 때는 전체 결과가 `Nothing`이었습니다.
+함수가 `Nothing`을 반환한다면 어떨까요?
+봅시다.
 
 ```{.haskell:hs}
 ghci> Just 3 `applyMaybe` \x -> if x > 2 then Just x else Nothing
@@ -187,25 +187,25 @@ ghci> Just 1 `applyMaybe` \x -> if x > 2 then Just x else Nothing
 Nothing
 ```
 
-Just what we expected.
-If the monadic value on the left is a `Nothing`, the whole thing is `Nothing`.
-And if the function on the right returns a `Nothing`, the result is `Nothing` again.
-This is very similar to when we used `Maybe` as an applicative and we got a `Nothing` result if somewhere in there was a `Nothing`.
+예상한 그대로입니다.
+왼쪽 모나드 값이 `Nothing`이면 전체는 `Nothing`입니다.
+오른쪽 함수가 `Nothing`을 반환해도 결과는 다시 `Nothing`입니다.
+`Maybe`를 애플리케이티브로 사용했을 때 어딘가에 `Nothing`이 있으면 `Nothing` 결과를 얻었던 것과 매우 비슷합니다.
 
-It looks like that for `Maybe`, we've figured out how to take a fancy value and feed it to a function that takes a normal value and returns a fancy one.
-We did this by keeping in mind that a `Maybe` value represents a computation that might have failed.
+`Maybe`에 대해 고급스러운 값을 받아 일반 값을 받아 고급스러운 값을 반환하는 함수에 전달하는 방법을 알아낸 것 같습니다.
+`Maybe` 값이 실패했을 수도 있는 계산을 나타낸다는 점을 염두에 두어 이 일을 했습니다.
 
-You might be asking yourself, how is this useful?
-It may seem like applicative functors are stronger than monads, since applicative functors allow us to take a normal function and make it operate on values with contexts.
-We'll see that monads can do that as well because they're an upgrade of applicative functors, and that they can also do some cool stuff that applicative functors can't.
+이것이 어떻게 유용한지 궁금할 수도 있습니다.
+애플리케이티브 펑터는 일반 함수를 받아 문맥 있는 값에 작용하게 할 수 있으므로 모나드보다 강력해 보일 수도 있습니다.
+모나드는 애플리케이티브 펑터의 개선판이므로 그것도 할 수 있으며, 애플리케이티브 펑터가 할 수 없는 멋진 일도 할 수 있음을 보게 될 것입니다.
 
-We'll come back to `Maybe` in a minute, but first, let's check out the type class that belongs to monads.
+잠시 후 `Maybe`로 돌아오겠지만 먼저 모나드에 속하는 타입 클래스를 확인합시다.
 
-## The Monad type class {#the-monad-type-class}
+## Monad 타입 클래스 {#the-monad-type-class}
 
-Just like functors have the `Functor` type class and applicative functors have the `Applicative` type class, monads come with their own type class: `Monad`!
-Wow, who would have thought?
-This is what the type class looks like:
+펑터에 `Functor` 타입 클래스가 있고 애플리케이티브 펑터에 `Applicative` 타입 클래스가 있듯 모나드에는 자체 타입 클래스 `Monad`가 있습니다!
+와, 누가 상상이나 했을까요?
+타입 클래스는 다음과 같은 모습입니다.
 
 ```{.haskell:hs}
 class Applicative m => Monad m where
@@ -220,32 +220,32 @@ class Applicative m => Monad m where
 
 ![this is you on monads](assets/images/a-fistful-of-monads/kid.png){.right width=363 height=451}
 
-In order to make a `Monad` instance, we first need an `Applicative` instance, just like `Applicative` itself needs `Functor`.
+`Monad` 인스턴스를 만들려면 먼저 `Applicative` 인스턴스가 필요합니다. `Applicative` 자체가 `Functor`를 필요로 하는 것과 같습니다.
 
-The first function that the `Monad` type class defines is `return`.
-It's the same as `pure`, only with a different name.
-Its type is `(Monad m) => a -> m a`.
-It takes a value and puts it in a minimal default context that still holds that value.
-In other words, it takes something and wraps it in a monad.
-It always does the same thing as the `pure` function from the `Applicative` type class, which means we're already acquainted with `return`.
-We already used `return` when doing I/O.
-We used it to take a value and make a bogus I/O action that does nothing but yield that value.
-For `Maybe` it takes a value and wraps it in a `Just`.
+`Monad` 타입 클래스가 정의하는 첫 함수는 `return`입니다.
+`pure`와 같은데 이름만 다릅니다.
+타입은 `(Monad m) => a -> m a`입니다.
+값을 받아 여전히 그 값을 담는 최소한의 기본 문맥에 넣습니다.
+다시 말해 무언가를 받아 모나드로 감쌉니다.
+언제나 `Applicative` 타입 클래스의 `pure` 함수와 같은 일을 하므로 우리는 이미 `return`과 친숙합니다.
+I/O를 다룰 때 `return`을 사용했습니다.
+값을 받아 아무것도 하지 않고 그 값만 내놓는 가짜 I/O 액션을 만드는 데 썼습니다.
+`Maybe`의 경우 값을 받아 `Just`로 감쌉니다.
 
 ::: {.hintbox}
-Just a reminder: `return` is nothing like the `return` that's in most other languages.
-It doesn't end function execution or anything, it just takes a normal value and puts it in a context.
+다시 한번 상기합시다. `return`은 대부분의 다른 언어에 있는 `return`와 전혀 다릅니다.
+함수 실행을 끝내는 등의 기능은 없고 일반 값을 받아 문맥에 넣기만 합니다.
 :::
 
 ![hmmm yaes](assets/images/a-fistful-of-monads/tur2.png){.left width=169 height=145}
 
-The next function is `>>=`, or bind.
-It's like function application, only instead of taking a normal value and feeding it to a normal function, it takes a monadic value (that is, a value with a context) and feeds it to a function that takes a normal value but returns a monadic value.
+다음 함수는 `>>=`, 즉 바인드입니다.
+함수 적용과 비슷하지만 일반 값을 받아 일반 함수에 전달하는 대신 모나드 값(즉 문맥이 있는 값)을 받아 일반 값을 받지만 모나드 값을 반환하는 함수에 전달합니다.
 
-Next up, we have `>>`.
-We won't pay too much attention to it for now because it comes with a default implementation and we pretty much never implement it when making `Monad` instances.
+다음은 `>>`입니다.
+기본 구현이 제공되며 `Monad` 인스턴스를 만들 때 거의 구현하지 않으므로 지금은 크게 신경 쓰지 않겠습니다.
 
-Now that we know what the `Monad` type class looks like, let's take a look at how `Maybe` is an instance of `Monad`!
+`Monad` 타입 클래스가 어떻게 생겼는지 알았으니 `Maybe`가 어떻게 `Monad`의 인스턴스인지 살펴봅시다!
 
 ```{.haskell:hs}
 instance Monad Maybe where
@@ -253,12 +253,12 @@ instance Monad Maybe where
     Just x >>= f  = f x
 ```
 
-Both `return` and `(>>)` have default implementations, so we usually omit them in instances.
-The `>>=` function is the same as our `applyMaybe`.
-When feeding the `Maybe a` to our function, we keep in mind the context and return a `Nothing` if the value on the left is `Nothing` because if there's no value then there's no way to apply our function to it.
-If it's a `Just` we take what's inside and apply `f` to it.
+`return`과 `(>>)` 모두 기본 구현이 있으므로 인스턴스에서는 보통 생략합니다.
+`>>=` 함수는 우리의 `applyMaybe`와 같습니다.
+`Maybe a`를 함수에 전달할 때 문맥을 염두에 두고 왼쪽 값이 `Nothing`이면 `Nothing`을 반환합니다. 값이 없으면 함수를 적용할 방법이 없으니까요.
+`Just`라면 내부의 것을 꺼내 `f`를 적용합니다.
 
-We can play around with `Maybe` as a monad:
+모나드로서 `Maybe`를 가지고 놀 수 있습니다.
 
 ```{.haskell:hs}
 ghci> return "WHAT" :: Maybe String
@@ -269,45 +269,45 @@ ghci> Nothing >>= \x -> return (x*10)
 Nothing
 ```
 
-Nothing new or exciting on the first line since we already used `pure` with `Maybe` and we know that `return` is just `pure` with a different name.
-The next two lines showcase `>>=` a bit more.
+첫 줄은 새롭거나 신나는 것은 없습니다. 이미 `Maybe`와 `pure`를 사용했고 `return`은 이름만 다른 `pure`임을 알기 때문입니다.
+다음 두 줄은 `>>=`를 조금 더 보여 줍니다.
 
-Notice how when we fed `Just 9` to the function `\x -> return (x*10)`, the `x` took on the value `9` inside the function.
-It seems as though we were able to extract the value from a `Maybe` without pattern-matching.
-And we still didn't lose the context of our `Maybe` value, because when it's `Nothing`, the result of using `>>=` will be `Nothing` as well.
+`Just 9`를 함수 `\x -> return (x*10)`에 전달했을 때 함수 내부의 `x`가 값 `9`를 취했음을 주목하세요.
+패턴 매칭 없이 `Maybe`에서 값을 추출할 수 있었던 것 같습니다.
+그러면서도 `Maybe` 값의 문맥을 잃지 않았습니다. `Nothing`일 때 `>>=`를 사용한 결과 역시 `Nothing`이기 때문입니다.
 
-## Walk the line {#walk-the-line}
+## 줄타기 {#walk-the-line}
 
 ![pierre](assets/images/a-fistful-of-monads/pierre.png){.left width=374 height=405}
 
-Now that we know how to feed a `Maybe a` value to a function of type `a -> Maybe b` while taking into account the context of possible failure, let's see how we can use `>>=` repeatedly to handle computations of several `Maybe a` values.
+실패 가능성의 문맥을 고려하며 `Maybe a` 값을 `a -> Maybe b` 타입 함수에 전달하는 방법을 알았으니 `>>=`를 반복적으로 사용해 여러 `Maybe a` 값의 계산을 처리하는 방법을 봅시다.
 
-Pierre has decided to take a break from his job at the fish farm and try tightrope walking.
-He's not that bad at it, but he does have one problem: birds keep landing on his balancing pole!
-They come and they take a short rest, chat with their avian friends and then take off in search of breadcrumbs.
-This wouldn't bother him so much if the number of birds on the left side of the pole was always equal to the number of birds on the right side.
-But sometimes, all the birds decide that they like one side better and so they throw him off balance, which results in an embarrassing tumble for Pierre (he's using a safety net).
+피에르는 양식장 일을 잠시 쉬고 줄타기에 도전하기로 했습니다.
+그리 못하지는 않지만 문제가 하나 있습니다. 새들이 자꾸 균형을 잡는 장대에 내려앉습니다!
+새들은 와서 잠시 쉬고 새 친구들과 이야기를 나눈 뒤 빵 부스러기를 찾아 날아갑니다.
+장대 왼쪽의 새 수가 항상 오른쪽 새 수와 같았다면 피에르는 크게 신경 쓰지 않았을 것입니다.
+그러나 가끔 모든 새가 한쪽을 더 좋아한다고 정해 피에르가 균형을 잃게 되고, 당황스럽게 떨어집니다(안전망을 사용하고 있습니다).
 
-Let's say that he keeps his balance if the number of birds on the left side of the pole and on the right side of the pole is within three.
-So if there's one bird on the right side and four birds on the left side, he's okay.
-But if a fifth bird lands on the left side, then he loses his balance and takes a dive.
+장대 왼쪽과 오른쪽에 있는 새의 수 차이가 3 이하일 때 균형을 유지한다고 합시다.
+따라서 오른쪽에 한 마리, 왼쪽에 네 마리가 있으면 괜찮습니다.
+그러나 왼쪽에 다섯 번째 새가 내려앉으면 균형을 잃고 떨어집니다.
 
-We're going to simulate birds landing on and flying away from the pole and see if Pierre is still at it after a certain number of birdy arrivals and departures.
-For instance, we want to see what happens to Pierre if first one bird arrives on the left side, then four birds occupy the right side and then the bird that was on the left side decides to fly away.
+새들이 장대에 내려앉고 날아가는 것을 시뮬레이션하여 특정 횟수의 새들의 도착과 출발 이후에도 피에르가 줄타기를 하고 있는지 확인할 것입니다.
+가령 먼저 왼쪽에 새 한 마리가 도착한 후 오른쪽에 네 마리가 자리 잡고 왼쪽에 있던 새가 날아가기로 한다면 피에르에게 무슨 일이 벌어지는지 보고 싶습니다.
 
-We can represent the pole with a simple pair of integers.
-The first component will signify the number of birds on the left side and the second component the number of birds on the right side:
+장대를 간단한 정수의 쌍으로 표현할 수 있습니다.
+첫 성분은 왼쪽에 있는 새의 수를, 두 번째 성분은 오른쪽에 있는 새의 수를 나타냅니다.
 
 ```{.haskell:hs}
 type Birds = Int
 type Pole = (Birds,Birds)
 ```
 
-First we made a type synonym for `Int`, called `Birds`, because we're using integers to represent how many birds there are.
-And then we made a type synonym `(Birds,Birds)` and we called it `Pole` (not to be confused with a person of Polish descent).
+새가 몇 마리 있는지를 정수로 나타내므로 먼저 `Int`의 타입 동의어 `Birds`를 만들었습니다.
+그런 다음 타입 동의어 `(Birds,Birds)`를 만들어 `Pole`이라고 불렀습니다(폴란드 출신 사람과 혼동하지 마세요).
 
-Next up, how about we make a function that takes a number of birds and lands them on one side of the pole.
-Here are the functions:
+다음은 새의 수를 받아 장대의 한쪽에 새들을 내려앉히는 함수를 만들면 어떨까요?
+함수들은 다음과 같습니다.
 
 ```{.haskell:hs}
 landLeft :: Birds -> Pole -> Pole
@@ -317,8 +317,8 @@ landRight :: Birds -> Pole -> Pole
 landRight n (left,right) = (left,right + n)
 ```
 
-Pretty straightforward stuff.
-Let's try them out:
+아주 단순합니다.
+시험해 봅시다.
 
 ```{.haskell:hs}
 ghci> landLeft 2 (0,0)
@@ -329,25 +329,25 @@ ghci> landRight (-1) (1,2)
 (1,1)
 ```
 
-To make birds fly away we just had a negative number of birds land on one side.
-Because landing a bird on the `Pole` returns a `Pole`, we can chain applications of `landLeft` and `landRight`:
+새를 날아가게 하려면 한쪽에 음수 마리의 새를 내려앉히기만 하면 됩니다.
+`Pole`에 새를 내려앉히면 `Pole`을 반환하므로 `landLeft`와 `landRight`를 연쇄적으로 적용할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> landLeft 2 (landRight 1 (landLeft 1 (0,0)))
 (3,1)
 ```
 
-When we apply the function `landLeft 1` to `(0,0)` we get `(1,0)`.
-Then, we land a bird on the right side, resulting in `(1,1)`.
-Finally two birds land on the left side, resulting in `(3,1)`.
-We apply a function to something by first writing the function and then writing its parameter, but here it would be better if the pole went first and then the landing function.
-If we make a function like this:
+함수 `landLeft 1`을 `(0,0)`에 적용하면 `(1,0)`을 얻습니다.
+그다음 오른쪽에 새를 한 마리 내려앉혀 `(1,1)`을 얻습니다.
+마지막으로 왼쪽에 두 마리가 내려앉아 `(3,1)`을 얻습니다.
+함수를 적용하려면 먼저 함수를 쓰고 그 매개변수를 쓰지만 여기서는 장대를 먼저 쓰고 다음에 내려앉히는 함수를 쓰는 것이 더 좋을 것입니다.
+다음과 같은 함수를 만들면요.
 
 ```{.haskell:hs}
 x -: f = f x
 ```
 
-We can apply functions by first writing the parameter and then the function:
+먼저 매개변수를 쓰고 이어서 함수를 써서 적용할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> 100 -: (*3)
@@ -358,39 +358,39 @@ ghci> (0,0) -: landLeft 2
 (2,0)
 ```
 
-By using this, we can repeatedly land birds on the pole in a more readable manner:
+이것을 사용해 더 읽기 쉽게 장대에 새를 반복적으로 내려앉힐 수 있습니다.
 
 ```{.haskell:hs}
 ghci> (0,0) -: landLeft 1 -: landRight 1 -: landLeft 2
 (3,1)
 ```
 
-Pretty cool!
-This example is equivalent to the one before where we repeatedly landed birds on the pole, only it looks neater.
-Here, it's more obvious that we start off with `(0,0)` and then land one bird one the left, then one on the right and finally two on the left.
+꽤 멋집니다!
+이 예에서는 장대에 반복적으로 새를 내려앉힌 이전 예와 동등한 일을 하지만 더 깔끔해 보입니다.
+여기서는 `(0,0)`에서 시작해 왼쪽에 한 마리, 오른쪽에 한 마리, 마지막으로 왼쪽에 두 마리를 내려앉힌다는 점이 더 분명합니다.
 
-So far so good, but what happens if 10 birds land on one side?
+지금까지는 좋습니다. 하지만 한쪽에 새 열 마리가 내려앉으면 어떻게 될까요?
 
 ```{.haskell:hs}
 ghci> landLeft 10 (0,3)
 (10,3)
 ```
 
-10 birds on the left side and only 3 on the right?
-That's sure to send poor Pierre falling through the air!
-This is pretty obvious here but what if we had a sequence of landings like this:
+왼쪽에 열 마리, 오른쪽에 세 마리뿐이라니요?
+불쌍한 피에르를 공중에서 떨어지게 할 것이 분명합니다!
+여기서는 꽤 분명하지만 다음과 같은 착륙 순서가 있으면 어떨까요?
 
 ```{.haskell:hs}
 ghci> (0,0) -: landLeft 1 -: landRight 4 -: landLeft (-1) -: landRight (-2)
 (0,2)
 ```
 
-It might seem like everything is okay but if you follow the steps here, you'll see that at one time there are 4 birds on the right side and no birds on the left!
-To fix this, we have to take another look at our `landLeft` and `landRight` functions.
-From what we've seen, we want these functions to be able to fail.
-That is, we want them to return a new pole if the balance is okay but fail if the birds land in a lopsided manner.
-And what better way to add a context of failure to value than by using `Maybe`!
-Let's rework these functions:
+모든 것이 괜찮아 보일 수 있지만 여기서 단계를 따라가면 한때 오른쪽에 네 마리, 왼쪽에는 한 마리도 없음을 알게 됩니다!
+이를 고치려면 `landLeft` 및 `landRight` 함수를 다시 살펴봐야 합니다.
+지금까지 본 바로는 이 함수들이 실패할 수 있기를 원합니다.
+즉 균형이 괜찮다면 새 장대를 반환하지만 새들이 한쪽에 치우쳐 내려앉으면 실패하기를 원합니다.
+값에 실패 문맥을 추가하는 데 `Maybe`를 사용하는 것보다 나은 방법이 있을까요!
+이 함수들을 다시 작성합시다.
 
 ```{.haskell:hs}
 landLeft :: Birds -> Pole -> Maybe Pole
@@ -404,13 +404,13 @@ landRight n (left,right)
     | otherwise                    = Nothing
 ```
 
-Instead of returning a `Pole` these functions now return a `Maybe Pole`.
-They still take the number of birds and the old pole as before, but then they check if landing that many birds on the pole would throw Pierre off balance.
-We use guards to check if the difference between the number of birds on the new pole is less than 4.
-If it is, we wrap the new pole in a `Just` and return that.
-If it isn't, we return a `Nothing`, indicating failure.
+이제 이 함수들은 `Pole` 대신 `Maybe Pole`를 반환합니다.
+여전히 이전처럼 새의 수와 기존 장대를 받지만 그만큼 새를 내려앉히면 피에르가 균형을 잃을지 검사합니다.
+가드로 새 장대에 있는 새의 수 차이가 4보다 작은지 검사합니다.
+그렇다면 새 장대를 `Just`로 감싸 반환합니다.
+그렇지 않으면 실패를 나타내는 `Nothing`을 반환합니다.
 
-Let's give these babies a go:
+이 녀석들을 시험해 봅시다.
 
 ```{.haskell:hs}
 ghci> landLeft 2 (0,0)
@@ -419,54 +419,54 @@ ghci> landLeft 10 (0,3)
 Nothing
 ```
 
-Nice!
-When we land birds without throwing Pierre off balance, we get a new pole wrapped in a `Just`.
-But when many more birds end up on one side of the pole, we get a `Nothing`.
-This is cool, but we seem to have lost the ability to repeatedly land birds on the pole.
-We can't do `landLeft 1 (landRight 1 (0,0))` anymore because when we apply `landRight 1` to `(0,0)`, we don't get a `Pole`, but a `Maybe Pole`.
-`landLeft 1` takes a `Pole` and not a `Maybe Pole`.
+좋습니다!
+피에르가 균형을 잃지 않도록 새를 내려앉히면 `Just`로 감싼 새 장대를 얻습니다.
+그러나 장대 한쪽에 훨씬 더 많은 새가 생기면 `Nothing`을 얻습니다.
+멋지지만 장대에 새를 반복해서 내려앉히는 능력을 잃어버린 것 같습니다.
+이제 `landLeft 1 (landRight 1 (0,0))`을 할 수 없습니다. `(0,0)`에 `landRight 1`를 적용할 때 `Pole`이 아닌 `Maybe Pole`를 얻기 때문입니다.
+`landLeft 1`은 `Maybe Pole`가 아닌 `Pole`을 받습니다.
 
-We need a way of taking a `Maybe Pole` and feeding it to a function that takes a `Pole` and returns a `Maybe Pole`.
-Luckily, we have `>>=`, which does just that for `Maybe`.
-Let's give it a go:
+`Maybe Pole`를 받아 `Pole`을 받고 `Maybe Pole`를 반환하는 함수에 전달하는 방법이 필요합니다.
+다행히 `Maybe`에서 바로 그 일을 하는 `>>=`가 있습니다.
+시험해 봅시다.
 
 ```{.haskell:hs}
 ghci> landRight 1 (0,0) >>= landLeft 2
 Just (2,1)
 ```
 
-Remember, `landLeft 2` has a type of `Pole -> Maybe Pole`.
-We couldn't just feed it the `Maybe Pole` that is the result of `landRight 1 (0,0)`, so we use `>>=` to take that value with a context and give it to `landLeft 2`.
-`>>=` does indeed allow us to treat the `Maybe` value as a value with context because if we feed a `Nothing` into `landLeft 2`, the result is `Nothing` and the failure is propagated:
+`landLeft 2`의 타입은 `Pole -> Maybe Pole`임을 기억하세요.
+`landRight 1 (0,0)`의 결과인 `Maybe Pole`를 그냥 전달할 수 없으므로 `>>=`를 사용해 문맥 있는 그 값을 `landLeft 2`에 전달합니다.
+`>>=`는 실제로 `Maybe` 값을 문맥 있는 값으로 취급하게 해 줍니다. `Nothing`을 `landLeft 2`에 전달하면 결과가 `Nothing`이며 실패가 전파되기 때문입니다.
 
 ```{.haskell:hs}
 ghci> Nothing >>= landLeft 2
 Nothing
 ```
 
-With this, we can now chain landings that may fail because `>>=` allows us to feed a monadic value to a function that takes a normal one.
+이것으로 실패할 수 있는 착륙들을 연결할 수 있게 되었습니다. `>>=`가 모나드 값을 일반 값을 받는 함수에 전달할 수 있게 해 주기 때문입니다.
 
-Here's a sequence of birdy landings:
+다음은 새들이 차례로 내려앉는 예입니다.
 
 ```{.haskell:hs}
 ghci> return (0,0) >>= landRight 2 >>= landLeft 2 >>= landRight 2
 Just (2,4)
 ```
 
-At the beginning, we used `return` to take a pole and wrap it in a `Just`.
-We could have just applied `landRight 2` to `(0,0)`, it would have been the same, but this way we can be more consistent by using `>>=` for every function.
-`Just (0,0)` gets fed to `landRight 2`, resulting in `Just (0,2)`.
-This, in turn, gets fed to `landLeft 2`, resulting in `Just (2,2)`, and so on.
+처음에는 `return`을 사용해 장대를 받아 `Just`로 감쌌습니다.
+`(0,0)`에 `landRight 2`을 그냥 적용해도 같지만 이렇게 하면 모든 함수에 일관되게 `>>=`를 사용할 수 있습니다.
+`Just (0,0)`가 `landRight 2`에 전달되어 `Just (0,2)`이 됩니다.
+이는 다시 `landLeft 2`에 전달되어 `Just (2,2)`이 되는 식입니다.
 
-Remember this example from before we introduced failure into Pierre's routine:
+피에르의 줄타기에 실패를 도입하기 전의 예를 기억하나요?
 
 ```{.haskell:hs}
 ghci> (0,0) -: landLeft 1 -: landRight 4 -: landLeft (-1) -: landRight (-2)
 (0,2)
 ```
 
-It didn't simulate his interaction with birds very well because in the middle there his balance was off but the result didn't reflect that.
-But let's give that a go now by using monadic application (`>>=`) instead of normal application:
+중간에 균형을 잃었는데도 결과에 반영되지 않았기 때문에 새들과의 상호작용을 잘 시뮬레이션하지 못했습니다.
+하지만 이제 일반 적용 대신 모나드 적용(`>>=`)을 사용해 시도해 봅시다.
 
 ```{.haskell:hs}
 ghci> return (0,0) >>= landLeft 1 >>= landRight 4 >>= landLeft (-1) >>= landRight (-2)
@@ -475,56 +475,56 @@ Nothing
 
 ![iama banana](assets/images/a-fistful-of-monads/banana.png){.right width=262 height=130}
 
-Awesome.
-The final result represents failure, which is what we expected.
-Let's see how this result was obtained.
-First, `return` puts `(0,0)` into a default context, making it a `Just (0,0)`.
-Then, `Just (0,0) >>= landLeft 1` happens.
-Since the `Just (0,0)` is a `Just` value, `landLeft 1` gets applied to `(0,0)`, resulting in a `Just (1,0)`, because the birds are still relatively balanced.
-Next, `Just (1,0) >>= landRight 4` takes place and the result is `Just (1,4)` as the balance of the birds is still intact, although just barely.
-`Just (1,4)` gets fed to `landLeft (-1)`.
-This means that `landLeft (-1) (1,4)` takes place.
-Now because of how `landLeft` works, this results in a `Nothing`, because the resulting pole is off balance.
-Now that we have a `Nothing`, it gets fed to `landRight (-2)`, but because it's a `Nothing`, the result is automatically `Nothing`, as we have nothing to apply `landRight (-2)` to.
+멋집니다.
+최종 결과는 예상한 대로 실패를 나타냅니다.
+이 결과를 어떻게 얻었는지 봅시다.
+먼저 `return`이 `(0,0)`을 기본 문맥에 넣어 `Just (0,0)`으로 만듭니다.
+그런 다음 `Just (0,0) >>= landLeft 1`가 일어납니다.
+`Just (0,0)`이 `Just` 값이므로 `landLeft 1`이 `(0,0)`에 적용되고 새들이 여전히 비교적 균형을 이루어 `Just (1,0)`이 나옵니다.
+다음으로 `Just (1,0) >>= landRight 4`이 일어나 아슬아슬하지만 여전히 새들의 균형이 유지되어 `Just (1,4)`이 결과입니다.
+`Just (1,4)`가 `landLeft (-1)`에 전달됩니다.
+즉 `landLeft (-1) (1,4)`이 일어납니다.
+`landLeft`의 동작 방식 때문에 결과 장대가 균형을 잃어 `Nothing`이 됩니다.
+이제 `Nothing`이 있어 `landRight (-2)`에 전달되지만 `Nothing`이므로 `landRight (-2)`를 적용할 값이 없어 결과는 자동으로 `Nothing`입니다.
 
-We couldn't have achieved this by just using `Maybe` as an applicative.
-If you try it, you'll get stuck, because applicative functors don't allow for the applicative values to interact with each other very much.
-They can, at best, be used as parameters to a function by using the applicative style.
-The applicative operators will fetch their results and feed them to the function in a manner appropriate for each applicative and then put the final applicative value together, but there isn't that much interaction going on between them.
-Here, however, each step relies on the previous one's result.
-On every landing, the possible result from the previous one is examined and the pole is checked for balance.
-This determines whether the landing will succeed or fail.
+`Maybe`를 애플리케이티브로 사용하는 것만으로는 이를 달성할 수 없었을 것입니다.
+시도하면 막힐 것입니다. 애플리케이티브 펑터는 애플리케이티브 값끼리 크게 상호작용하도록 허용하지 않기 때문입니다.
+기껏해야 애플리케이티브 스타일로 함수의 매개변수로 사용할 수 있습니다.
+애플리케이티브 연산자는 각 애플리케이티브에 맞는 방식으로 그 결과들을 가져와 함수에 전달한 후 최종 애플리케이티브 값을 만들지만 사이에 많은 상호작용이 일어나지는 않습니다.
+하지만 여기서는 각 단계가 이전 단계의 결과에 의존합니다.
+착륙할 때마다 이전 착륙의 가능한 결과를 검사하고 장대의 균형을 확인합니다.
+이로써 착륙의 성공 또는 실패를 결정합니다.
 
-We may also devise a function that ignores the current number of birds on the balancing pole and just makes Pierre slip and fall.
-We can call it `banana`:
+균형 장대에 있는 현재 새의 수를 무시하고 피에르가 미끄러져 떨어지게 하는 함수도 고안할 수 있습니다.
+`banana`라고 부를 수 있습니다.
 
 ```{.haskell:hs}
 banana :: Pole -> Maybe Pole
 banana _ = Nothing
 ```
 
-Now we can chain it together with our bird landings.
-It will always cause our walker to fall, because it ignores whatever is passed to it and always returns a failure.
-Check it:
+이제 이것을 새들의 착륙과 연결할 수 있습니다.
+전달된 것을 무엇이든 무시하고 항상 실패를 반환하기 때문에 줄타기하는 사람을 반드시 떨어지게 합니다.
+확인해 보세요.
 
 ```{.haskell:hs}
 ghci> return (0,0) >>= landLeft 1 >>= banana >>= landRight 1
 Nothing
 ```
 
-The value `Just (1,0)` gets fed to `banana`, but it produces a `Nothing`, which causes everything to result in a `Nothing`.
-How unfortunate!
+값 `Just (1,0)`이 `banana`에 전달되지만 `Nothing`을 만들어 내므로 모든 결과가 `Nothing`이 됩니다.
+안타깝군요!
 
-Instead of making functions that ignore their input and just return a predetermined monadic value, we can use the `>>` function, whose default implementation is this:
+입력을 무시하고 미리 정한 모나드 값만 반환하는 함수를 만드는 대신 기본 구현이 다음과 같은 `>>` 함수를 사용할 수 있습니다.
 
 ```{.haskell:hs}
 (>>) :: (Monad m) => m a -> m b -> m b
 m >> n = m >>= \_ -> n
 ```
 
-Normally, passing some value to a function that ignores its parameter and always just returns some predetermined value would always result in that predetermined value.
-With monads however, their context and meaning has to be considered as well.
-Here's how `>>` acts with `Maybe`:
+보통 매개변수를 무시하고 항상 미리 정한 값을 반환하는 함수에 어떤 값을 전달하면 언제나 미리 정한 값이 결과가 됩니다.
+그러나 모나드에서는 그 문맥과 의미 역시 고려되어야 합니다.
+`Maybe`에서 `>>`가 동작하는 방식은 다음과 같습니다.
 
 ```{.haskell:hs}
 ghci> Nothing >> Just 3
@@ -535,19 +535,19 @@ ghci> Just 3 >> Nothing
 Nothing
 ```
 
-If you replace `>>` with `>>= \_ ->`, it's easy to see why it acts like it does.
+`>>`를 `>>= \_ ->`로 바꾸면 왜 그렇게 동작하는지 알기 쉽습니다.
 
-We can replace our `banana` function in the chain with a `>>` and then a `Nothing`:
+연쇄에서 `banana` 함수를 `>>`와 그 뒤의 `Nothing`으로 대체할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> return (0,0) >>= landLeft 1 >> Nothing >>= landRight 1
 Nothing
 ```
 
-There we go, guaranteed and obvious failure!
+됐습니다. 확실하고 명백한 실패입니다!
 
-It's also worth taking a look at what this would look like if we hadn't made the clever choice of treating `Maybe` values as values with a failure context and feeding them to functions like we did.
-Here's how a series of bird landings would look like:
+`Maybe` 값을 실패 문맥이 있는 값으로 취급하고 했던 것처럼 함수에 전달하는 영리한 선택을 하지 않았다면 어떤 모습이었을지도 볼 가치가 있습니다.
+새들의 일련의 착륙은 이런 모습일 것입니다.
 
 ```{.haskell:hs}
 routine :: Maybe Pole
@@ -562,58 +562,58 @@ routine = case landLeft 1 (0,0) of
 
 ![john joe glanton](assets/images/a-fistful-of-monads/centaur.png){.right width=297 height=331}
 
-We land a bird on the left and then we examine the possibility of failure and the possibility of success.
-In the case of failure, we return a `Nothing`.
-In the case of success, we land birds on the right and then do the same thing all over again.
-Converting this monstrosity into a neat chain of monadic applications with `>>=` is a classic example of how the `Maybe` monad saves us a lot of time when we have to successively do computations that are based on computations that might have failed.
+왼쪽에 새를 한 마리 내려앉히고 실패 가능성과 성공 가능성을 살펴봅니다.
+실패하면 `Nothing`을 반환합니다.
+성공하면 오른쪽에 새들을 내려앉히고 또다시 똑같이 합니다.
+이 괴물을 `>>=`를 이용한 깔끔한 모나드 적용 연쇄로 바꾸는 일은 실패했을 수 있는 계산을 바탕으로 연속적으로 계산해야 할 때 `Maybe` 모나드가 얼마나 많은 시간을 절약하는지 보여 주는 고전적인 예입니다.
 
-Notice how the `Maybe` implementation of `>>=` features exactly this logic of seeing if a value is `Nothing` and if it is, returning a `Nothing` right away and if it isn't, going forward with what's inside the `Just`.
+`>>=`의 `Maybe` 구현에서 값이 `Nothing`인지 검사하고 그렇다면 곧바로 `Nothing`을 반환하며 그렇지 않다면 `Just` 내부의 것으로 계속하는 바로 이 논리가 포함되어 있음에 주목하세요.
 
-In this section, we took some functions that we had and saw that they would work better if the values that they returned supported failure.
-By turning those values into `Maybe` values and replacing normal function application with `>>=`, we got a mechanism for handling failure pretty much for free, because `>>=` is supposed to preserve the context of the value to which it applies functions.
-In this case, the context was that our values were values with failure and so when we applied functions to such values, the possibility of failure was always taken into account.
+이번 절에서는 몇몇 함수가 반환하는 값이 실패를 지원하면 더 잘 동작함을 보았습니다.
+그 값들을 `Maybe` 값으로 바꾸고 일반 함수 적용을 `>>=`로 대체하면서 실패 처리 메커니즘을 거의 공짜로 얻었습니다. `>>=`는 함수를 적용하는 값의 문맥을 보존하도록 되어 있기 때문입니다.
+이 경우 문맥은 값이 실패할 수 있다는 것이었으므로 이런 값에 함수를 적용할 때 실패 가능성이 항상 고려되었습니다.
 
-## do notation {#do-notation}
+## do 표기법 {#do-notation}
 
-Monads in Haskell are so useful that they got their own special syntax called `do` notation.
-We've already encountered `do` notation when we were doing I/O and there we said that it was for gluing together several I/O actions into one.
-Well, as it turns out, `do` notation isn't just for `IO`, but can be used for any monad.
-Its principle is still the same: gluing together monadic values in sequence.
-We're going to take a look at how `do` notation works and why it's useful.
+하스켈의 모나드는 매우 유용해서 `do` 표기법이라는 특별한 문법을 가지게 되었습니다.
+I/O를 할 때 이미 `do` 표기법을 만났고 여러 I/O 액션을 하나로 연결하기 위한 것이라고 했습니다.
+실제로 `do` 표기법은 `IO`만을 위한 것이 아니라 어떤 모나드에서도 사용할 수 있습니다.
+원리는 여전히 같습니다. 모나드 값들을 순차적으로 연결하는 것입니다.
+`do` 표기법이 어떻게 동작하고 왜 유용한지 살펴봅니다.
 
-Consider this familiar example of monadic application:
+모나드 적용의 익숙한 예를 생각해 보세요.
 
 ```{.haskell:hs}
 ghci> Just 3 >>= (\x -> Just (show x ++ "!"))
 Just "3!"
 ```
 
-Been there, done that.
-Feeding a monadic value to a function that returns one, no big deal.
-Notice how when we do this, `x` becomes `3` inside the lambda.
-Once we're inside that lambda, it's just a normal value rather than a monadic value.
-Now, what if we had another `>>=` inside that function?
-Check this out:
+이미 해 본 것입니다.
+모나드 값을 모나드 값을 반환하는 함수에 전달하는 것, 별일 아닙니다.
+이때 람다 내부에서 `x`가 `3`이 되는 것에 주목하세요.
+일단 람다 내부에 들어가면 모나드 값이 아닌 일반 값일 뿐입니다.
+이제 그 함수 내부에 또 다른 `>>=`가 있다면요?
+확인해 보세요.
 
 ```{.haskell:hs}
 ghci> Just 3 >>= (\x -> Just "!" >>= (\y -> Just (show x ++ y)))
 Just "3!"
 ```
 
-Ah, a nested use of `>>=`!
-In the outermost lambda, we feed `Just "!"` to the lambda `\y -> Just (show x ++ y)`.
-Inside this lambda, the `y` becomes `"!"`.
-`x` is still `3` because we got it from the outer lambda.
-All this sort of reminds me of the following expression:
+아하, 중첩된 `>>=` 사용입니다!
+가장 바깥쪽 람다에서 `Just "!"`를 람다 `\y -> Just (show x ++ y)`에 전달합니다.
+이 람다 내부에서 `y`는 `"!"`이 됩니다.
+`x`는 바깥 람다에서 얻었으므로 여전히 `3`입니다.
+이 모든 것이 다음 표현식을 떠올리게 합니다.
 
 ```{.haskell:hs}
 ghci> let x = 3; y = "!" in show x ++ y
 "3!"
 ```
 
-The main difference between these two is that the values in the former example are monadic.
-They're values with a failure context.
-We can replace any of them with a failure:
+두 가지의 주된 차이는 앞 예의 값들이 모나드 값이라는 점입니다.
+실패 문맥이 있는 값입니다.
+그중 어느 것이든 실패로 바꿀 수 있습니다.
 
 ```{.haskell:hs}
 ghci> Nothing >>= (\x -> Just "!" >>= (\y -> Just (show x ++ y)))
@@ -624,11 +624,11 @@ ghci> Just 3 >>= (\x -> Just "!" >>= (\y -> Nothing))
 Nothing
 ```
 
-In the first line, feeding a `Nothing` to a function naturally results in a `Nothing`.
-In the second line, we feed `Just 3` to a function and the `x` becomes `3`, but then we feed a `Nothing` to the inner lambda and the result of that is `Nothing`, which causes the outer lambda to produce `Nothing` as well.
-So this is sort of like assigning values to variables in `let` expressions, only that the values in question are monadic values.
+첫 줄에서 `Nothing`을 함수에 전달하면 자연스럽게 `Nothing`이 결과가 됩니다.
+두 번째 줄에서 `Just 3`을 함수에 전달하면 `x`가 `3`이 되지만 내부 람다에 `Nothing`을 전달하므로 결과는 `Nothing`이 되고 바깥 람다도 `Nothing`을 생성하게 됩니다.
+따라서 `let` 표현식에서 변수에 값을 할당하는 것과 비슷하지만 여기서 다루는 값들은 모나드 값입니다.
 
-To further illustrate this point, let's write this in a script and have each `Maybe` value take up its own line:
+이를 더 명확하게 설명하기 위해 스크립트에 작성하고 각 `Maybe` 값이 한 줄씩 차지하도록 합시다.
 
 ```{.haskell:hs}
 foo :: Maybe String
@@ -637,8 +637,8 @@ foo = Just 3   >>= (\x ->
       Just (show x ++ y)))
 ```
 
-To save us from writing all these annoying lambdas, Haskell gives us `do` notation.
-It allows us to write the previous piece of code like this:
+이 귀찮은 람다를 모두 작성하지 않도록 하스켈은 `do` 표기법을 제공합니다.
+앞의 코드를 다음처럼 쓸 수 있게 합니다.
 
 ```{.haskell:hs}
 foo :: Maybe String
@@ -650,27 +650,27 @@ foo = do
 
 ![90s owl](assets/images/a-fistful-of-monads/owld.png){.right width=269 height=348}
 
-It would seem as though we've gained the ability to temporarily extract things from `Maybe` values without having to check if the `Maybe` values are `Just` values or `Nothing` values at every step.
-How cool!
-If any of the values that we try to extract from are `Nothing`, the whole `do` expression will result in a `Nothing`.
-We're yanking out their (possibly existing) values and letting `>>=` worry about the context that comes with those values.
-It's important to remember that `do` expressions are just different syntax for chaining monadic values.
+`Maybe` 값이 `Just`인지 `Nothing`인지 매 단계 검사하지 않고 `Maybe` 값에서 무언가를 일시적으로 추출하는 능력을 얻은 것 같습니다.
+얼마나 멋진가요!
+추출하려는 값 중 하나라도 `Nothing`이면 전체 `do` 표현식의 결과는 `Nothing`입니다.
+(존재할 수도 있는) 값들을 꺼내 그 값에 따라오는 문맥은 `>>=`에 맡기는 것입니다.
+`do` 표현식은 그저 모나드 값들을 연결하는 다른 문법임을 기억하는 것이 중요합니다.
 
-In a `do` expression, every line is a monadic value.
-To inspect its result, we use `<-`.
-If we have a `Maybe String` and we bind it with `<-` to a variable, that variable will be a `String`, just like when we used `>>=` to feed monadic values to lambdas.
-The last monadic value in a `do` expression, like `Just (show x ++ y)` here, can't be used with `<-` to bind its result, because that wouldn't make sense if we translated the `do` expression back to a chain of `>>=` applications.
-Rather, its result is the result of the whole glued up monadic value, taking into account the possible failure of any previous ones.
+`do` 표현식에서 각 줄은 모나드 값입니다.
+결과를 조사하기 위해 `<-`를 사용합니다.
+`Maybe String`가 있고 `<-`로 변수에 바인딩하면 그 변수는 `String`가 됩니다. `>>=`로 모나드 값을 람다에 전달했던 것과 같습니다.
+여기서 `Just (show x ++ y)`와 같은 `do` 표현식의 마지막 모나드 값은 `<-`로 결과를 바인딩하는 데 사용할 수 없습니다. `do` 표현식을 `>>=` 적용의 연쇄로 되돌려 번역하면 말이 되지 않기 때문입니다.
+대신 마지막 값의 결과가 앞의 것들 중 어느 것이라도 실패했을 가능성을 고려한 전체 연결된 모나드 값의 결과입니다.
 
-For instance, examine the following line:
+예를 들어 다음 줄을 살펴보세요.
 
 ```{.haskell:hs}
 ghci> Just 9 >>= (\x -> Just (x > 8))
 Just True
 ```
 
-Because the left parameter of `>>=` is a `Just` value, the lambda is applied to `9` and the result is a `Just True`.
-If we rewrite this in `do` notation, we get:
+`>>=`의 왼쪽 매개변수가 `Just` 값이므로 람다가 `9`에 적용되고 결과는 `Just True`입니다.
+이를 `do` 표기법으로 다시 쓰면 다음과 같습니다.
 
 ```{.haskell:hs}
 marySue :: Maybe Bool
@@ -679,12 +679,12 @@ marySue = do
     Just (x > 8)
 ```
 
-If we compare these two, it's easy to see why the result of the whole monadic value is the result of the last monadic value in the `do` expression with all the previous ones chained into it.
+둘을 비교하면 전체 모나드 값의 결과가 왜 그 앞의 모든 것이 연결된 `do` 표현식의 마지막 모나드 값의 결과인지 쉽게 알 수 있습니다.
 
-Our tightrope walker's routine can also be expressed with `do` notation.
-`landLeft` and `landRight` take a number of birds and a pole and produce a pole wrapped in a `Just`, unless the tightrope walker slips, in which case a `Nothing` is produced.
-We used `>>=` to chain successive steps because each one relied on the previous one and each one had an added context of possible failure.
-Here's two birds landing on the left side, then two birds landing on the right and then one bird landing on the left:
+줄타기하는 사람의 일과도 `do` 표기법으로 표현할 수 있습니다.
+`landLeft`와 `landRight`는 새 수와 장대를 받아 `Just`로 감싼 장대를 생성하지만 줄타기하는 사람이 미끄러지면 `Nothing`을 생성합니다.
+각 단계가 이전 단계에 의존하고 실패 가능성이라는 문맥이 추가되어 있었으므로 `>>=`로 연속적인 단계들을 연결했습니다.
+다음은 왼쪽에 두 마리, 오른쪽에 두 마리, 다시 왼쪽에 한 마리가 내려앉는 예입니다.
 
 ```{.haskell:hs}
 routine :: Maybe Pole
@@ -694,25 +694,24 @@ routine = do
     second <- landRight 2 first
     landLeft 1 second
 ```
-
-Let's see if he succeeds:
+그가 성공하는지 봅시다.
 
 ```{.haskell:hs}
 ghci> routine
 Just (3,2)
 ```
 
-He does!
-Great.
-When we were doing these routines by explicitly writing `>>=`, we usually said something like `return (0,0) >>= landLeft 2`, because `landLeft 2` is a function that returns a `Maybe` value.
-With `do` expressions however, each line must feature a monadic value.
-So we explicitly pass the previous `Pole` to the `landLeft` `landRight` functions.
-If we examined the variables to which we bound our `Maybe` values, `start` would be `(0,0)`, `first` would be `(2,0)` and so on.
+성공합니다!
+훌륭하군요.
+이러한 일과를 `>>=`를 명시적으로 작성하여 수행할 때는 보통 `return (0,0) >>= landLeft 2`처럼 말했습니다. `landLeft 2`는 `Maybe` 값을 반환하는 함수이기 때문입니다.
+그러나 `do` 표현식에서 각 줄은 모나드 값을 가져야 합니다.
+그래서 이전 `Pole`을 `landLeft`과 `landRight` 함수에 명시적으로 전달합니다.
+`Maybe` 값을 바인딩한 변수들을 살펴보면 `start`는 `(0,0)`, `first`는 `(2,0)`이 되는 식입니다.
 
-Because `do` expressions are written line by line, they may look like imperative code to some people.
-But the thing is, they're just sequential, as each value in each line relies on the result of the previous ones, along with their contexts (in this case, whether they succeeded or failed).
+`do` 표현식은 한 줄씩 작성되므로 어떤 사람들에게 명령형 코드처럼 보일 수도 있습니다.
+하지만 그저 순차적일 뿐입니다. 각 줄의 값은 이전 것들의 결과와 그 문맥(여기서는 성공했는지 실패했는지)에 의존하기 때문입니다.
 
-Again, let's take a look at what this piece of code would look like if we hadn't used the monadic aspects of `Maybe`:
+다시 `Maybe`의 모나드적 측면을 사용하지 않았다면 이 코드가 어떤 모습이었을지 봅시다.
 
 ```{.haskell:hs}
 routine :: Maybe Pole
@@ -726,9 +725,9 @@ routine =
                 Just second -> landLeft 1 second
 ```
 
-See how in the case of success, the tuple inside `Just (0,0)` becomes `start`, the result of `landLeft 2 start` becomes `first`, etc.
+성공한 경우 `Just (0,0)` 내부의 튜플이 `start`가 되고 `landLeft 2 start`의 결과가 `first`가 되는 식임을 확인하세요.
 
-If we want to throw Pierre a banana peel in `do` notation, we can do the following:
+`do` 표기법으로 피에르에게 바나나 껍질을 던지고 싶다면 다음과 같이 할 수 있습니다.
 
 ```{.haskell:hs}
 routine :: Maybe Pole
@@ -740,16 +739,16 @@ routine = do
     landLeft 1 second
 ```
 
-When we write a line in `do` notation without binding the monadic value with `<-`, it's just like putting `>>` after the monadic value whose result we want to ignore.
-We sequence the monadic value but we ignore its result because we don't care what it is and it's prettier than writing `_ <- Nothing`, which is equivalent to the above.
+`do` 표기법에서 `<-`로 모나드 값을 바인딩하지 않는 줄을 작성하면 결과를 무시하고 싶은 모나드 값 뒤에 `>>`를 놓는 것과 같습니다.
+모나드 값을 순차적으로 연결하지만 결과가 무엇이든 상관없어 무시합니다. 위와 동등한 `_ <- Nothing`를 작성하는 것보다도 더 보기 좋습니다.
 
-When to use `do` notation and when to explicitly use `>>=` is up to you.
-I think this example lends itself to explicitly writing `>>=` because each step relies specifically on the result of the previous one.
-With `do` notation, we had to specifically write on which pole the birds are landing, but every time we used what came directly before.
-But still, it gave us some insight into `do` notation.
+언제 `do` 표기법을 쓰고 언제 `>>=`를 명시적으로 쓸지는 여러분에게 달려 있습니다.
+각 단계가 바로 앞 단계의 결과에 구체적으로 의존하므로 이 예에서는 `>>=`를 명시적으로 쓰는 것이 어울린다고 생각합니다.
+`do` 표기법에서는 어느 장대에 새가 내려앉는지 구체적으로 작성해야 했지만 매번 바로 앞에서 나온 것을 사용했습니다.
+그래도 `do` 표기법에 대한 통찰을 얻었습니다.
 
-In `do` notation, when we bind monadic values to names, we can utilize pattern matching, just like in `let` expressions and function parameters.
-Here's an example of pattern matching in a `do` expression:
+`do` 표기법에서 모나드 값을 이름에 바인딩할 때 `let` 표현식과 함수 매개변수에서처럼 패턴 매칭을 활용할 수 있습니다.
+다음은 `do` 표현식에서의 패턴 매칭 예입니다.
 
 ```{.haskell:hs}
 justH :: Maybe Char
@@ -758,33 +757,33 @@ justH = do
     return x
 ```
 
-We use pattern matching to get the first character of the string `"hello"` and then we present it as the result.
-So `justH` evaluates to `Just 'h'`.
+패턴 매칭으로 문자열 `"hello"`의 첫 문자를 얻고 그것을 결과로 제시합니다.
+따라서 `justH`는 `Just 'h'`로 평가됩니다.
 
-What if this pattern matching were to fail?
-When matching on a pattern in a function fails, the next pattern is matched.
-If the matching falls through all the patterns for a given function, an error is thrown and our program crashes.
-On the other hand, failed pattern matching in `let` expressions results in an error being produced right away, because the mechanism of falling through patterns isn't present in `let` expressions.
-When pattern matching fails in a `do` expression, the `fail` function is called.
-It's part of the `MonadFail` type class, and it enables failed pattern matching to result in a failure in the context of the current monad instead of making our program crash.
+이 패턴 매칭에 실패하면 어떨까요?
+함수에서 패턴과 매칭하는 데 실패하면 다음 패턴과 매칭합니다.
+주어진 함수의 모든 패턴을 통과해 버리면 오류가 던져지고 프로그램이 중단됩니다.
+반면 `let` 표현식에서의 패턴 매칭 실패는 곧바로 오류를 발생시킵니다. `let` 표현식에는 다음 패턴으로 넘어가는 메커니즘이 없기 때문입니다.
+`do` 표현식에서 패턴 매칭에 실패하면 `fail` 함수가 호출됩니다.
+이는 `MonadFail` 타입 클래스의 일부로 패턴 매칭 실패를 프로그램 중단 대신 현재 모나드의 문맥 내 실패가 되게 합니다.
 
 ```{.haskell:hs}
 class Monad m => MonadFail m where
     fail :: String -> m a
 ```
 
-Monads that incorporate a context of possible failure (like `Maybe`) usually implement it.
-For `Maybe`, it's implemented like so:
+실패 가능성의 문맥을 포함하는 모나드(`Maybe` 같은)는 보통 이것을 구현합니다.
+`Maybe`에 대해서는 다음과 같이 구현됩니다.
 
 ```{.haskell:hs}
 instance MonadFail Maybe where
     fail _ = Nothing
 ```
 
-It ignores the error message and makes a `Nothing`.
-So when pattern matching fails in a `Maybe` value that's written in `do` notation, the whole value results in a `Nothing`.
-This is preferable to having our program crash.
-Here's a `do` expression with a pattern that's bound to fail:
+오류 메시지를 무시하고 `Nothing`을 만듭니다.
+따라서 `do` 표기법으로 작성된 `Maybe` 값에서 패턴 매칭이 실패하면 전체 값은 `Nothing`이 됩니다.
+프로그램이 중단되는 것보다 낫습니다.
+다음은 실패할 수밖에 없는 패턴의 `do` 표현식입니다.
 
 ```{.haskell:hs}
 wopwop :: Maybe Char
@@ -793,85 +792,85 @@ wopwop = do
     return x
 ```
 
-The pattern matching fails, so the effect is the same as if the whole line with the pattern was replaced with a `Nothing`.
-Let's try this out:
+패턴 매칭에 실패하므로 패턴이 있는 전체 줄을 `Nothing`으로 바꾼 것과 효과가 같습니다.
+실행해 봅시다.
 
 ```{.haskell:hs}
 ghci> wopwop
 Nothing
 ```
 
-The failed pattern matching has caused a failure within the context of our monad instead of causing a program-wide failure, which is pretty neat.
+실패한 패턴 매칭이 프로그램 전체의 실패 대신 우리 모나드의 문맥 내에서 실패를 일으켰습니다. 꽤 멋집니다.
 
-## The list monad {#the-list-monad}
+## 리스트 모나드 {#the-list-monad}
 
 ![dead cat](assets/images/a-fistful-of-monads/deadcat.png){.left width=235 height=230}
 
-So far, we've seen how `Maybe` values can be viewed as values with a failure context and how we can incorporate failure handling into our code by using `>>=` to feed them to functions.
-In this section, we're going to take a look at how to use the monadic aspects of lists to bring non-determinism into our code in a clear and readable manner.
+지금까지 `Maybe` 값을 실패 문맥이 있는 값으로 볼 수 있는 방법과 `>>=`로 함수에 전달하여 코드에 실패 처리를 통합하는 방법을 보았습니다.
+이번 절에서는 리스트의 모나드적 측면을 이용해 명확하고 읽기 쉽게 코드에 비결정성을 가져오는 방법을 살펴봅니다.
 
-We've already talked about how lists represent non-deterministic values when they're used as applicatives.
-A value like `5` is deterministic.
-It has only one result and we know exactly what it is.
-On the other hand, a value like `[3,8,9]` contains several results, so we can view it as one value that is actually many values at the same time.
-Using lists as applicative functors showcases this non-determinism nicely:
+리스트를 애플리케이티브로 사용할 때 비결정적 값을 나타내는 방법을 이미 이야기했습니다.
+`5` 같은 값은 결정적입니다.
+결과가 하나뿐이고 그것이 무엇인지 정확히 압니다.
+반면 `[3,8,9]` 같은 값은 여러 결과를 포함하므로 사실 동시에 여러 값인 하나의 값으로 볼 수 있습니다.
+리스트를 애플리케이티브 펑터로 사용하면 이 비결정성이 잘 드러납니다.
 
 ```{.haskell:hs}
 ghci> (*) <$> [1,2,3] <*> [10,100,1000]
 [10,100,1000,20,200,2000,30,300,3000]
 ```
 
-All the possible combinations of multiplying elements from the left list with elements from the right list are included in the resulting list.
-When dealing with non-determinism, there are many choices that we can make, so we just try all of them, and so the result is a non-deterministic value as well, only it has many more results.
+왼쪽 리스트의 원소들과 오른쪽 리스트의 원소들을 곱하는 모든 가능한 조합이 결과 리스트에 들어 있습니다.
+비결정성을 다루면 선택할 수 있는 것이 많으므로 그 모두를 시도하며 결과도 비결정적 값이 됩니다. 다만 결과가 훨씬 많아집니다.
 
-This context of non-determinism translates to monads very nicely.
-Let's go ahead and see what the `Monad` instance for lists looks like:
+이 비결정성 문맥은 모나드로 아주 잘 옮겨집니다.
+리스트의 `Monad` 인스턴스가 어떤 모습인지 봅시다.
 
 ```{.haskell:hs}
 instance Monad [] where
     xs >>= f = concat (map f xs)
 ```
 
-`return` does the same thing as `pure`, so we should already be familiar with `return` for lists.
-It takes a value and puts it in a minimal default context that still yields that value.
-In other words, it makes a list that has only that one value as its result.
-This is useful for when we want to just wrap a normal value into a list so that it can interact with non-deterministic values.
+`return`은 `pure`와 같은 일을 하므로 리스트의 `return`은 이미 익숙할 것입니다.
+값을 받아 여전히 그 값을 산출하는 최소한의 기본 문맥에 넣습니다.
+다시 말해 그 값 하나만 결과로 갖는 리스트를 만듭니다.
+일반 값을 리스트로 감싸 비결정적 값들과 상호작용하도록 하고 싶을 때 유용합니다.
 
-To understand how `>>=` works for lists, it's best if we take a look at it in action to gain some intuition first.
-`>>=` is about taking a value with a context (a monadic value) and feeding it to a function that takes a normal value and returns one that has context.
-If that function just produced a normal value instead of one with a context, `>>=` wouldn't be so useful because after one use, the context would be lost.
-Anyway, let's try feeding a non-deterministic value to a function:
+리스트에 대해 `>>=`가 어떻게 작동하는지 이해하려면 먼저 실제 동작을 보며 직관을 얻는 것이 좋습니다.
+`>>=`는 문맥 있는 값(모나드 값)을 받아 일반 값을 받아 문맥 있는 값을 반환하는 함수에 전달하는 것입니다.
+그 함수가 문맥 있는 값 대신 일반 값만 생성한다면 `>>=`는 그리 유용하지 않을 것입니다. 한 번 사용하면 문맥이 사라지기 때문입니다.
+어쨌든 비결정적 값을 함수에 전달해 봅시다.
 
 ```{.haskell:hs}
 ghci> [3,4,5] >>= \x -> [x,-x]
 [3,-3,4,-4,5,-5]
 ```
 
-When we used `>>=` with `Maybe`, the monadic value was fed into the function while taking care of possible failures.
-Here, it takes care of non-determinism for us.
-`[3,4,5]` is a non-deterministic value and we feed it into a function that returns a non-deterministic value as well.
-The result is also non-deterministic, and it features all the possible results of taking elements from the list `[3,4,5]` and passing them to the function `\x -> [x,-x]`.
-This function takes a number and produces two results: one negated and one that's unchanged.
-So when we use `>>=` to feed this list to the function, every number is negated and also kept unchanged.
-The `x` from the lambda takes on every value from the list that's fed to it.
+`Maybe`에서 `>>=`를 사용하면 실패 가능성을 처리하면서 모나드 값을 함수에 전달했습니다.
+여기서는 비결정성을 대신 처리합니다.
+`[3,4,5]`은 비결정적 값이며 역시 비결정적 값을 반환하는 함수에 전달합니다.
+결과 또한 비결정적이며 리스트 `[3,4,5]`에서 원소들을 가져와 함수 `\x -> [x,-x]`에 전달하는 모든 가능한 결과가 포함됩니다.
+이 함수는 숫자를 받아 두 결과를 생성합니다. 하나는 부호를 반대로 하고 다른 하나는 그대로 둡니다.
+따라서 `>>=`로 이 리스트를 함수에 전달하면 모든 숫자가 부호가 바뀌기도 하고 그대로 유지되기도 합니다.
+람다의 `x`는 전달된 리스트의 모든 값을 취합니다.
 
-To see how this is achieved, we can just follow the implementation.
-First, we start off with the list `[3,4,5]`.
-Then, we map the lambda over it and the result is the following:
+어떻게 달성되는지 보려면 구현을 따라가기만 하면 됩니다.
+먼저 리스트 `[3,4,5]`에서 시작합니다.
+그다음 람다를 리스트에 매핑하면 결과는 다음과 같습니다.
 
 ```{.haskell:hs}
 [[3,-3],[4,-4],[5,-5]]
 ```
 
-The lambda is applied to every element and we get a list of lists.
-Finally, we just flatten the list and voilà!
-We've applied a non-deterministic function to a non-deterministic value!
+람다가 모든 원소에 적용되어 리스트들의 리스트를 얻습니다.
+마지막으로 리스트를 평탄화하면 끝입니다!
+비결정적 값을 비결정적 함수에 적용했습니다!
 
-Non-determinism also includes support for failure.
-The empty list `[]` is pretty much the equivalent of `Nothing`, because it signifies the absence of a result.
-That's why failing is just defined as the empty list.
-The error message gets thrown away.
-Let's play around with lists that fail:
+비결정성에는 실패 지원도 포함됩니다.
+빈 리스트 `[]`는 결과가 없음을 뜻하므로 사실상 `Nothing`와 동등합니다.
+그래서 실패를 그냥 빈 리스트로 정의합니다.
+오류 메시지는 버려집니다.
+실패하는 리스트들을 가지고 놀아 봅시다.
 
 ```{.haskell:hs}
 ghci> [] >>= \x -> ["bad","mad","rad"]
@@ -880,13 +879,13 @@ ghci> [1,2,3] >>= \x -> []
 []
 ```
 
-In the first line, an empty list is fed into the lambda.
-Because the list has no elements, none of them can be passed to the function and so the result is an empty list.
-This is similar to feeding `Nothing` to a function.
-In the second line, each element gets passed to the function, but the element is ignored and the function just returns an empty list.
-Because the function fails for every element that goes in it, the result is a failure.
+첫 줄에서는 빈 리스트를 람다에 전달합니다.
+리스트에 원소가 없으므로 함수에 어느 것도 전달할 수 없어서 결과는 빈 리스트입니다.
+함수에 `Nothing`을 전달하는 것과 비슷합니다.
+두 번째 줄에서는 각 원소가 함수에 전달되지만 원소를 무시하고 함수는 빈 리스트만 반환합니다.
+함수가 들어오는 모든 원소에 대해 실패하므로 결과는 실패입니다.
 
-Just like with `Maybe` values, we can chain several lists with `>>=`, propagating the non-determinism:
+`Maybe` 값에서처럼 `>>=`로 여러 리스트를 연결해 비결정성을 전파할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> [1,2] >>= \n -> ['a','b'] >>= \ch -> return (n,ch)
@@ -895,19 +894,19 @@ ghci> [1,2] >>= \n -> ['a','b'] >>= \ch -> return (n,ch)
 
 ![concatmap](assets/images/a-fistful-of-monads/concatmap.png){.left width=399 height=340}
 
-The list `[1,2]` gets bound to `n` and `['a','b']` gets bound to `ch`.
-Then, we do `return (n,ch)` (or `[(n,ch)]`), which means taking a pair of `(n,ch)` and putting it in a default minimal context.
-In this case, it's making the smallest possible list that still presents `(n,ch)` as the result and features as little non-determinism as possible.
-Its effect on the context is minimal.
-What we're saying here is this: for every element in `[1,2]`, go over every element in `['a','b']` and produce a tuple of one element from each list.
+리스트 `[1,2]`의 값은 `n`에 바인딩되고 `['a','b']`의 값은 `ch`에 바인딩됩니다.
+그다음 `return (n,ch)`(또는 `[(n,ch)]`)를 수행합니다. 즉 쌍 `(n,ch)`를 받아 최소한의 기본 문맥에 넣습니다.
+이 경우 `(n,ch)`를 결과로 제시하면서 가능한 한 비결정성이 적은 가장 작은 리스트를 만드는 것입니다.
+문맥에 미치는 영향은 최소입니다.
+여기서 말하는 것은 `[1,2]`의 각 원소마다 `['a','b']`의 각 원소를 훑어 두 리스트에서 하나씩 뽑은 원소의 튜플을 생성하라는 것입니다.
 
-Generally speaking, because `return` takes a value and wraps it in a minimal context, it doesn't have any extra effect (like failing in `Maybe` or resulting in more non-determinism for lists) but it does present something as its result.
+일반적으로 `return`은 값을 받아 최소 문맥으로 감싸므로 (`Maybe`에서 실패한다거나 리스트에서 비결정성이 늘어나는 등의) 추가 효과는 없으면서 무언가를 결과로 제시합니다.
 
 ::: {.hintbox}
-When you have non-deterministic values interacting, you can view their computation as a tree where every possible result in a list represents a separate branch.
+비결정적 값들이 상호작용할 때 리스트 내부의 가능한 각 결과가 별개의 가지를 나타내는 트리로 계산을 볼 수 있습니다.
 :::
 
-Here's the previous expression rewritten in `do` notation:
+앞의 표현식을 `do` 표기법으로 다시 쓴 것입니다.
 
 ```{.haskell:hs}
 listOfTuples :: [(Int,Char)]
@@ -917,39 +916,39 @@ listOfTuples = do
     return (n,ch)
 ```
 
-This makes it a bit more obvious that `n` takes on every value from `[1,2]` and `ch` takes on every value from `['a','b']`.
-Just like with `Maybe`, we're extracting the elements from the monadic values and treating them like normal values and `>>=` takes care of the context for us.
-The context in this case is non-determinism.
+이로써 `n`은 `[1,2]`의 모든 값을, `ch`는 `['a','b']`의 모든 값을 취한다는 것이 조금 더 분명해집니다.
+`Maybe`에서처럼 모나드 값에서 원소를 추출해 일반 값처럼 취급하고 문맥은 `>>=`에 맡기는 것입니다.
+이 경우 문맥은 비결정성입니다.
 
-Using lists with `do` notation really reminds me of something we've seen before.
-Check out the following piece of code:
+리스트를 `do` 표기법으로 사용하니 전에 본 것이 정말 떠오릅니다.
+다음 코드를 보세요.
 
 ```{.haskell:hs}
 ghci> [ (n,ch) | n <- [1,2], ch <- ['a','b'] ]
 [(1,'a'),(1,'b'),(2,'a'),(2,'b')]
 ```
 
-Yes!
-List comprehensions!
-In our `do` notation example, `n` became every result from `[1,2]` and for every such result, `ch` was assigned a result from `['a','b']` and then the final line put `(n,ch)` into a default context (a singleton list) to present it as the result without introducing any additional non-determinism.
-In this list comprehension, the same thing happened, only we didn't have to write `return` at the end to present `(n,ch)` as the result because the output part of a list comprehension did that for us.
+네!
+리스트 컴프리헨션입니다!
+`do` 표기법의 예에서 `n`은 `[1,2]`의 모든 결과가 되었고 그 각각에 대해 `ch`에는 `['a','b']`의 결과가 할당되었습니다. 마지막 줄은 `(n,ch)`를 기본 문맥(원소 하나인 리스트)에 넣어 추가 비결정성을 도입하지 않고 결과로 제시했습니다.
+이 리스트 컴프리헨션에서도 같은 일이 일어났습니다. 다만 리스트 컴프리헨션의 출력 부분이 대신 해 주므로 `(n,ch)`를 결과로 제시하기 위해 마지막에 `return`을 쓸 필요는 없었습니다.
 
-In fact, list comprehensions are just syntactic sugar for using lists as monads.
-In the end, list comprehensions and lists in `do` notation translate to using `>>=` to do computations that feature non-determinism.
+실제로 리스트 컴프리헨션은 리스트를 모나드로 쓰기 위한 문법적 설탕일 뿐입니다.
+결국 리스트 컴프리헨션과 `do` 표기법의 리스트는 `>>=`를 사용해 비결정성을 나타내는 계산을 수행하는 것으로 변환됩니다.
 
-List comprehensions allow us to filter our output.
-For instance, we can filter a list of numbers to search only for that numbers whose digits contain a `7`:
+리스트 컴프리헨션을 사용하면 출력을 필터링할 수 있습니다.
+예를 들어 숫자 리스트에서 자릿수에 `7`이 들어 있는 숫자만 찾도록 필터링할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> [ x | x <- [1..50], '7' `elem` show x ]
 [7,17,27,37,47]
 ```
 
-We apply `show` to `x` to turn our number into a string and then we check if the character `'7'` is part of that string.
-Pretty clever.
-To see how filtering in list comprehensions translates to the list monad, we have to check out the `guard` function and the `Alternative` type class.
- The `Alternative` type class is for applicative functors that support a notion of failure (`empty`) and choice (`(<|>)`) that behave analogously to the operations of `Monoid`.
-Here's its definition:
+`show`를 `x`에 적용하여 숫자를 문자열로 변환한 뒤 문자 `'7'`가 그 문자열의 일부인지 검사합니다.
+꽤 영리하군요.
+리스트 컴프리헨션에서의 필터링이 리스트 모나드로 어떻게 옮겨지는지 보려면 `guard` 함수와 `Alternative` 타입 클래스를 확인해야 합니다.
+ `Alternative` 타입 클래스는 `Monoid`의 연산과 유사하게 동작하는 실패(`empty`) 및 선택(`(<|>)`) 개념을 지원하는 애플리케이티브 펑터를 위한 것입니다.
+정의는 다음과 같습니다.
 
 ```{.haskell:hs}
 class Applicative f => Alternative f where
@@ -957,17 +956,17 @@ class Applicative f => Alternative f where
     (<|>) :: f a -> f a -> f a
 ```
 
-`empty` is analogous to `mempty` from `Monoid`, and `(<|>)` resembles to `<>`, but they aren't the same thing as a `Monoid` instance in general.
- Lists are an instance of `Alternative`, where `empty` is `[]` and `(<|>)` concatenates lists:
+`empty`는 `Monoid`의 `mempty`와 유사하고 `(<|>)`는 `<>`와 닮았지만 일반적으로 `Monoid` 인스턴스와 동일한 것은 아닙니다.
+ 리스트는 `Alternative`의 인스턴스이며 여기서 `empty`는 `[]`이고 `(<|>)`는 리스트들을 연결합니다.
 ```{.haskell:hs}
 instance Alternative [] where
     empty = []
     (<|>) = (++)
 ```
 
-For lists, `empty` represents a non-deterministic computation that has no results at all --- a failed computation.
-`(<|>)` joins two non-deterministic values into one.
-The `guard` function is defined like this:
+리스트에서 `empty`는 결과가 전혀 없는 비결정적 계산, 즉 실패한 계산을 나타냅니다.
+`(<|>)`는 두 비결정적 값을 하나로 결합합니다.
+`guard` 함수는 다음과 같이 정의됩니다.
 
 ```{.haskell:hs}
 guard :: (Alternative f) => Bool -> f ()
@@ -975,9 +974,9 @@ guard True = pure ()
 guard False = empty
 ```
 
-It takes a boolean value and if it's `True`, takes a `()` and puts it in a minimal default context that still succeeds.
-Otherwise, it makes a failed monadic value.
-Here it is in action:
+불리언 값을 받아 `True`이면 `()`을 취해 여전히 성공하는 최소한의 기본 문맥에 넣습니다.
+그렇지 않으면 실패한 모나드 값을 만듭니다.
+실제 동작은 다음과 같습니다.
 
 ```{.haskell:hs}
 ghci> guard (5 > 2) :: Maybe ()
@@ -990,18 +989,18 @@ ghci> guard (1 > 2) :: [()]
 []
 ```
 
-Looks interesting, but how is it useful?
-In the list monad, we use it to filter out non-deterministic computations.
-Observe:
+흥미로워 보이지만 어떻게 유용할까요?
+리스트 모나드에서는 비결정적 계산을 걸러 내는 데 사용합니다.
+보세요.
 
 ```{.haskell:hs}
 ghci> [1..50] >>= (\x -> guard ('7' `elem` show x) >> return x)
 [7,17,27,37,47]
 ```
 
-The result here is the same as the result of our previous list comprehension.
-How does `guard` achieve this?
-Let's first see how `guard` functions in conjunction with `>>`:
+여기 결과는 앞의 리스트 컴프리헨션과 같습니다.
+`guard`는 어떻게 이를 달성할까요?
+먼저 `guard`가 `>>`와 결합하여 어떻게 동작하는지 봅시다.
 
 ```{.haskell:hs}
 ghci> guard (5 > 2) >> return "cool" :: [String]
@@ -1010,13 +1009,13 @@ ghci> guard (1 > 2) >> return "cool" :: [String]
 []
 ```
 
-If `guard` succeeds, the result contained within it is an empty tuple.
-So then, we use `>>` to ignore that empty tuple and present something else as the result.
-However, if `guard` fails, then so will the `return` later on, because feeding an empty list to a function with `>>=` always results in an empty list.
-A `guard` basically says: if this boolean is `False` then produce a failure right here, otherwise make a successful value that has a dummy result of `()` inside it.
-All this does is to allow the computation to continue.
+`guard`가 성공하면 내부에 담긴 결과는 빈 튜플입니다.
+그러면 `>>`를 사용해 빈 튜플을 무시하고 다른 것을 결과로 제시합니다.
+그러나 `guard`가 실패하면 뒤의 `return`도 실패합니다. `>>=`로 빈 리스트를 함수에 전달하면 항상 빈 리스트가 나오기 때문입니다.
+`guard`는 기본적으로 다음과 같이 말합니다. 이 불리언이 `False`라면 바로 여기서 실패를 생성하라. 그렇지 않다면 내부에 가짜 결과 `()`을 담은 성공한 값을 만들어라.
+이는 계산이 계속되도록 하는 것뿐입니다.
 
-Here's the previous example rewritten in `do` notation:
+앞의 예를 `do` 표기법으로 다시 쓴 것입니다.
 
 ```{.haskell:hs}
 sevensOnly :: [Int]
@@ -1026,39 +1025,39 @@ sevensOnly = do
     return x
 ```
 
-Had we forgotten to present `x` as the final result by using `return`, the resulting list would just be a list of empty tuples.
-Here's this again in the form of a list comprehension:
+`return`을 사용하여 `x`를 최종 결과로 제시하는 것을 잊었다면 결과 리스트는 빈 튜플의 리스트일 뿐이었을 것입니다.
+다시 리스트 컴프리헨션 형태로 써 보았습니다.
 
 ```{.haskell:hs}
 ghci> [ x | x <- [1..50], '7' `elem` show x ]
 [7,17,27,37,47]
 ```
 
-So filtering in list comprehensions is the same as using `guard`.
+따라서 리스트 컴프리헨션에서 필터링하는 것은 `guard`를 사용하는 것과 같습니다.
 
-### A knight's quest 
+### 나이트의 모험 
 
-Here's a problem that really lends itself to being solved with non-determinism.
-Say you have a chess board and only one knight piece on it.
-We want to find out if the knight can reach a certain position in three moves.
-We'll just use a pair of numbers to represent the knight's position on the chess board.
-The first number will determine the column he's in and the second number will determine the row.
+비결정성으로 해결하기에 정말 적합한 문제가 있습니다.
+체스판과 그 위에 나이트 기물 하나만 있다고 합시다.
+나이트가 세 번의 이동으로 특정 위치에 도달할 수 있는지 알아보고 싶습니다.
+숫자 쌍으로 체스판에서의 나이트 위치를 표현하겠습니다.
+첫 숫자는 열을, 두 번째 숫자는 행을 결정합니다.
 
 ![hee haw im a horse](assets/images/a-fistful-of-monads/chess.png){.center width=760 height=447}
 
-Let's make a type synonym for the knight's current position on the chess board:
+체스판에서 나이트의 현재 위치를 위한 타입 동의어를 만듭시다.
 
 ```{.haskell:hs}
 type KnightPos = (Int,Int)
 ```
 
-So let's say that the knight starts at `(6,2)`.
-Can he get to `(6,1)` in exactly three moves?
-Let's see.
-If we start off at `(6,2)` what's the best move to make next?
-I know, how about all of them!
-We have non-determinism at our disposal, so instead of picking one move, let's just pick all of them at once.
-Here's a function that takes the knight's position and returns all of its next moves:
+나이트가 `(6,2)`에서 시작한다고 합시다.
+정확히 세 번 이동해 `(6,1)`에 갈 수 있을까요?
+봅시다.
+`(6,2)`에서 시작한다면 다음에 할 최적의 이동은 무엇일까요?
+알겠습니다. 전부 하면 어떨까요!
+비결정성을 사용할 수 있으므로 이동 하나를 선택하는 대신 모두 한꺼번에 선택합시다.
+나이트의 위치를 받아 다음 이동을 모두 반환하는 함수입니다.
 
 ```{.haskell:hs}
 moveKnight :: KnightPos -> [KnightPos]
@@ -1070,12 +1069,12 @@ moveKnight (c,r) = do
     return (c',r')
 ```
 
-The knight can always take one step horizontally or vertically and two steps horizontally or vertically but its movement has to be both horizontal and vertical.
-`(c',r')` takes on every value from the list of movements and then `guard` makes sure that the new move, `(c',r')` is still on the board.
-If it's not, it produces an empty list, which causes a failure and `return (c',r')` isn't carried out for that position.
+나이트는 항상 수평 또는 수직으로 한 칸과 수평 또는 수직으로 두 칸 움직일 수 있지만 수평 이동과 수직 이동을 모두 해야 합니다.
+`(c',r')`는 이동 리스트의 모든 값을 취하며 `guard`는 새 이동 위치 `(c',r')`가 여전히 체스판 위에 있는지 확인합니다.
+그렇지 않으면 빈 리스트를 생성하여 실패가 일어나고 그 위치에 대해서는 `return (c',r')`가 실행되지 않습니다.
 
-This function can also be written without the use of lists as a monad, but we did it here just for kicks.
-Here is the same function done with `filter`:
+이 함수는 리스트를 모나드로 사용하지 않고 쓸 수도 있지만 여기서는 재미로 사용했습니다.
+`filter`로 작성한 같은 함수입니다.
 
 ```{.haskell:hs}
 moveKnight :: KnightPos -> [KnightPos]
@@ -1086,8 +1085,8 @@ moveKnight (c,r) = filter onBoard
     where onBoard (c,r) = c `elem` [1..8] && r `elem` [1..8]
 ```
 
-Both of these do the same thing, so pick one that you think looks nicer.
-Let's give it a whirl:
+둘 모두 같은 일을 하므로 더 보기 좋다고 생각하는 것을 고르세요.
+시험해 봅시다.
 
 ```{.haskell:hs}
 ghci> moveKnight (6,2)
@@ -1096,10 +1095,10 @@ ghci> moveKnight (8,1)
 [(6,2),(7,3)]
 ```
 
-Works like a charm!
-We take one position and we just carry out all the possible moves at once, so to speak.
-So now that we have a non-deterministic next position, we just use `>>=` to feed it to `moveKnight`.
-Here's a function that takes a position and returns all the positions that you can reach from it in three moves:
+아주 잘 작동합니다!
+한 위치를 받아 말하자면 가능한 모든 이동을 한꺼번에 수행합니다.
+이제 비결정적인 다음 위치가 있으므로 `>>=`를 사용해 `moveKnight`에 전달하기만 하면 됩니다.
+위치를 받아 거기에서 세 번 이동하여 도달할 수 있는 모든 위치를 반환하는 함수입니다.
 
 ```{.haskell:hs}
 in3 :: KnightPos -> [KnightPos]
@@ -1109,71 +1108,71 @@ in3 start = do
     moveKnight second
 ```
 
-If you pass it `(6,2)`, the resulting list is quite big, because if there are several ways to reach some position in three moves, it crops up in the list several times.
-The above without `do` notation:
+`(6,2)`를 전달하면 결과 리스트는 꽤 큽니다. 어떤 위치에 세 번의 이동으로 도달하는 방법이 여러 개 있다면 리스트에 여러 번 나타나기 때문입니다.
+위를 `do` 표기법 없이 작성하면 다음과 같습니다.
 
 ```{.haskell:hs}
 in3 start = return start >>= moveKnight >>= moveKnight >>= moveKnight
 ```
 
-Using `>>=` once gives us all possible moves from the start and then when we use `>>=` the second time, for every possible first move, every possible next move is computed, and the same goes for the last move.
+`>>=`를 한 번 사용하면 출발점에서 가능한 모든 이동을 얻고 두 번째로 `>>=`를 쓰면 가능한 각각의 첫 이동에 대해 가능한 모든 다음 이동이 계산되며 마지막 이동도 같습니다.
 
-Putting a value in a default context by applying `return` to it and then feeding it to a function with `>>=` is the same as just normally applying the function to that value, but we did it here anyway for style.
+값에 `return`을 적용해 기본 문맥에 넣은 후 `>>=`로 함수에 전달하는 것은 그냥 그 값에 함수를 적용하는 것과 같지만 여기서는 형식을 위해 그렇게 했습니다.
 
-Now, let's make a function that takes two positions and tells us if you can get from one to the other in exactly three steps:
+이제 두 위치를 받아 한 위치에서 다른 위치로 정확히 세 번 이동해 갈 수 있는지 알려 주는 함수를 만듭시다.
 
 ```{.haskell:hs}
 canReachIn3 :: KnightPos -> KnightPos -> Bool
 canReachIn3 start end = end `elem` in3 start
 ```
 
-We generate all the possible positions in three steps and then we see if the position we're looking for is among them.
-So let's see if we can get from `(6,2)` to `(6,1)` in three moves:
+세 단계로 가능한 모든 위치를 생성하고 우리가 찾는 위치가 그중에 있는지 확인합니다.
+`(6,2)`에서 `(6,1)`까지 세 번 이동하여 갈 수 있는지 봅시다.
 
 ```{.haskell:hs}
 ghci> (6,2) `canReachIn3` (6,1)
 True
 ```
 
-Yes!
-How about from `(6,2)` to `(7,3)`?
+네!
+`(6,2)`에서 `(7,3)`까지는 어떨까요?
 
 ```{.haskell:hs}
 ghci> (6,2) `canReachIn3` (7,3)
 False
 ```
 
-No!
-As an exercise, you can change this function so that when you can reach one position from the other, it tells you which moves to take.
-Later on, we'll see how to modify this function so that we also pass it the number of moves to take instead of that number being hardcoded like it is now.
+아니요!
+연습 삼아 한 위치에서 다른 위치에 도달할 수 있다면 어떤 이동을 해야 할지 알려 주도록 이 함수를 바꿔 보세요.
+나중에는 지금처럼 이동 횟수를 하드코딩하는 대신 이동 횟수도 전달할 수 있도록 이 함수를 수정하는 방법을 보겠습니다.
 
-## Monad laws {#monad-laws}
+## 모나드 법칙 {#monad-laws}
 
 ![the court finds you guilty of peeing all over
 everything](assets/images/a-fistful-of-monads/judgedog.png){.right width=343 height=170}
 
-Just like applicative functors, and functors before them, monads come with a few laws that all monad instances must abide by.
-Just because something is made an instance of the `Monad` type class doesn't mean that it's a monad, it just means that it was made an instance of a type class.
-For a type to truly be a monad, the monad laws must hold for that type.
-These laws allow us to make reasonable assumptions about the type and its behavior.
+애플리케이티브 펑터 및 그전의 펑터와 마찬가지로 모나드에는 모든 모나드 인스턴스가 준수해야 하는 몇 가지 법칙이 있습니다.
+`Monad` 타입 클래스의 인스턴스로 만들었다고 해서 모나드라는 뜻은 아닙니다. 그저 타입 클래스의 인스턴스로 만들었다는 뜻입니다.
+타입이 진정으로 모나드가 되려면 그 타입에 대해 모나드 법칙이 성립해야 합니다.
+이 법칙들은 타입과 그 동작에 대해 합리적인 가정을 할 수 있게 해 줍니다.
 
-Haskell allows any type to be an instance of any type class as long as the types check out.
-It can't check if the monad laws hold for a type though, so if we're making a new instance of the `Monad` type class, we have to be reasonably sure that all is well with the monad laws for that type.
-We can rely on the types that come with the standard library to satisfy the laws, but later when we go about making our own monads, we're going to have to manually check if the laws hold.
-But don't worry, they're not complicated.
+하스켈은 타입 검사가 통과하는 한 어떤 타입이든 어떤 타입 클래스의 인스턴스가 되는 것을 허용합니다.
+그러나 어떤 타입에 대해 모나드 법칙이 성립하는지 검사할 수 없으므로 `Monad` 타입 클래스의 새로운 인스턴스를 만든다면 그 타입에서 모나드 법칙이 잘 성립하는지 충분히 확신해야 합니다.
+표준 라이브러리에서 제공되는 타입이 법칙을 만족한다고 믿을 수 있지만 나중에 직접 모나드를 만들 때는 법칙이 성립하는지 수동으로 검사해야 합니다.
+걱정하지 마세요. 복잡하지는 않습니다.
 
-### Left identity 
+### 왼쪽 항등원 법칙 
 
-The first monad law states that if we take a value, put it in a default context with `return` and then feed it to a function by using `>>=`, it's the same as just taking the value and applying the function to it.
-To put it formally:
+첫 번째 모나드 법칙은 값을 받아 `return`으로 기본 문맥에 넣고 `>>=`로 함수에 전달하는 것은 그냥 값을 받아 그 함수를 적용하는 것과 같다고 말합니다.
+형식적으로 쓰면 다음과 같습니다.
 
-* `return x >>= f`{.label .law} is the same damn thing as `f x`{.label .law}
+* `return x >>= f`{.label .law}은 결국 `f x`{.label .law}와 완전히 같습니다.
 
-If you look at monadic values as values with a context and `return` as taking a value and putting it in a default minimal context that still presents that value as its result, it makes sense, because if that context is really minimal, feeding this monadic value to a function shouldn't be much different than just applying the function to the normal value, and indeed it isn't different at all.
+모나드 값을 문맥 있는 값으로 보고 `return`을 값을 받아 여전히 그 값을 결과로 제시하는 최소한의 기본 문맥에 넣는 것으로 보면 말이 됩니다. 문맥이 정말 최소라면 그 모나드 값을 함수에 전달하는 것이 일반 값에 그냥 함수를 적용하는 것과 크게 다르지 않아야 하고 실제로는 전혀 다르지 않기 때문입니다.
 
-For the `Maybe` monad `return` is defined as `Just`.
-The `Maybe` monad is all about possible failure, and if we have a value and want to put it in such a context, it makes sense that we treat it as a successful computation because, well, we know what the value is.
-Here's some `return` usage with `Maybe`:
+`Maybe` 모나드에서 `return`은 `Just`로 정의됩니다.
+`Maybe` 모나드는 실패 가능성에 관한 것이며 값이 있고 그런 문맥에 넣고 싶다면 성공한 계산으로 취급하는 것이 말이 됩니다. 값이 무엇인지 알고 있잖아요.
+`Maybe`와 함께 `return`을 사용하는 예입니다.
 
 ```{.haskell:hs}
 ghci> return 3 >>= (\x -> Just (x+100000))
@@ -1182,8 +1181,8 @@ ghci> (\x -> Just (x+100000)) 3
 Just 100003
 ```
 
-For the list monad `return` puts something in a singleton list.
-The `>>=` implementation for lists goes over all the values in the list and applies the function to them, but since there's only one value in a singleton list, it's the same as applying the function to that value:
+리스트 모나드에서 `return`은 무언가를 원소 하나만 가진 리스트에 넣습니다.
+리스트의 `>>=` 구현은 리스트 내의 모든 값을 훑으며 함수를 적용하지만 원소 하나인 리스트에는 값이 하나뿐이므로 그 값에 함수를 적용하는 것과 같습니다.
 
 ```{.haskell:hs}
 ghci> return "WoM" >>= (\x -> [x,x,x])
@@ -1192,22 +1191,22 @@ ghci> (\x -> [x,x,x]) "WoM"
 ["WoM","WoM","WoM"]
 ```
 
-We said that for `IO`, using `return` makes an I/O action that has no side-effects but just presents a value as its result.
-So it makes sense that this law holds for `IO` as well.
+`IO`에서 `return`을 쓰면 부수 효과가 없고 값을 결과로 제시하기만 하는 I/O 액션을 만든다고 말했습니다.
+따라서 이 법칙이 `IO`에서도 성립하는 것이 당연합니다.
 
-### Right identity 
+### 오른쪽 항등원 법칙 
 
-The second law states that if we have a monadic value and we use `>>=` to feed it to `return`, the result is our original monadic value.
-Formally:
+두 번째 법칙은 모나드 값이 있고 `>>=`로 `return`에 전달하면 결과는 원래 모나드 값이라고 말합니다.
+형식적으로는 다음과 같습니다.
 
-* `m >>= return`{.label .law} is no different than just `m`{.label .law}
+* `m >>= return`{.label .law}은 그냥 `m`{.label .law}과 다르지 않습니다.
 
-This one might be a bit less obvious than the first one, but let's take a look at why it should hold.
-When we feed monadic values to functions by using `>>=`, those functions take normal values and return monadic ones.
-`return` is also one such function, if you consider its type.
-Like we said, `return` puts a value in a minimal context that still presents that value as its result.
-This means that, for instance, for `Maybe`, it doesn't introduce any failure and for lists, it doesn't introduce any extra non-determinism.
-Here's a test run for a few monads:
+이것은 첫 번째 법칙보다 덜 명백할 수 있지만 왜 성립해야 하는지 봅시다.
+`>>=`로 모나드 값을 함수에 전달할 때 그 함수는 일반 값을 받고 모나드 값을 반환합니다.
+타입을 고려하면 `return`도 그런 함수입니다.
+말했듯 `return`은 값을 여전히 그 값을 결과로 제시하는 최소 문맥에 넣습니다.
+이는 예를 들어 `Maybe`에서는 실패를 도입하지 않고 리스트에서는 추가 비결정성을 도입하지 않는다는 뜻입니다.
+몇 가지 모나드에 대한 시험 실행입니다.
 
 ```{.haskell:hs}
 ghci> Just "move on up" >>= (\x -> return x)
@@ -1218,49 +1217,49 @@ ghci> putStrLn "Wah!" >>= (\x -> return x)
 Wah!
 ```
 
-If we take a closer look at the list example, the implementation for `>>=` is:
+리스트 예를 좀 더 자세히 보면 `>>=`의 구현은 다음과 같습니다.
 
 ```{.haskell:hs}
 xs >>= f = concat (map f xs)
 ```
 
-So when we feed `[1,2,3,4]` to `return`, first `return` gets mapped over `[1,2,3,4]`, resulting in `[[1],[2],[3],[4]]` and then this gets concatenated and we have our original list.
+따라서 `[1,2,3,4]`을 `return`에 전달하면 먼저 `return`이 `[1,2,3,4]`에 매핑되어 `[[1],[2],[3],[4]]`를 얻고 이것이 연결되어 원래 리스트가 됩니다.
 
-Left identity and right identity are basically laws that describe how `return` should behave.
-It's an important function for making normal values into monadic ones and it wouldn't be good if the monadic value that it produced did a lot of other stuff.
+왼쪽 항등원 법칙과 오른쪽 항등원 법칙은 기본적으로 `return`이 어떻게 동작해야 하는지 설명하는 법칙입니다.
+이는 일반 값을 모나드 값으로 만드는 중요한 함수이고 생성한 모나드 값이 다른 많은 일을 한다면 좋지 않을 것입니다.
 
-### Associativity 
+### 결합법칙 
 
-The final monad law says that when we have a chain of monadic function applications with `>>=`, it shouldn't matter how they're nested.
-Formally written:
+마지막 모나드 법칙은 `>>=`를 사용한 모나드 함수 적용의 연쇄가 있을 때 그것들이 어떻게 중첩되는지는 중요하지 않아야 한다고 말합니다.
+형식적으로 쓰면 다음과 같습니다.
 
-* Doing `(m >>= f) >>= g`{.label .law} is just like doing `m >>= (\x -> f x >>= g)`{.label .law}
+* `(m >>= f) >>= g`{.label .law}을 수행하는 것은 `m >>= (\x -> f x >>= g)`{.label .law}를 수행하는 것과 같습니다.
 
-Hmmm, now what's going on here?
-We have one monadic value, `m` and two monadic functions `f` and `g`.
-When we're doing `(m >>= f) >>= g`, we're feeding `m` to `f`, which results in a monadic value.
-Then, we feed that monadic value to `g`.
-In the expression `m >>= (\x -> f x >>= g)`, we take a monadic value and we feed it to a function that feeds the result of `f x` to `g`.
-It's not easy to see how those two are equal, so let's take a look at an example that makes this equality a bit clearer.
+음, 여기서 무슨 일이 일어나고 있나요?
+모나드 값 `m`과 두 모나드 함수 `f` 및 `g`가 있습니다.
+`(m >>= f) >>= g`를 할 때 `m`을 `f`에 전달하여 모나드 값을 얻습니다.
+그다음 그 모나드 값을 `g`에 전달합니다.
+표현식 `m >>= (\x -> f x >>= g)`에서 모나드 값을 받아 `f x`의 결과를 `g`에 전달하는 함수에 넣습니다.
+두 가지가 어떻게 같은지 알아보기 쉽지 않으니 이 등식을 조금 더 분명히 하는 예를 봅시다.
 
-Remember when we had our tightrope walker Pierre walk a rope while birds landed on his balancing pole?
-To simulate birds landing on his balancing pole, we made a chain of several functions that might produce failure:
+줄타기하는 피에르가 줄을 걸으며 새들이 균형 장대에 내려앉던 것을 기억하나요?
+균형 장대에 새가 내려앉는 것을 시뮬레이션하기 위해 실패를 일으킬 수 있는 여러 함수를 연결했습니다.
 
 ```{.haskell:hs}
 ghci> return (0,0) >>= landRight 2 >>= landLeft 2 >>= landRight 2
 Just (2,4)
 ```
 
-We started with `Just (0,0)` and then bound that value to the next monadic function, `landRight 2`.
-The result of that was another monadic value which got bound into the next monadic function, and so on.
-If we were to explicitly parenthesize this, we'd write:
+`Just (0,0)`에서 시작한 다음 그 값을 다음 모나드 함수 `landRight 2`에 바인딩했습니다.
+그 결과는 또 다른 모나드 값이었고 다음 모나드 함수에 바인딩되는 식이었습니다.
+이를 명시적으로 괄호로 묶는다면 다음과 같이 쓸 것입니다.
 
 ```{.haskell:hs}
 ghci> ((return (0,0) >>= landRight 2) >>= landLeft 2) >>= landRight 2
 Just (2,4)
 ```
 
-But we can also write the routine like this:
+그러나 일과를 다음처럼 쓸 수도 있습니다.
 
 ```{.haskell:hs}
 return (0,0) >>= (\x ->
@@ -1269,32 +1268,32 @@ landLeft 2 y >>= (\z ->
 landRight 2 z)))
 ```
 
-`return (0,0)` is the same as `Just (0,0)` and when we feed it to the lambda, the `x` becomes `(0,0)`.
-`landRight` takes a number of birds and a pole (a tuple of numbers) and that's what it gets passed.
-This results in a `Just (0,2)` and when we feed this to the next lambda, `y` is `(0,2)`.
-This goes on until the final bird landing produces a `Just (2,4)`, which is indeed the result of the whole expression.
+`return (0,0)`은 `Just (0,0)`와 같고 람다에 전달하면 `x`가 `(0,0)`이 됩니다.
+`landRight`는 새의 수와 장대(숫자의 튜플)를 받으며 그것들이 전달됩니다.
+그 결과 `Just (0,2)`가 되고 다음 람다에 이를 전달하면 `y`는 `(0,2)`입니다.
+마지막 새의 착륙이 `Just (2,4)`을 생성할 때까지 계속되며 실제로 이것이 전체 표현식의 결과입니다.
 
-So it doesn't matter how you nest feeding values to monadic functions, what matters is their meaning.
-Here's another way to look at this law: consider composing two functions, `f` and `g`.
-Composing two functions is implemented like so:
+따라서 모나드 함수에 값을 전달하는 것을 어떻게 중첩하느냐는 중요하지 않으며 중요한 것은 그 의미입니다.
+이 법칙을 보는 또 다른 방법입니다. 두 함수 `f`와 `g`의 합성을 생각해 보세요.
+두 함수의 합성은 다음과 같이 구현합니다.
 
 ```{.haskell:hs}
 (.) :: (b -> c) -> (a -> b) -> (a -> c)
 f . g = (\x -> f (g x))
 ```
 
-If the type of `g` is `a -> b` and the type of `f` is `b -> c`, we arrange them into a new function which has a type of `a -> c`, so that its parameter is passed between those functions.
-Now what if those two functions were monadic, that is, what if the values they returned were monadic values?
-If we had a function of type `a -> m b`, we couldn't just pass its result to a function of type `b -> m c`, because that function accepts a normal `b`, not a monadic one.
-We could however, use `>>=` to make that happen.
-So by using `>>=`, we can compose two monadic functions:
+`g`의 타입이 `a -> b`이고 `f`의 타입이 `b -> c`이면 그 매개변수가 함수들 사이로 전달되도록 타입이 `a -> c`인 새로운 함수로 배열합니다.
+이제 두 함수가 모나드적이라면, 즉 반환하는 값이 모나드 값이라면 어떨까요?
+타입이 `a -> m b`인 함수가 있다면 그 결과를 타입이 `b -> m c`인 함수에 그냥 전달할 수 없습니다. 그 함수가 모나드 값이 아니라 일반 `b`를 받기 때문입니다.
+그러나 `>>=`를 사용하면 그렇게 할 수 있습니다.
+따라서 `>>=`를 이용해 두 모나드 함수를 합성할 수 있습니다.
 
 ```{.haskell:hs}
 (<=<) :: (Monad m) => (b -> m c) -> (a -> m b) -> (a -> m c)
 f <=< g = (\x -> g x >>= f)
 ```
 
-So now we can compose two monadic functions:
+이제 두 모나드 함수를 합성할 수 있습니다.
 
 ```{.haskell:hs}
 ghci> let f x = [x,-x]
@@ -1304,15 +1303,15 @@ ghci> h 3
 [9,-9,6,-6]
 ```
 
-Cool.
-So what does that have to do with the associativity law?
-Well, when we look at the law as a law of compositions, it states that `f <=< (g <=< h)`{.label .law} should be the same as `(f <=< g) <=< h`{.label .law}.
-This is just another way of saying that for monads, the nesting of operations shouldn't matter.
+멋집니다.
+그러면 이것이 결합법칙과 무슨 관련이 있을까요?
+이 법칙을 합성의 법칙으로 보면 `f <=< (g <=< h)`{.label .law}는 `(f <=< g) <=< h`{.label .law}와 같아야 한다고 말합니다.
+이는 모나드에 대해 연산의 중첩 방식이 중요하지 않아야 한다는 또 다른 표현일 뿐입니다.
 
-If we translate the first two laws to use `<=<`, then the left identity law states that for every monadic function `f`, `f <=< return`{.label .law} is the same as writing just `f`{.label .law} and the right identity law says that `return <=< f`{.label .law} is also no different from `f`{.label .law}.
+처음 두 법칙을 `<=<`를 사용하도록 변환하면 왼쪽 항등원 법칙은 모든 모나드 함수 `f`에 대해 `f <=< return`{.label .law}가 그냥 `f`{.label .law}라고 쓰는 것과 같다고 말하며 오른쪽 항등원 법칙은 `return <=< f`{.label .law} 또한 `f`{.label .law}와 다르지 않다고 말합니다.
 
-This is very similar to how if `f` is a normal function, `(f . g) . h` is the same as `f . (g . h)`, `f . id` is always the same as `f` and `id . f` is also just `f`.
+`f`가 일반 함수라면 `(f . g) . h`는 `f . (g . h)`와 같고 `f . id`는 항상 `f`와 같으며 `id . f`도 그냥 `f`와 같다는 것과 매우 비슷합니다.
 
-In this chapter, we took a look at the basics of monads and learned how the `Maybe` monad and the list monad work.
-In the next chapter, we'll take a look at a whole bunch of other cool monads and we'll also learn how to make our own.
+이번 장에서는 모나드의 기초를 살펴보고 `Maybe` 모나드와 리스트 모나드가 어떻게 동작하는지 배웠습니다.
+다음 장에서는 다른 많은 멋진 모나드를 살펴보고 직접 만드는 방법도 배울 것입니다.
 
