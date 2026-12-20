@@ -1,38 +1,38 @@
 ---
 chapter: 14
-title: "Zippers"
+title: "지퍼"
 ---
 
 ![hi im chet](assets/images/zippers/60sdude.png){.right width=122 height=407}
 
-While Haskell's purity comes with a whole bunch of benefits, it makes us tackle some problems differently than we would in impure languages.
-Because of referential transparency, one value is as good as another in Haskell if it represents the same thing.
+하스켈의 순수성은 여러 가지 이점을 가져다주지만, 어떤 문제는 비순수 언어와 다른 방식으로 접근해야 합니다.
+참조 투명성 때문에 하스켈에서 두 값이 같은 것을 나타낸다면 어느 쪽을 사용해도 마찬가지입니다.
 
-So if we have a tree full of fives (high-fives, maybe?) and we want to change one of them into a six, we have to have some way of knowing exactly which five in our tree we want to change.
-We have to know where it is in our tree.
-In impure languages, we could just note where in our memory the five is located and change that.
-But in Haskell, one five is as good as another, so we can't discriminate based on where in our memory they are.
-We also can't really *change* anything; when we say that we change a tree, we actually mean that we take a tree and return a new one that's similar to the original tree, but slightly different.
+따라서 5로 가득한 트리(하이파이브일까요?)가 있고 그중 하나를 6으로 바꾸고 싶다면 트리 내의 정확히 어떤 5를 바꿀지 알아낼 방법이 필요합니다.
+트리에서 그 값의 위치를 알아야 합니다.
+비순수 언어에서는 메모리에서 5가 있는 위치를 기록해 두고 이를 바꿀 수 있습니다.
+하지만 하스켈에서는 어느 5이든 같으므로 메모리 내의 위치를 기준으로 구별할 수 없습니다.
+또한 실제로 무언가를 *변경*할 수도 없습니다. 트리를 변경한다고 할 때 실제로는 트리를 받아 원래 트리와 비슷하지만 조금 다른 새 트리를 반환한다는 뜻입니다.
 
-One thing we can do is to remember a path from the root of the tree to the element that we want to change.
-We could say, take this tree, go left, go right and then left again and change the element that's there.
-While this works, it can be inefficient.
-If we want to later change an element that's near the element that we previously changed, we have to walk all the way from the root of the tree to our element again!
+한 가지 방법은 트리의 루트부터 바꾸려는 원소까지의 경로를 기억하는 것입니다.
+이 트리를 가지고 왼쪽, 오른쪽, 다시 왼쪽으로 가서 그곳의 원소를 바꾸라고 할 수 있습니다.
+이 방법은 작동하지만 비효율적일 수 있습니다.
+나중에 앞서 바꾼 원소 근처의 다른 원소를 바꾸려면 트리의 루트부터 원소까지 다시 전부 걸어가야 합니다!
 
-In this chapter, we'll see how we can take some data structure and focus on a part of it in a way that makes changing its elements easy and walking around it efficient.
-Nice!
+이 장에서는 어떤 자료구조의 일부에 초점을 맞춰 원소를 쉽게 변경하고 자료구조 안에서 효율적으로 이동하는 방법을 살펴보겠습니다.
+멋지죠!
 
-## Taking a walk {#taking-a-walk}
+## 산책하기 {#taking-a-walk}
 
-Like we've learned in biology class, there are many different kinds of trees, so let's pick a seed that we will use to plant ours.
-Here it is:
+생물 시간에 배웠듯 나무에는 여러 종류가 있으니 우리 나무를 심는 데 쓸 씨앗을 골라 봅시다.
+여기 있습니다:
 
 ```{.haskell:hs}
 data Tree a = Empty | Node a (Tree a) (Tree a) deriving (Show)
 ```
 
-So our tree is either empty or it's a node that has an element and two subtrees.
-Here's a fine example of such a tree, which I give to you, the reader, for free!
+우리 트리는 비어 있거나 원소와 두 서브트리를 가진 노드입니다.
+여러분에게 무료로 제공하는 멋진 트리의 예입니다!
 
 ```{.haskell:hs}
 freeTree :: Tree Char
@@ -60,33 +60,33 @@ freeTree =
         )
 ```
 
-And here's this tree represented graphically:
+이 트리를 그림으로 나타내면 다음과 같습니다:
 
 ![polly says her back hurts](assets/images/zippers/pollywantsa.png){.center width=780 height=504}
 
-Notice that `W` in the tree there?
-Say we want to change it into a `P`.
-How would we go about doing that?
-Well, one way would be to pattern match on our tree until we find the element that's located by first going right and then left and changing said element.
-Here's the code for this:
+트리에 있는 `W`이 보이나요?
+이를 `P`로 바꾸고 싶다고 합시다.
+어떻게 할 수 있을까요?
+한 가지 방법은 트리에서 먼저 오른쪽, 그다음 왼쪽으로 이동한 위치의 원소를 찾을 때까지 패턴 매칭을 한 뒤 해당 원소를 바꾸는 것입니다.
+코드는 다음과 같습니다:
 
 ```{.haskell:hs}
 changeToP :: Tree Char -> Tree Char
 changeToP (Node x l (Node y (Node _ m n) r)) = Node x l (Node y (Node 'P' m n) r)
 ```
 
-Yuck!
-Not only is this rather ugly, it's also kind of confusing.
-What happens here?
-Well, we pattern match on our tree and name its root element `x` (that becomes the `'P'` in the root) and its left subtree `l`.
-Instead of giving a name to its right subtree, we further pattern match on it.
-We continue this pattern matching until we reach the subtree whose root is our `'W'`.
-Once we've done this, we rebuild the tree, only the subtree that contained the `'W'` at its root now has a `'P'`.
+으악!
+보기에도 좋지 않고 꽤 헷갈립니다.
+여기서 무슨 일이 일어날까요?
+트리를 패턴 매칭하여 루트 원소에 `x`(루트의 `'P'`이 됩니다), 왼쪽 서브트리에 `l`이라는 이름을 붙입니다.
+오른쪽 서브트리에 이름을 붙이는 대신 추가로 패턴 매칭합니다.
+루트가 우리의 `'W'`인 서브트리에 도달할 때까지 이를 반복합니다.
+이 작업이 끝나면 트리를 다시 만들되 루트에 `'W'`이 있던 서브트리의 루트에는 이제 `'P'`이 있습니다.
 
-Is there a better way of doing this?
-How about we make our function take a tree along with a list of directions.
-The directions will be either `L` or `R`, representing left and right respectively, and we'll change the element that we arrive at if we follow the supplied directions.
-Here it is:
+더 좋은 방법이 있을까요?
+함수가 트리와 함께 방향 리스트를 받도록 만들어 보면 어떨까요?
+방향은 각각 왼쪽과 오른쪽을 나타내는 `L` 또는 `R`이며, 주어진 방향을 따라 도착한 원소를 바꿉니다.
+다음과 같습니다:
 
 ```{.haskell:hs}
 data Direction = L | R deriving (Show)
@@ -98,12 +98,12 @@ changeToP (R:ds) (Node x l r) = Node x l (changeToP ds r)
 changeToP [] (Node _ l r) = Node 'P' l r
 ```
 
-If the first element in our list of directions is `L`, we construct a new tree that's like the old tree, only its left subtree has an element changed to `'P'`.
-When we recursively call `changeToP`, we give it only the tail of the list of directions, because we already took a left.
-We do the same thing in the case of an `R`.
-If the list of directions is empty, that means that we're at our destination, so we return a tree that's like the one supplied, only it has `'P'` as its root element.
+방향 리스트의 첫 원소가 `L`이면 기존 트리와 같되 왼쪽 서브트리의 원소 하나가 `'P'`로 바뀐 새 트리를 구성합니다.
+`changeToP`을 재귀 호출할 때 이미 왼쪽으로 이동했으므로 방향 리스트의 꼬리만 전달합니다.
+`R`인 경우에도 동일한 작업을 합니다.
+방향 리스트가 비어 있다면 목적지에 도착했다는 뜻이므로 주어진 트리와 같되 루트 원소가 `'P'`인 트리를 반환합니다.
 
-To avoid printing out the whole tree, let's make a function that takes a list of directions and tells us what the element at the destination is:
+트리 전체를 출력하지 않도록 방향 리스트를 받아 목적지의 원소가 무엇인지 알려 주는 함수를 만들어 봅시다:
 
 ```{.haskell:hs}
 elemAt :: Directions -> Tree a -> a
@@ -112,8 +112,8 @@ elemAt (R:ds) (Node _ _ r) = elemAt ds r
 elemAt [] (Node x _ _) = x
 ```
 
-This function is actually quite similar to `changeToP`, only instead of remembering stuff along the way and reconstructing the tree, it ignores everything except its destination.
-Here we change the `'W'` to a `'P'` and see if the change in our new tree sticks:
+이 함수는 실제로 `changeToP`과 꽤 비슷합니다. 다만 경로상의 정보를 기억하고 트리를 재구성하는 대신 목적지를 제외한 모든 것을 무시합니다.
+여기서 `'W'`을 `'P'`로 바꾸고 새 트리에 변경 사항이 반영되었는지 확인합니다:
 
 ```{.haskell:hs}
 ghci> let newTree = changeToP [R,L] freeTree
@@ -121,51 +121,51 @@ ghci> elemAt [R,L] newTree
 'P'
 ```
 
-Nice, this seems to work.
-In these functions, the list of directions acts as a sort of *focus*, because it pinpoints one exact subtree from our tree.
-A direction list of `[R]` focuses on the subtree that's right of the root, for example.
-An empty direction list focuses on the main tree itself.
+좋습니다. 잘 작동하는 듯합니다.
+이 함수들에서 방향 리스트는 트리의 특정 서브트리 하나를 정확히 가리키므로 일종의 *초점* 역할을 합니다.
+예를 들어 방향 리스트 `[R]`은 루트 오른쪽의 서브트리에 초점을 맞춥니다.
+빈 방향 리스트는 트리 자체에 초점을 맞춥니다.
 
-While this technique may seem cool, it can be rather inefficient, especially if we want to repeatedly change elements.
-Say we have a really huge tree and a long direction list that points to some element all the way at the bottom of the tree.
-We use the direction list to take a walk along the tree and change an element at the bottom.
-If we want to change another element that's close to the element that we've just changed, we have to start from the root of the tree and walk all the way to the bottom again!
-What a drag.
+이 기법은 멋져 보이지만, 특히 원소를 반복해서 변경할 때 상당히 비효율적일 수 있습니다.
+아주 거대한 트리와 트리 맨 아래의 어떤 원소를 가리키는 긴 방향 리스트가 있다고 합시다.
+방향 리스트를 따라 트리를 걸어 아래쪽 원소를 바꿉니다.
+방금 변경한 원소 근처의 다른 원소를 바꾸고 싶다면 트리의 루트에서 시작해 맨 아래까지 다시 걸어가야 합니다!
+정말 번거롭군요.
 
-In the next section, we'll find a better way of focusing on a subtree, one that allows us to efficiently switch focus to subtrees that are nearby.
+다음 절에서는 서브트리에 초점을 맞추는 더 나은 방법, 즉 가까운 서브트리로 효율적으로 초점을 옮길 수 있는 방법을 알아보겠습니다.
 
-## A trail of breadcrumbs {#a-trail-of-breadcrumbs}
+## 빵 부스러기의 흔적 {#a-trail-of-breadcrumbs}
 
 ![whoop dee doo](assets/images/zippers/bread.png){.right width=321 height=250}
 
-Okay, so for focusing on a subtree, we want something better than just a list of directions that we always follow from the root of our tree.
-Would it help if we start at the root of the tree and move either left or right one step at a time and sort of leave breadcrumbs?
-That is, when we go left, we remember that we went left and when we go right, we remember that we went right.
-Sure, we can try that.
+좋습니다. 서브트리에 초점을 맞추기 위해 항상 트리의 루트에서 따라가는 방향 리스트보다 나은 방법을 원합니다.
+트리의 루트에서 시작하여 왼쪽 또는 오른쪽으로 한 걸음씩 움직이고 빵 부스러기를 남겨 두면 도움이 될까요?
+즉 왼쪽으로 가면 왼쪽으로 갔다는 것을 기억하고 오른쪽으로 가면 오른쪽으로 갔다는 것을 기억하는 것입니다.
+그래요, 시도해 봅시다.
 
-To represent our breadcrumbs, we'll also use a list of `Direction` (which is either `L` or `R`), only instead of calling it `Directions`, we'll call it `Breadcrumbs` , because our directions will now be reversed since we're leaving them as we go down our tree:
+빵 부스러기를 표현하기 위해 역시 `Direction`(`L` 또는 `R`)의 리스트를 사용하겠습니다. 다만 트리를 내려가면서 방향을 남기므로 이제 방향의 순서가 뒤집힙니다. 그래서 `Directions` 대신 `Breadcrumbs`라고 부르겠습니다:
 
 ```{.haskell:hs}
 type Breadcrumbs = [Direction]
 ```
 
-Here's a function that takes a tree and some breadcrumbs and moves to the left subtree while adding `L` to the head of the list that represents our breadcrumbs:
+트리와 빵 부스러기를 받아 왼쪽 서브트리로 이동하면서 빵 부스러기 리스트의 머리에 `L`을 추가하는 함수입니다:
 
 ```{.haskell:hs}
 goLeft :: (Tree a, Breadcrumbs) -> (Tree a, Breadcrumbs)
 goLeft (Node _ l _, bs) = (l, L:bs)
 ```
 
-We ignore the element at the root and the right subtree and just return the left subtree along with the old breadcrumbs with `L` as the head.
-Here's a function to go right:
+루트의 원소와 오른쪽 서브트리를 무시하고 왼쪽 서브트리와 기존 빵 부스러기의 머리에 `L`을 붙인 리스트를 반환합니다.
+오른쪽으로 가는 함수입니다:
 
 ```{.haskell:hs}
 goRight :: (Tree a, Breadcrumbs) -> (Tree a, Breadcrumbs)
 goRight (Node _ _ r, bs) = (r, R:bs)
 ```
 
-It works the same way.
-Let's use these functions to take our `freeTree` and go right and then left:
+같은 방식으로 작동합니다.
+이 함수들로 `freeTree`에서 오른쪽, 그리고 왼쪽으로 이동해 봅시다:
 
 ```{.haskell:hs}
 ghci> goLeft (goRight (freeTree, []))
@@ -174,83 +174,83 @@ ghci> goLeft (goRight (freeTree, []))
 
 ![almostthere](assets/images/zippers/almostzipper.png){.left width=399 height=224}
 
-Okay, so now we have a tree that has `'W'` in its root and `'C'` in the root of its left subtree and `'R'` in the root of its right subtree.
-The breadcrumbs are `[L,R]`, because we first went right and then left.
+좋습니다. 이제 루트에 `'W'`, 왼쪽 서브트리의 루트에 `'C'`, 오른쪽 서브트리의 루트에 `'R'`이 있는 트리를 얻었습니다.
+먼저 오른쪽, 다음 왼쪽으로 갔으므로 빵 부스러기는 `[L,R]`입니다.
 
-To make walking along our tree clearer, we can use the `-:` function that we defined like so:
+트리 안에서의 이동을 더 명확하게 하려면 다음처럼 정의한 `-:` 함수를 사용할 수 있습니다:
 
 ```{.haskell:hs}
 x -: f = f x
 ```
 
-Which allows us to apply functions to values by first writing the value, then writing a `-:` and then the function.
-So instead of `goRight (freeTree, [])`, we can write `(freeTree, []) -: goRight`.
-Using this, we can rewrite the above so that it's more apparent that we're first going right and then left:
+이를 사용하면 먼저 값, 다음 `-:`, 마지막으로 함수를 작성하여 함수를 값에 적용할 수 있습니다.
+따라서 `goRight (freeTree, [])` 대신 `(freeTree, []) -: goRight`이라고 쓸 수 있습니다.
+이를 이용하면 먼저 오른쪽으로 갔다가 왼쪽으로 간다는 점이 더 잘 드러나도록 앞의 코드를 다시 작성할 수 있습니다:
 
 ```{.haskell:hs}
 ghci> (freeTree, []) -: goRight -: goLeft
 (Node 'W' (Node 'C' Empty Empty) (Node 'R' Empty Empty),[L,R])
 ```
 
-### Going back up 
+### 다시 위로 올라가기 
 
-What if we now want to go back up in our tree?
-From our breadcrumbs we know that the current tree is the left subtree of its parent and that it is the right subtree of its parent, but that's it.
-They don't tell us enough about the parent of the current subtree for us to be able to go up in the tree.
-It would seem that apart from the direction that we took, a single breadcrumb should also contain all other data that we need to go back up.
-In this case, that's the element in the parent tree along with its right subtree.
+이제 트리에서 위로 올라가고 싶다면 어떨까요?
+빵 부스러기를 보면 현재 트리가 부모의 왼쪽 서브트리이고 그 부모가 다시 그 부모의 오른쪽 서브트리라는 것을 알 수 있지만 그뿐입니다.
+트리 위로 올라가는 데 필요한 현재 서브트리의 부모에 관한 정보는 충분하지 않습니다.
+빵 부스러기 하나에는 우리가 선택한 방향 외에도 위로 돌아가는 데 필요한 나머지 모든 자료가 들어 있어야 할 듯합니다.
+이 경우에는 부모 트리의 원소와 오른쪽 서브트리입니다.
 
-In general, a single breadcrumb should contain all the data needed to reconstruct the parent node.
-So it should have the information from all the paths that we didn't take and it should also know the direction that we did take, but it must not contain the subtree that we're currently focusing on.
-That's because we already have that subtree in the first component of the tuple, so if we also had it in the breadcrumbs, we'd have duplicate information.
+일반적으로 빵 부스러기 하나에는 부모 노드를 재구성할 데 필요한 모든 자료가 들어 있어야 합니다.
+따라서 우리가 선택하지 않은 모든 경로의 정보와 선택한 방향을 알고 있어야 하지만 현재 초점을 맞춘 서브트리를 포함해서는 안 됩니다.
+이미 튜플의 첫 번째 구성 요소에 그 서브트리가 있으므로 빵 부스러기에도 있다면 정보가 중복되기 때문입니다.
 
-Let's modify our breadcrumbs so that they also contain information about everything that we previously ignored when moving left and right.
-Instead of `Direction`, we'll make a new data type:
+빵 부스러기에 왼쪽과 오른쪽으로 이동할 때 이전에 무시했던 모든 정보도 담도록 수정합시다.
+`Direction` 대신 새로운 자료형을 만들어 보겠습니다:
 
 ```{.haskell:hs}
 data Crumb a = LeftCrumb a (Tree a) | RightCrumb a (Tree a) deriving (Show)
 ```
 
-Now, instead of just `L`, we have a `LeftCrumb` that also contains the element in the node that we moved from and the right tree that we didn't visit.
-Instead of `R`, we have `RightCrumb`, which contains the element in the node that we moved from and the left tree that we didn't visit.
+이제 단순한 `L` 대신 이동하기 전 노드의 원소와 방문하지 않은 오른쪽 트리도 담는 `LeftCrumb`가 있습니다.
+`R` 대신 이동하기 전 노드의 원소와 방문하지 않은 왼쪽 트리를 담는 `RightCrumb`가 있습니다.
 
-These breadcrumbs now contain all the data needed to recreate the tree that we walked through.
-So instead of just being normal bread crumbs, they're now more like floppy disks that we leave as we go along, because they contain a lot more information than just the direction that we took.
+이제 이 빵 부스러기에는 우리가 걸어온 트리를 재구성하는 데 필요한 모든 자료가 들어 있습니다.
+지나온 방향보다 훨씬 많은 정보를 담고 있으므로 이제는 보통의 빵 부스러기라기보다 걸어가면서 남기는 플로피 디스크에 가깝습니다.
 
-In essence, every breadcrumb is now like a tree node with a hole in it.
-When we move deeper into a tree, the breadcrumb carries all the information that the node that we moved away from carried *except* the subtree that we chose to focus on.
-It also has to note where the hole is.
-In the case of a `LeftCrumb`, we know that we moved left, so the subtree that's missing is the left one.
+본질적으로 이제 빵 부스러기 각각은 구멍이 뚫린 트리 노드와 같습니다.
+트리 깊숙이 이동하면 빵 부스러기는 이동하기 전 노드에 있던 정보 중 우리가 초점을 맞추기로 한 서브트리를 *제외한* 모든 정보를 담습니다.
+구멍이 어디에 있는지도 기록해야 합니다.
+`LeftCrumb`의 경우 왼쪽으로 이동했으므로 빠진 서브트리는 왼쪽 서브트리라는 사실을 압니다.
 
-Let's also change our `Breadcrumbs` type synonym to reflect this:
+이를 반영하도록 자료형 동의어 `Breadcrumbs`도 바꿉시다:
 
 ```{.haskell:hs}
 type Breadcrumbs a = [Crumb a]
 ```
 
-Next up, we have to modify the `goLeft` and `goRight` functions to store information about the paths that we didn't take in our breadcrumbs, instead of ignoring that information like they did before.
-Here's `goLeft`:
+다음으로 `goLeft`과 `goRight` 함수를 변경하여 이전처럼 선택하지 않은 경로의 정보를 무시하는 대신 빵 부스러기에 저장해야 합니다.
+`goLeft`입니다:
 
 ```{.haskell:hs}
 goLeft :: (Tree a, Breadcrumbs a) -> (Tree a, Breadcrumbs a)
 goLeft (Node x l r, bs) = (l, LeftCrumb x r:bs)
 ```
 
-You can see that it's very similar to our previous `goLeft`, only instead of just adding a `L` to the head of our list of breadcrumbs, we add a `LeftCrumb` to signify that we went left and we equip our `LeftCrumb` with the element in the node that we moved from (that's the `x`) and the right subtree that we chose not to visit.
+기존의 `goLeft`과 매우 비슷하지만 빵 부스러기 리스트의 머리에 단순히 `L`을 추가하는 대신 왼쪽으로 갔음을 나타내는 `LeftCrumb`을 추가합니다. 그리고 `LeftCrumb`에 이동 전 노드의 원소(`x`입니다)와 방문하지 않은 오른쪽 서브트리를 담습니다.
 
-Note that this function assumes that the current tree that's under focus isn't `Empty`.
-An empty tree doesn't have any subtrees, so if we try to go left from an empty tree, an error will occur because the pattern match on `Node` won't succeed and there's no pattern that takes care of `Empty`.
+이 함수는 현재 초점을 맞춘 트리가 `Empty`가 아니라고 가정함에 주의하세요.
+빈 트리에는 서브트리가 없으므로 빈 트리에서 왼쪽으로 가려고 하면 `Node`에 대한 패턴 매칭에 성공하지 못하고 `Empty`를 처리하는 패턴도 없어서 오류가 발생합니다.
 
-`goRight` is similar:
+`goRight`도 비슷합니다:
 
 ```{.haskell:hs}
 goRight :: (Tree a, Breadcrumbs a) -> (Tree a, Breadcrumbs a)
 goRight (Node x l r, bs) = (r, RightCrumb x l:bs)
 ```
 
-We were previously able to go left and right.
-What we've gotten now is the ability to actually go back up by remembering stuff about the parent nodes and the paths that we didn't visit.
-Here's the `goUp` function:
+이전에는 왼쪽과 오른쪽으로 이동할 수 있었습니다.
+이제 부모 노드와 방문하지 않은 경로에 관한 정보를 기억함으로써 실제로 위로 돌아갈 수 있게 되었습니다.
+`goUp` 함수입니다:
 
 ```{.haskell:hs}
 goUp :: (Tree a, Breadcrumbs a) -> (Tree a, Breadcrumbs a)
@@ -260,27 +260,27 @@ goUp (t, RightCrumb x l:bs) = (Node x l t, bs)
 
 ![asstronaut](assets/images/zippers/asstronaut.png){.left width=511 height=433}
 
-We're focusing on the tree `t` and we check what the latest `Crumb` is.
-If it's a `LeftCrumb`, then we construct a new tree where our tree `t` is the left subtree and we use the information about the right subtree that we didn't visit and the element to fill out the rest of the `Node`.
-Because we moved back so to speak and picked up the last breadcrumb to recreate with it the parent tree, the new list of breadcrumbs doesn't contain it.
+트리 `t`에 초점을 맞추고 있으며 가장 최근 `Crumb`이 무엇인지 확인합니다.
+`LeftCrumb`이라면 우리 트리 `t`가 왼쪽 서브트리인 새 트리를 구성하고 방문하지 않았던 오른쪽 서브트리와 원소에 관한 정보로 `Node`의 나머지를 채웁니다.
+말하자면 뒤로 이동해 마지막 빵 부스러기를 주워 부모 트리를 재구성했으므로 새 빵 부스러기 리스트에는 그것이 들어 있지 않습니다.
 
-Note that this function causes an error if we're already at the top of a tree and we want to move up.
-Later on, we'll use the `Maybe` monad to represent possible failure when moving focus.
+이미 트리 꼭대기에 있는데 위로 가려고 하면 이 함수가 오류를 일으킨다는 데 주의하세요.
+나중에 `Maybe` 모나드로 초점을 움직일 때 발생할 수 있는 실패를 표현하겠습니다.
 
-With a pair of `Tree a` and `Breadcrumbs a`, we have all the information to rebuild the whole tree and we also have a focus on a subtree.
-This scheme also enables us to easily move up, left and right.
-Such a pair that contains a focused part of a data structure and its surroundings is called a zipper, because moving our focus up and down the data structure resembles the operation of a zipper on a regular pair of pants.
-So it's cool to make a type synonym as such:
+`Tree a`와 `Breadcrumbs a`의 쌍이 있다면 전체 트리를 다시 만드는 데 필요한 모든 정보를 보유하면서 하나의 서브트리에 초점을 맞출 수 있습니다.
+이 방식은 위, 왼쪽, 오른쪽으로 쉽게 이동할 수도 있게 합니다.
+이처럼 자료구조에서 초점을 맞춘 부분과 그 주변을 담은 쌍을 지퍼라고 부릅니다. 자료구조 위아래로 초점을 이동하는 것이 평범한 바지의 지퍼 작동과 비슷하기 때문입니다.
+따라서 다음과 같이 자료형 동의어를 만들면 좋겠습니다:
 
 ```{.haskell:hs}
 type Zipper a = (Tree a, Breadcrumbs a)
 ```
 
-I'd prefer naming the type synonym `Focus` because that makes it clearer that we're focusing on a part of a data structure, but the term zipper is more widely used to describe such a setup, so we'll stick with `Zipper`.
+자료구조의 일부에 초점을 맞춘다는 점이 더 명확하므로 자료형 동의어를 `Focus`라고 부르고 싶지만 이런 구조를 설명하는 데 지퍼라는 용어가 더 널리 쓰이므로 `Zipper`를 사용하겠습니다.
 
-### Manipulating trees under focus 
+### 초점을 맞춘 트리 조작하기 
 
-Now that we can move up and down, let's make a function that modifies the element in the root of the subtree that the zipper is focusing on:
+이제 위아래로 움직일 수 있으니 지퍼가 초점을 맞춘 서브트리의 루트 원소를 변경하는 함수를 만들어 봅시다:
 
 ```{.haskell:hs}
 modify :: (a -> a) -> Zipper a -> Zipper a
@@ -288,62 +288,62 @@ modify f (Node x l r, bs) = (Node (f x) l r, bs)
 modify f (Empty, bs) = (Empty, bs)
 ```
 
-If we're focusing on a node, we modify its root element with the function `f`.
-If we're focusing on an empty tree, we leave it as it is.
-Now we can start off with a tree, move to anywhere we want and modify an element, all while keeping focus on that element so that we can easily move further up or down.
-An example:
+노드에 초점을 맞추고 있다면 함수 `f`로 루트 원소를 변경합니다.
+빈 트리에 초점을 맞추고 있다면 그대로 둡니다.
+이제 트리에서 시작해 원하는 곳으로 가서 원소를 변경하고 그 원소에 계속 초점을 맞춰 쉽게 위아래로 더 이동할 수 있습니다.
+예를 들어:
 
 ```{.haskell:hs}
 ghci> let newFocus = modify (\_ -> 'P') (goRight (goLeft (freeTree,[])))
 ```
 
-We go left, then right and then modify the root element by replacing it with a `'P'`.
-This reads even better if we use `-:`:
+왼쪽, 오른쪽으로 이동한 뒤 루트 원소를 `'P'`로 교체합니다.
+`-:`을 사용하면 훨씬 읽기 쉽습니다:
 
 ```{.haskell:hs}
 ghci> let newFocus = (freeTree,[]) -: goLeft -: goRight -: modify (\_ -> 'P')
 ```
 
-We can then move up if we want and replace an element with a mysterious `'X'`:
+그런 다음 원하면 위로 올라가 원소를 신비로운 `'X'`로 바꿀 수도 있습니다:
 
 ```{.haskell:hs}
 ghci> let newFocus2 = modify (\_ -> 'X') (goUp newFocus)
 ```
 
-Or if we wrote it with `-:`:
+또는 `-:`으로 작성하면:
 
 ```{.haskell:hs}
 ghci> let newFocus2 = newFocus -: goUp -: modify (\_ -> 'X')
 ```
 
-Moving up is easy because the breadcrumbs that we leave form the part of the data structure that we're not focusing on, but it's inverted, sort of like turning a sock inside out.
-That's why when we want to move up, we don't have to start from the root and make our way down, but we just take the top of our inverted tree, thereby uninverting a part of it and adding it to our focus.
+위로 올라가기는 쉽습니다. 남겨 둔 빵 부스러기가 초점을 맞추지 않은 자료구조 부분을 이루는데, 양말을 뒤집는 것처럼 거꾸로 되어 있기 때문입니다.
+그래서 위로 가고 싶을 때 루트에서 시작해 다시 내려올 필요 없이 뒤집힌 트리의 맨 위를 꺼내 그 일부를 원래대로 뒤집어 초점에 더하면 됩니다.
 
-Each node has two subtrees, even if those subtrees are empty trees.
-So if we're focusing on an empty subtree, one thing we can do is to replace it with a non-empty subtree, thus attaching a tree to a leaf node.
-The code for this is simple:
+각 노드의 서브트리가 비어 있더라도 노드에는 서브트리가 두 개 있습니다.
+따라서 빈 서브트리에 초점을 맞추고 있다면 비어 있지 않은 서브트리로 교체하여 잎 노드에 트리를 붙일 수 있습니다.
+코드는 간단합니다:
 
 ```{.haskell:hs}
 attach :: Tree a -> Zipper a -> Zipper a
 attach t (_, bs) = (t, bs)
 ```
 
-We take a tree and a zipper and return a new zipper that has its focus replaced with the supplied tree.
-Not only can we extend trees this way by replacing empty subtrees with new trees, we can also replace whole existing subtrees.
-Let's attach a tree to the far left of our `freeTree`:
+트리와 지퍼를 받아 초점이 주어진 트리로 교체된 새 지퍼를 반환합니다.
+이렇게 빈 서브트리를 새 트리로 교체하여 트리를 확장할 수 있을 뿐 아니라 기존 서브트리 전체도 교체할 수 있습니다.
+`freeTree`의 맨 왼쪽에 트리를 붙여 봅시다:
 
 ```{.haskell:hs}
 ghci> let farLeft = (freeTree,[]) -: goLeft -: goLeft -: goLeft -: goLeft
 ghci> let newFocus = farLeft -: attach (Node 'Z' Empty Empty)
 ```
 
-`newFocus` is now focused on the tree that we just attached and the rest of the tree lies inverted in the breadcrumbs.
-If we were to use `goUp` to walk all the way to the top of the tree, it would be the same tree as `freeTree` but with an additional `'Z'` on its far left.
+`newFocus`은 이제 방금 붙인 트리에 초점을 맞추고 나머지 트리는 빵 부스러기에 거꾸로 들어 있습니다.
+`goUp`을 써서 트리 꼭대기까지 올라간다면 `freeTree`와 같으면서 맨 왼쪽에 `'Z'`가 추가된 트리가 될 것입니다.
 
-### I'm going straight to the top, oh yeah, up where the air is fresh and clean! 
+### 맑고 신선한 공기가 있는 꼭대기까지 곧장 올라가겠어! 
 
-Making a function that walks all the way to the top of the tree, regardless of what we're focusing on, is really easy.
-Here it is:
+무엇에 초점을 맞추고 있든 트리의 꼭대기까지 올라가는 함수는 아주 쉽게 만들 수 있습니다.
+여기 있습니다:
 
 ```{.haskell:hs}
 topMost :: Zipper a -> Zipper a
@@ -351,15 +351,15 @@ topMost (t,[]) = (t,[])
 topMost z = topMost (goUp z)
 ```
 
-If our trail of beefed up breadcrumbs is empty, this means that we're already at the root of our tree, so we just return the current focus.
-Otherwise, we go up to get the focus of the parent node and then recursively apply `topMost` to that.
-So now we can walk around our tree, going left and right and up, applying `modify` and `attach` as we go along and then when we're done with our modifications, we use `topMost` to focus on the root of our tree and see the changes that we've done in proper perspective.
+정보가 풍부해진 빵 부스러기 흔적이 비어 있다면 이미 트리 루트에 있다는 뜻이므로 현재 초점을 반환합니다.
+그렇지 않다면 위로 올라가 부모 노드에 초점을 맞춘 뒤 `topMost`을 재귀적으로 적용합니다.
+이제 트리를 왼쪽, 오른쪽, 위로 이동하며 `modify`와 `attach`를 적용하고, 수정이 끝나면 `topMost`으로 트리의 루트에 초점을 맞춰 전체 관점에서 변경 결과를 확인할 수 있습니다.
 
-## Focusing on lists {#focusing-on-lists}
+## 리스트에 초점 맞추기 {#focusing-on-lists}
 
-Zippers can be used with pretty much any data structure, so it's no surprise that they can be used to focus on sub-lists of lists.
-After all, lists are pretty much like trees, only where a node in a tree has an element (or not) and several subtrees, a node in a list has an element and only a single sub-list.
-When we [implemented our own lists](making-our-own-types-and-typeclasses.html#recursive-data-structures), we defined our data type like so:
+지퍼는 거의 모든 자료구조에 사용할 수 있으므로 리스트의 부분 리스트에 초점을 맞추는 데도 사용할 수 있다는 것은 놀랍지 않습니다.
+리스트는 트리와 상당히 비슷합니다. 트리의 노드에는 원소(또는 원소가 없음)와 여러 서브트리가 있는 반면 리스트의 노드에는 원소 하나와 부분 리스트 하나만 있습니다.
+우리가 [implemented our own lists](making-our-own-types-and-typeclasses.html#recursive-data-structures)을 했을 때 자료형을 다음과 같이 정의했습니다:
 
 ```{.haskell:hs}
 data List a = Empty | Cons a (List a) deriving (Show, Read, Eq, Ord)
@@ -367,34 +367,34 @@ data List a = Empty | Cons a (List a) deriving (Show, Read, Eq, Ord)
 
 ![the best damn thing](assets/images/zippers/picard.png){.right width=355 height=380}
 
-Contrast this with our definition of our binary tree and it's easy to see how lists can be viewed as trees where each node has only one subtree.
+이것을 이진 트리의 정의와 비교하면 각 노드에 서브트리가 하나뿐인 트리로 리스트를 볼 수 있다는 것을 쉽게 이해할 수 있습니다.
 
-A list like `[1,2,3]` can be written as `1:2:3:[]`.
-It consists of the head of the list, which is `1` and then the list's tail, which is `2:3:[]`.
-In turn, `2:3:[]` also has a head, which is `2` and a tail, which is `3:[]`.
-With `3:[]`, the `3` is the head and the tail is the empty list `[]`.
+`[1,2,3]` 같은 리스트는 `1:2:3:[]`로 작성할 수 있습니다.
+리스트의 머리인 `1`과 리스트의 꼬리인 `2:3:[]`로 구성됩니다.
+이어서 `2:3:[]`도 머리 `2`과 꼬리 `3:[]`을 가집니다.
+`3:[]`에서는 `3`이 머리이고 꼬리는 빈 리스트 `[]`입니다.
 
-Let's make a zipper for lists.
-To change the focus on sub-lists of a list, we move either forward or back (whereas with trees we moved either up or left or right).
-The focused part will be a subtree and along with that we'll leave breadcrumbs as we move forward.
-Now what would a single breadcrumb for a list consist of?
-When we were dealing with binary trees, we said that a breadcrumb has to hold the element in the root of the parent node along with all the subtrees that we didn't choose.
-It also had to remember if we went left or right.
-So, it had to have all the information that a node has except for the subtree that we chose to focus on.
+리스트의 지퍼를 만들어 봅시다.
+리스트 안에서 초점을 부분 리스트로 옮기려면 앞이나 뒤로 이동합니다(트리에서는 위, 왼쪽, 오른쪽으로 이동했습니다).
+초점을 맞춘 부분은 서브트리이며 추가로 앞으로 이동하면서 빵 부스러기를 남깁니다.
+리스트의 빵 부스러기 하나는 무엇으로 구성될까요?
+이진 트리를 다룰 때 빵 부스러기는 부모 노드의 루트 원소와 우리가 선택하지 않은 모든 서브트리를 담아야 한다고 했습니다.
+왼쪽으로 갔는지 오른쪽으로 갔는지도 기억해야 했습니다.
+즉 초점을 맞추기로 한 서브트리를 제외한 노드의 모든 정보를 담아야 했습니다.
 
-Lists are simpler than trees, so we don't have to remember if we went left or right, because there's only one way to go deeper into a list.
-Because there's only one subtree to each node, we don't have to remember the paths that we didn't take either.
-It seems that all we have to remember is the previous element.
-If we have a list like `[3,4,5]` and we know that the previous element was `2`, we can go back by just putting that element at the head of our list, getting `[2,3,4,5]`.
+리스트는 트리보다 단순하므로 리스트 안으로 더 깊이 들어가는 길이 하나뿐이라 왼쪽이나 오른쪽으로 갔는지 기억할 필요가 없습니다.
+각 노드에 서브트리가 하나뿐이므로 선택하지 않은 경로도 기억할 필요가 없습니다.
+이전 원소만 기억하면 될 것 같습니다.
+`[3,4,5]` 같은 리스트가 있고 이전 원소가 `2`였다는 것을 안다면 그 원소를 리스트 머리에 붙여 `[2,3,4,5]`를 얻는 것만으로 뒤로 갈 수 있습니다.
 
-Because a single breadcrumb here is just the element, we don't really have to put it inside a data type, like we did when we made the `Crumb` data type for tree zippers:
+여기서 빵 부스러기 하나는 그저 원소이므로 트리 지퍼를 위한 `Crumb` 자료형을 만들었을 때처럼 자료형 속에 넣을 필요가 없습니다:
 
 ```{.haskell:hs}
 type ListZipper a = ([a],[a])
 ```
 
-The first list represents the list that we're focusing on and the second list is the list of breadcrumbs.
-Let's make functions that go forward and back into lists:
+첫 리스트는 초점을 맞춘 리스트를 나타내며 둘째 리스트는 빵 부스러기 리스트입니다.
+리스트에서 앞뒤로 움직이는 함수를 만들어 봅시다:
 
 ```{.haskell:hs}
 goForward :: ListZipper a -> ListZipper a
@@ -404,10 +404,10 @@ goBack :: ListZipper a -> ListZipper a
 goBack (xs, b:bs) = (b:xs, bs)
 ```
 
-When we're going forward, we focus on the tail of the current list and leave the head element as a breadcrumb.
-When we're moving backwards, we take the latest breadcrumb and put it at the beginning of the list.
+앞으로 이동할 때는 현재 리스트의 꼬리에 초점을 맞추고 머리 원소를 빵 부스러기로 남깁니다.
+뒤로 이동할 때는 가장 최근 빵 부스러기를 꺼내 리스트 앞에 붙입니다.
 
-Here are these two functions in action:
+두 함수가 작동하는 모습입니다:
 
 ```{.haskell:hs}
 ghci> let xs = [1,2,3,4]
@@ -421,22 +421,22 @@ ghci> goBack ([4],[3,2,1])
 ([3,4],[2,1])
 ```
 
-We see that the breadcrumbs in the case of lists are nothing more but a reversed part of our list.
-The element that we move away from always goes into the head of the breadcrumbs, so it's easy to move back by just taking that element from the head of the breadcrumbs and making it the head of our focus.
+리스트의 경우 빵 부스러기는 우리 리스트의 일부를 뒤집은 것에 지나지 않음을 알 수 있습니다.
+떠나는 원소는 항상 빵 부스러기의 머리로 들어가므로, 뒤로 갈 때 그 머리에서 원소를 꺼내 초점의 머리로 만드는 것만으로 쉽게 이동할 수 있습니다.
 
-This also makes it easier to see why we call this a zipper, because this really looks like the slider of a zipper moving up and down.
+이는 실제로 지퍼의 손잡이가 위아래로 움직이는 것처럼 보이므로 왜 지퍼라고 부르는지도 더 쉽게 알 수 있습니다.
 
-If you were making a text editor, you could use a list of strings to represent the lines of text that are currently opened and you could then use a zipper so that you know which line the cursor is currently focused on.
-By using a zipper, it would also make it easier to insert new lines anywhere in the text or delete existing ones.
+텍스트 편집기를 만든다면 문자열 리스트로 현재 열려 있는 텍스트의 줄을 표현하고 지퍼를 사용하여 커서가 어떤 줄에 초점을 맞추고 있는지 알 수 있습니다.
+지퍼를 사용하면 텍스트 어디에나 새 줄을 삽입하거나 기존 줄을 삭제하는 것도 더 쉬워집니다.
 
-## A very simple file system {#a-very-simple-file-system}
+## 아주 간단한 파일 시스템 {#a-very-simple-file-system}
 
-Now that we know how zippers work, let's use trees to represent a very simple file system and then make a zipper for that file system, which will allow us to move between folders, just like we usually do when jumping around our file system.
+이제 지퍼가 어떻게 작동하는지 알았으니 트리로 아주 간단한 파일 시스템을 표현하고 그 파일 시스템의 지퍼를 만들어 봅시다. 그러면 평소 파일 시스템을 돌아다닐 때처럼 폴더 사이를 이동할 수 있습니다.
 
-If we take a simplistic view of the average hierarchical file system, we see that it's mostly made up of files and folders.
-Files are units of data and come with a name, whereas folders are used to organize those files and can contain files or other folders.
-So let's say that an item in a file system is either a file, which comes with a name and some data, or a folder, which has a name and then a bunch of items that are either files or folders themselves.
-Here's a data type for this and some type synonyms so we know what's what:
+일반적인 계층적 파일 시스템을 단순하게 보면 대부분 파일과 폴더로 이루어져 있습니다.
+파일은 이름이 붙은 데이터 단위이고, 폴더는 파일을 정리하기 위해 사용되며 파일이나 다른 폴더를 포함할 수 있습니다.
+따라서 파일 시스템의 항목은 이름과 데이터를 가진 파일이거나, 이름과 파일 또는 폴더인 여러 항목을 가진 폴더라고 합시다.
+이를 표현하는 자료형과 각각 무엇인지 알 수 있도록 만든 자료형 동의어입니다:
 
 ```{.haskell:hs}
 type Name = String
@@ -444,11 +444,11 @@ type Data = String
 data FSItem = File Name Data | Folder Name [FSItem] deriving (Show)
 ```
 
-A file comes with two strings, which represent its name and the data it holds.
-A folder comes with a string that is its name and a list of items.
-If that list is empty, then we have an empty folder.
+파일에는 이름과 담고 있는 데이터를 나타내는 두 문자열이 있습니다.
+폴더에는 이름인 문자열과 항목 리스트가 있습니다.
+리스트가 비어 있다면 빈 폴더입니다.
 
-Here's a folder with some files and sub-folders:
+몇 개의 파일과 하위 폴더가 있는 폴더입니다:
 
 ```{.haskell:hs}
 myDisk :: FSItem
@@ -474,55 +474,55 @@ myDisk =
         ]
 ```
 
-That's actually what my disk contains right now.
+사실 지금 제 디스크에 들어 있는 내용입니다.
 
-### A zipper for our file system 
+### 파일 시스템을 위한 지퍼 
 
 ![spongedisk](assets/images/zippers/spongedisk.png){.right width=243 height=271}
 
-Now that we have a file system, all we need is a zipper so we can zip and zoom around it and add, modify and remove files as well as folders.
-Like with binary trees and lists, we're going to be leaving breadcrumbs that contain info about all the stuff that we chose not to visit.
-Like we said, a single breadcrumb should be kind of like a node, only it should contain everything except the subtree that we're currently focusing on.
-It should also note where the hole is so that once we move back up, we can plug our previous focus into the hole.
+이제 파일 시스템이 있으니 그 안을 자유롭게 돌아다니면서 파일과 폴더를 추가하고 수정하며 제거할 수 있는 지퍼만 있으면 됩니다.
+이진 트리 및 리스트에서처럼 방문하지 않기로 한 모든 것의 정보가 담긴 빵 부스러기를 남길 것입니다.
+앞에서 말했듯 하나의 빵 부스러기는 노드와 비슷하되 현재 초점을 맞춘 서브트리 외의 모든 것을 담고 있어야 합니다.
+다시 위로 이동할 때 이전 초점을 빈자리에 끼워 넣을 수 있도록 구멍이 어디에 있는지도 기록해야 합니다.
 
-In this case, a breadcrumb should be like a folder, only it should be missing the folder that we currently chose.
-Why not like a file, you ask?
-Well, because once we're focusing on a file, we can't move deeper into the file system, so it doesn't make sense to leave a breadcrumb that says that we came from a file.
-A file is sort of like an empty tree.
+이 경우 빵 부스러기는 현재 선택한 폴더가 빠진 폴더와 같아야 합니다.
+왜 파일처럼 만들지 않느냐고요?
+파일에 초점을 맞추면 파일 시스템 안에서 더 깊이 들어갈 수 없으므로 파일에서 왔다는 빵 부스러기를 남기는 것은 의미가 없습니다.
+파일은 일종의 빈 트리와 같습니다.
 
-If we're focusing on the folder `"root"` and we then focus on the file `"dijon_poupon.doc"`, what should the breadcrumb that we leave look like?
-Well, it should contain the name of its parent folder along with the items that come before the file that we're focusing on and the items that come after it.
-So all we need is a `Name` and two lists of items.
-By keeping separate lists for the items that come before the item that we're focusing and for the items that come after it, we know exactly where to place it once we move back up.
-So this way, we know where the hole is.
+폴더 `"root"`에 초점을 맞추다가 파일 `"dijon_poupon.doc"`에 초점을 맞춘다면 남길 빵 부스러기는 어떻게 생겼어야 할까요?
+부모 폴더의 이름과 함께 초점을 맞춘 파일 앞에 있는 항목들과 뒤에 있는 항목들을 담아야 합니다.
+따라서 필요한 것은 `Name`과 항목 리스트 두 개뿐입니다.
+초점을 맞춘 항목 앞의 항목들과 뒤의 항목들을 별개의 리스트에 저장하면 위로 이동할 때 그 항목을 정확히 어디에 놓을지 알 수 있습니다.
+이렇게 구멍이 있는 위치를 알 수 있습니다.
 
-Here's our breadcrumb type for the file system:
+파일 시스템용 빵 부스러기 자료형입니다:
 
 ```{.haskell:hs}
 data FSCrumb = FSCrumb Name [FSItem] [FSItem] deriving (Show)
 ```
 
-And here's a type synonym for our zipper:
+그리고 지퍼의 자료형 동의어입니다:
 
 ```{.haskell:hs}
 type FSZipper = (FSItem, [FSCrumb])
 ```
 
-Going back up in the hierarchy is very simple.
-We just take the latest breadcrumb and assemble a new focus from the current focus and breadcrumb.
-Like so:
+계층에서 위로 돌아가기는 매우 간단합니다.
+가장 최근 빵 부스러기를 꺼내 현재 초점과 빵 부스러기로 새 초점을 조립하면 됩니다.
+다음처럼요:
 
 ```{.haskell:hs}
 fsUp :: FSZipper -> FSZipper
 fsUp (item, FSCrumb name ls rs:bs) = (Folder name (ls ++ [item] ++ rs), bs)
 ```
 
-Because our breadcrumb knew what the parent folder's name was, as well as the items that came before our focused item in the folder (that's `ls`) and the ones that came after (that's `rs`), moving up was easy.
+빵 부스러기가 부모 폴더의 이름과 폴더 안에서 초점을 맞춘 항목 앞의 항목들(`ls`), 뒤의 항목들(`rs`)을 알고 있었으므로 위로 이동하기는 쉬웠습니다.
 
-How about going deeper into the file system?
-If we're in the `"root"` and we want to focus on `"dijon_poupon.doc"`, the breadcrumb that we leave is going to include the name `"root"` along with the items that precede `"dijon_poupon.doc"` and the ones that come after it.
+파일 시스템 안으로 더 깊이 들어가려면 어떨까요?
+`"root"`에 있고 `"dijon_poupon.doc"`에 초점을 맞추고 싶다면 남기는 빵 부스러기는 이름 `"root"`과 `"dijon_poupon.doc"` 앞뒤의 항목들을 포함할 것입니다.
 
-Here's a function that, given a name, focuses on a file of folder that's located in the current focused folder:
+이름을 받아 현재 초점을 맞춘 폴더에 있는 파일이나 폴더에 초점을 맞추는 함수입니다:
 
 ```{.haskell:hs}
 import Data.List (break)
@@ -537,40 +537,40 @@ nameIs name (Folder folderName _) = name == folderName
 nameIs name (File fileName _) = name == fileName
 ```
 
-`fsTo` takes a `Name` and a `FSZipper` and returns a new `FSZipper` that focuses on the file with the given name.
-That file has to be in the current focused folder.
-This function doesn't search all over the place, it just looks at the current folder.
+`fsTo`는 `Name`과 `FSZipper`를 받아 주어진 이름의 파일에 초점을 맞춘 새 `FSZipper`를 반환합니다.
+그 파일은 현재 초점을 맞춘 폴더에 있어야 합니다.
+이 함수는 모든 곳을 검색하지 않고 현재 폴더만 살펴봅니다.
 
 ![wow cool great](assets/images/zippers/cool.png){.left width=205 height=197}
 
-First we use `break` to break the list of items in a folder into those that precede the file that we're searching for and those that come after it.
-If you remember, `break` takes a predicate and a list and returns a pair of lists.
-The first list in the pair holds items for which the predicate returns `False`.
-Then, once the predicate returns `True` for an item, it places that item and the rest of the list in the second item of the pair.
-We made an auxiliary function called `nameIs` that takes a name and a file system item and returns `True` if the names match.
+먼저 `break`로 폴더 내의 항목 리스트를 찾는 파일 앞에 있는 항목들과 뒤에 있는 항목들로 나눕니다.
+기억하시겠지만 `break`는 술어와 리스트를 받아 두 리스트의 쌍을 반환합니다.
+쌍의 첫 리스트에는 술어가 `False`를 반환하는 항목들이 들어 있습니다.
+그런 다음 어떤 항목에서 술어가 `True`를 반환하면 그 항목과 리스트의 나머지를 쌍의 두 번째 요소에 넣습니다.
+이름과 파일 시스템 항목을 받아 이름이 일치하면 `True`를 반환하는 `nameIs`라는 보조 함수를 만들었습니다.
 
-So now, `ls` is a list that contains the items that precede the item that we're searching for, `item` is that very item and `rs` is the list of items that come after it in its folder.
-Now that we have this, we just present the item that we got from `break` as the focus and build a breadcrumb that has all the data it needs.
+이제 `ls`는 찾는 항목 앞의 항목들을 담는 리스트, `item`은 바로 그 항목, `rs`는 폴더에서 그 뒤에 오는 항목들의 리스트입니다.
+이것을 얻었으니 `break`에서 얻은 항목을 초점으로 제시하고 필요한 모든 자료를 갖춘 빵 부스러기를 구성합니다.
 
-Note that if the name we're looking for isn't in the folder, the pattern `item:rs` will try to match on an empty list and we'll get an error.
-Also, if our current focus isn't a folder at all but a file, we get an error as well and the program crashes.
+찾는 이름이 폴더에 없다면 패턴 `item:rs`가 빈 리스트에 매칭하려고 하여 오류가 발생한다는 점에 유의하세요.
+또 현재 초점이 폴더가 아닌 파일이라면 역시 오류가 나서 프로그램이 중단됩니다.
 
-Now we can move up and down our file system.
-Let's start at the root and walk to the file `"skull_man(scary).bmp"`:
+이제 파일 시스템에서 위아래로 이동할 수 있습니다.
+루트에서 시작하여 파일 `"skull_man(scary).bmp"`로 걸어가 봅시다:
 
 ```{.haskell:hs}
 ghci> let newFocus = (myDisk,[]) -: fsTo "pics" -: fsTo "skull_man(scary).bmp"
 ```
 
-`newFocus` is now a zipper that's focused on the `"skull_man(scary).bmp"` file.
-Let's get the first component of the zipper (the focus itself) and see if that's really true:
+`newFocus`는 이제 파일 `"skull_man(scary).bmp"`에 초점을 맞춘 지퍼입니다.
+지퍼의 첫 번째 구성 요소(초점 자체)를 꺼내 정말 그런지 확인합시다:
 
 ```{.haskell:hs}
 ghci> fst newFocus
 File "skull_man(scary).bmp" "Yikes!"
 ```
 
-Let's move up and then focus on its neighboring file `"watermelon_smash.gif"`:
+위로 이동한 다음 이웃 파일 `"watermelon_smash.gif"`에 초점을 맞춰 봅시다:
 
 ```{.haskell:hs}
 ghci> let newFocus2 = newFocus -: fsUp -: fsTo "watermelon_smash.gif"
@@ -578,10 +578,10 @@ ghci> fst newFocus2
 File "watermelon_smash.gif" "smash!!"
 ```
 
-### Manipulating our file system 
+### 파일 시스템 조작하기 
 
-Now that we know how to navigate our file system, manipulating it is easy.
-Here's a function that renames the currently focused file or folder:
+이제 파일 시스템을 탐색하는 방법을 아니까 조작은 쉽습니다.
+현재 초점을 맞춘 파일이나 폴더의 이름을 변경하는 함수입니다:
 
 ```{.haskell:hs}
 fsRename :: Name -> FSZipper -> FSZipper
@@ -589,16 +589,16 @@ fsRename newName (Folder name items, bs) = (Folder newName items, bs)
 fsRename newName (File name dat, bs) = (File newName dat, bs)
 ```
 
-Now we can rename our `"pics"` folder to `"cspi"`:
+이제 `"pics"` 폴더의 이름을 `"cspi"`로 바꿀 수 있습니다:
 
 ```{.haskell:hs}
 ghci> let newFocus = (myDisk,[]) -: fsTo "pics" -: fsRename "cspi" -: fsUp
 ```
 
-We descended to the `"pics"` folder, renamed it and then moved back up.
+`"pics"` 폴더로 내려가 이름을 바꾼 뒤 다시 위로 이동했습니다.
 
-How about a function that makes a new item in the current folder?
-Behold:
+현재 폴더에 새 항목을 만드는 함수는 어떨까요?
+보세요:
 
 ```{.haskell:hs}
 fsNewFile :: FSItem -> FSZipper -> FSZipper
@@ -606,25 +606,25 @@ fsNewFile item (Folder folderName items, bs) =
     (Folder folderName (item:items), bs)
 ```
 
-Easy as pie.
-Note that this would crash if we tried to add an item but weren't focusing on a folder, but were focusing on a file instead.
+아주 쉽습니다.
+폴더가 아닌 파일에 초점을 맞춘 상태에서 항목을 추가하려고 하면 프로그램이 중단된다는 점에 유의하세요.
 
-Let's add a file to our `"pics"` folder and then move back up to the root:
+`"pics"` 폴더에 파일을 추가한 뒤 다시 루트로 이동해 봅시다:
 
 ```{.haskell:hs}
 ghci> let newFocus = (myDisk,[]) -: fsTo "pics" -: fsNewFile (File "heh.jpg" "lol") -: fsUp
 ```
 
-What's really cool about all this is that when we modify our file system, it doesn't actually modify it in place but it returns a whole new file system.
-That way, we have access to our old file system (in this case, `myDisk`) as well as the new one (the first component of `newFocus`).
-So by using zippers, we get versioning for free, meaning that we can always refer to older versions of data structures even after we've changed them, so to speak.
-This isn't unique to zippers, but is a property of Haskell because its data structures are immutable.
-With zippers however, we get the ability to easily and efficiently walk around our data structures, so the persistence of Haskell's data structures really begins to shine.
+이 모든 것에서 정말 멋진 점은 파일 시스템을 수정할 때 실제로 제자리에서 수정하지 않고 완전히 새로운 파일 시스템을 반환한다는 것입니다.
+그래서 이전 파일 시스템(여기서는 `myDisk`)과 새 파일 시스템(`newFocus`의 첫 번째 구성 요소)에 모두 접근할 수 있습니다.
+즉 지퍼를 사용하면 버전 관리를 공짜로 얻습니다. 말하자면 자료구조를 변경한 후에도 언제든 이전 버전을 참조할 수 있다는 뜻입니다.
+이것은 지퍼에만 고유한 것이 아니라 자료구조가 불변인 하스켈의 속성입니다.
+하지만 지퍼를 이용하면 자료구조 안에서 쉽고 효율적으로 이동할 수 있어서 하스켈 자료구조의 영속성이 진정한 빛을 발하기 시작합니다.
 
-## Watch your step {#watch-your-step}
+## 발걸음을 조심하세요 {#watch-your-step}
 
-So far, while walking through our data structures, whether they were binary trees, lists or file systems, we didn't really care if we took a step too far and fell off.
-For instance, our `goLeft` function takes a zipper of a binary tree and moves the focus to its left subtree:
+지금까지는 이진 트리, 리스트, 파일 시스템 등 자료구조를 걸어 다니면서 너무 멀리 가서 떨어지는 경우를 별로 신경 쓰지 않았습니다.
+예를 들어 `goLeft` 함수는 이진 트리 지퍼를 받아 왼쪽 서브트리로 초점을 이동합니다:
 
 ```{.haskell:hs}
 goLeft :: Zipper a -> Zipper a
@@ -633,25 +633,25 @@ goLeft (Node x l r, bs) = (l, LeftCrumb x r:bs)
 
 ![falling for you](assets/images/zippers/bigtree.png){.right width=247 height=367}
 
-But what if the tree we're stepping off from is an empty tree?
-That is, what if it's not a `Node`, but an `Empty`?
-In this case, we'd get a runtime error because the pattern match would fail and we have made no pattern to handle an empty tree, which doesn't have any subtrees at all.
-So far, we just assumed that we'd never try to focus on the left subtree of an empty tree as its left subtree doesn't exist at all.
-But going to the left subtree of an empty tree doesn't make much sense, and so far we've just conveniently ignored this.
+하지만 출발하는 트리가 빈 트리라면 어떨까요?
+즉 `Node`가 아니라 `Empty`라면요?
+이 경우 패턴 매칭에 실패하고 서브트리가 전혀 없는 빈 트리를 처리하는 패턴도 만들지 않았으므로 런타임 오류가 발생할 것입니다.
+지금까지는 빈 트리의 왼쪽 서브트리가 존재하지 않으므로 그곳에 초점을 맞추려고 하지 않을 것이라고 가정했습니다.
+그러나 빈 트리의 왼쪽 서브트리로 가는 것은 별로 말이 되지 않으며 지금까지는 편의상 이 문제를 무시해 왔습니다.
 
-Or what if we were already at the root of some tree and didn't have any breadcrumbs but still tried to move up?
-The same thing would happen.
-It seems that when using zippers, any step could be our last (cue ominous music).
-In other words, any move can result in a success, but it can also result in a failure.
-Does that remind you of something?
-Of course, monads!
-More specifically, the `Maybe` monad which adds a context of possible failure to normal values.
+또 어떤 트리의 루트에 이미 도착해 빵 부스러기가 없는데도 위로 가려고 하면 어떨까요?
+같은 일이 일어날 것입니다.
+지퍼를 사용하면 어떤 발걸음이든 마지막이 될 수 있는 것 같습니다(불길한 음악을 틀어 주세요).
+다시 말해 어떤 이동이든 성공할 수도 있지만 실패할 수도 있습니다.
+떠오르는 것이 있나요?
+물론 모나드입니다!
+더 구체적으로는 일반 값에 실패 가능성이라는 문맥을 추가하는 `Maybe` 모나드입니다.
 
-So let's use the `Maybe` monad to add a context of possible failure to our movements.
-We're going to take the functions that work on our binary tree zipper and we're going to make them into monadic functions.
-First, let's take care of possible failure in `goLeft` and `goRight`.
-So far, the failure of functions that could fail was always reflected in their result, and this time is no different.
-So here are `goLeft` and `goRight` with an added possibility of failure:
+따라서 `Maybe` 모나드를 이용해 이동에 실패 가능성이라는 문맥을 추가합시다.
+이진 트리 지퍼에서 작동하는 함수들을 모나드 함수로 만들겠습니다.
+우선 `goLeft`과 `goRight`의 실패 가능성을 다룹시다.
+지금까지 실패할 수 있는 함수의 실패는 항상 결과에 반영되었고 이번에도 다르지 않습니다.
+실패 가능성을 추가한 `goLeft`과 `goRight`입니다:
 
 ```{.haskell:hs}
 goLeft :: Zipper a -> Maybe (Zipper a)
@@ -663,7 +663,7 @@ goRight (Node x l r, bs) = Just (r, RightCrumb x l:bs)
 goRight (Empty, _) = Nothing
 ```
 
-Cool, now if we try to take a step to the left of an empty tree, we get a `Nothing`!
+좋습니다. 이제 빈 트리에서 왼쪽으로 한 걸음 가려고 하면 `Nothing`을 얻습니다!
 
 ```{.haskell:hs}
 ghci> goLeft (Empty, [])
@@ -672,10 +672,10 @@ ghci> goLeft (Node 'A' Empty Empty, [])
 Just (Empty,[LeftCrumb 'A' Empty])
 ```
 
-Looks good!
-How about going up?
-The problem before happened if we tried to go up but we didn't have any more breadcrumbs, which meant that we were already in the root of the tree.
-This is the `goUp` function that throws an error if we don't keep within the bounds of our tree:
+좋아 보이네요!
+위로 올라가는 것은 어떨까요?
+이전에는 더 이상 빵 부스러기가 없는데 위로 가려고 할 때 문제가 발생했습니다. 이미 트리의 루트에 있었다는 뜻이죠.
+다음은 트리 범위를 벗어나면 오류를 일으키는 `goUp` 함수입니다:
 
 ```{.haskell:hs}
 goUp :: Zipper a -> Zipper a
@@ -683,7 +683,7 @@ goUp (t, LeftCrumb x r:bs) = (Node x t r, bs)
 goUp (t, RightCrumb x l:bs) = (Node x l t, bs)
 ```
 
-Now let's modify it to fail gracefully:
+이제 실패를 안전하게 처리하도록 수정합시다:
 
 ```{.haskell:hs}
 goUp :: Zipper a -> Maybe (Zipper a)
@@ -692,23 +692,23 @@ goUp (t, RightCrumb x l:bs) = Just (Node x l t, bs)
 goUp (_, []) = Nothing
 ```
 
-If we have breadcrumbs, everything is okay and we return a successful new focus, but if we don't, then we return a failure.
+빵 부스러기가 있다면 모든 것이 괜찮아 성공적인 새 초점을 반환하지만, 없다면 실패를 반환합니다.
 
-Before, these functions took zippers and returned zippers, which meant that we could chain them like this to walk around:
+이전에는 이 함수들이 지퍼를 받아 지퍼를 반환했으므로 다음처럼 연결하여 이동할 수 있었습니다:
 
 ```{.haskell:hs}
 gchi> let newFocus = (freeTree,[]) -: goLeft -: goRight
 ```
 
-But now, instead of returning `Zipper a`, they return `Maybe (Zipper a)`, so chaining functions like this won't work.
-We had a similar problem when we were [dealing with our tightrope walker](a-fistful-of-monads.html#walk-the-line) in the chapter about monads.
-He also walked one step at a time and each of his steps could result in failure because a bunch of birds could land on one side of his balancing pole and make him fall.
+하지만 이제는 `Zipper a` 대신 `Maybe (Zipper a)`를 반환하므로 이처럼 함수를 연결하는 것은 작동하지 않습니다.
+모나드 장에서 [dealing with our tightrope walker](a-fistful-of-monads.html#walk-the-line) 때 비슷한 문제를 겪었습니다.
+그 역시 한 걸음씩 걸었으며 균형을 잡는 장대 한쪽에 새가 잔뜩 내려앉아 떨어질 수도 있었으므로 각 걸음은 실패할 가능성이 있었습니다.
 
-Now, the joke's on us because we're the ones doing the walking, and we're traversing a labyrinth of our own devising.
-Luckily, we can learn from the tightrope walker and just do what he did, which is to exchange normal function application for using `>>=`, which takes a value with a context (in our case, the `Maybe (Zipper a)`, which has a context of possible failure) and feeds it into a function while making sure that the context is taken care of.
-So just like our tightrope walker, we're going to trade in all our `-:` operators for `>>=`.
-Alright, we can chain our functions again!
-Watch:
+이제는 우리가 직접 설계한 미로를 걸어야 하는 처지가 되었으니 우리 차례입니다.
+다행히 줄타기 곡예사에게서 배운 대로 일반적인 함수 적용 대신 `>>=`을 사용하면 됩니다. 이 연산자는 문맥을 가진 값(우리의 경우 실패 가능성 문맥을 가진 `Maybe (Zipper a)`)을 받아 문맥이 처리되도록 하면서 함수에 전달합니다.
+그래서 줄타기 곡예사처럼 우리의 모든 `-:` 연산자를 `>>=`으로 바꿀 것입니다.
+좋습니다. 다시 함수를 연결할 수 있습니다!
+보세요:
 
 ```{.haskell:hs}
 ghci> let coolTree = Node 1 Empty (Node 3 Empty Empty)
@@ -720,15 +720,15 @@ ghci> return (coolTree,[]) >>= goRight >>= goRight >>= goRight
 Nothing
 ```
 
-We used `return` to put a zipper in a `Just` and then used `>>=` to feed that to our `goRight` function.
-First, we made a tree that has on its left an empty subtree and on its right a node that has two empty subtrees.
-When we try to go right once, the result is a success, because the operation makes sense.
-Going right twice is okay too; we end up with the focus on an empty subtree.
-But going right three times wouldn't make sense, because we can't go to the right of an empty subtree, which is why the result is a `Nothing`.
+`return`으로 지퍼를 `Just` 안에 넣은 뒤 `>>=`을 사용해 `goRight` 함수에 전달했습니다.
+우선 왼쪽에 빈 서브트리, 오른쪽에 두 빈 서브트리를 가진 노드가 있는 트리를 만들었습니다.
+오른쪽으로 한 번 가려고 하면 연산이 의미가 있으므로 성공합니다.
+오른쪽으로 두 번 가도 괜찮습니다. 빈 서브트리에 초점을 맞추게 됩니다.
+하지만 빈 서브트리의 오른쪽으로 갈 수 없으므로 오른쪽으로 세 번 가는 것은 말이 되지 않고 결과는 `Nothing`입니다.
 
-Now we've equipped our trees with a safety-net that will catch us should we fall off.
-Wow, I nailed this metaphor.
+이제 트리에 우리가 떨어질 때 받아 줄 안전망을 설치했습니다.
+와, 이번에는 비유가 정말 잘 맞았네요.
 
-Our file system also has a lot of cases where an operation could fail, such as trying to focus on a file or folder that doesn't exist.
-As an exercise, you can equip our file system with functions that fail gracefully by using the `Maybe` monad.
+우리 파일 시스템에도 존재하지 않는 파일이나 폴더에 초점을 맞추려고 하는 등 연산이 실패할 수 있는 경우가 많습니다.
+연습문제로 `Maybe` 모나드를 사용해 파일 시스템에 실패를 안전하게 처리하는 함수들을 갖춰 보세요.
 
