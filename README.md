@@ -26,7 +26,7 @@ Miran Lipovača의 함수형 프로그래밍 입문서 **Learn You a Haskell for
 
 **14/14장 및 FAQ 번역 완료.**
 
-- AI를 활용한 초벌 번역 및 1차 검토를 완료했습니다. 전문 감수 전이므로 오역이 있을 수 있습니다.
+- AI를 활용해 전체를 번역하고 용어·문장 표현 및 주요 기술 설명을 추가 검토했습니다. 전문 감수 전이므로 오역이 있을 수 있습니다.
 - 원본의 Haskell 예제 코드, 이미지, Markdown 구조 및 Hakyll 빌드 시스템을 유지합니다.
 - 번역 기준: 원본 커뮤니티 판 커밋 [`07fb8cb`](https://github.com/learnyouahaskell/learnyouahaskell.github.io/commit/07fb8cbfcc57630ed0dcb1256a87da0c36fc1331).
 

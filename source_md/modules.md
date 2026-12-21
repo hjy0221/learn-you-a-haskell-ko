@@ -68,7 +68,7 @@ import Data.List hiding (nub)
 ```
 
 이름 충돌을 처리하는 또 다른 방법은 한정 임포트(qualified import)입니다.
-키로 값을 조회하기 위한 자료 구조를 제공하는 `Data.Map` 모듈은 `Prelude`에 있는 `filter` 또는 `null` 같은 함수와 이름이 같은 함수들을 여럿 내보냅니다.
+키로 값을 조회하기 위한 자료구조를 제공하는 `Data.Map` 모듈은 `Prelude`에 있는 `filter` 또는 `null` 같은 함수와 이름이 같은 함수들을 여럿 내보냅니다.
 그래서 `Data.Map`을 임포트하고 `filter`를 호출하면 하스켈은 어떤 함수를 사용할지 알지 못합니다.
 다음처럼 해결할 수 있습니다.
 
@@ -440,7 +440,7 @@ ghci> ' ' `elemIndices` "Where are the spaces?"
 [5,9,13]
 ```
 
-`findIndex`{.label .function}는 find와 비슷하지만 술어를 만족하는 첫 원소의 인덱스를 반환할 수도 있습니다.
+`findIndex`{.label .function}는 find와 비슷하지만, 술어를 만족하는 첫 원소의 인덱스를 Maybe 값으로 반환합니다. 그런 원소가 없으면 Nothing을 반환합니다.
 `findIndices`{.label .function}는 술어를 만족하는 모든 원소의 인덱스를 리스트로 반환합니다.
 
 ```{.haskell:ghci}
@@ -907,7 +907,7 @@ findKey key ((k,v):xs) = if key == k
 적절해 보입니다.
 
 이것은 리스트를 다루는 교과서적인 재귀 함수입니다.
-경계 사례, 리스트를 머리와 꼬리로 분해하기, 재귀 호출이 모두 있습니다.
+종료 조건, 리스트를 머리와 꼬리로 분해하는 과정, 재귀 호출이 모두 있습니다.
 고전적인 폴드 패턴이므로 폴드로 어떻게 구현할지 살펴봅시다.
 
 ```{.haskell:hs}
