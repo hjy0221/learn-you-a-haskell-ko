@@ -35,7 +35,7 @@ Haskell을 배우는 것은 프로그래밍을 처음 배우는 것과 비슷합
 ## 그렇다면 Haskell은 무엇일까요? {#so-whats-haskell}
 
 ![함수](assets/images/introduction/fx.png){.right width=150 height=146}
-Haskell은 **순수 함수형 프로그래밍 언어**입니다.
+Haskell은 **순수 함수형 프로그래밍 언어(purely functional programming language)**입니다.
 명령형 언어에서는 컴퓨터에게 일련의 작업을 지시하고 컴퓨터가 이를 실행하게 하여 원하는 일을 수행합니다.
 작업을 실행하는 동안 상태를 바꿀 수 있습니다.
 예를 들어 변수 `a`에 5를 설정하고 몇 가지 작업을 한 다음 다시 다른 값을 설정할 수 있습니다.
@@ -68,7 +68,7 @@ Haskell은 **지연 평가(lazy evaluation)**를 사용합니다.
 이런 방식으로 지연 평가 언어에서는 초기 데이터를 가져와 원하는 최종 형태가 될 때까지 효율적으로 변환하고 다듬을 수 있습니다.
 
 ![배](assets/images/introduction/boat.png){.right width=160 height=153}
-Haskell은 **정적 타입** 언어입니다.
+Haskell은 **정적 타입(static typing)** 언어입니다.
 프로그램을 컴파일할 때 컴파일러는 코드의 어느 부분이 숫자인지, 어느 부분이 문자열인지 등을 알고 있습니다.
 따라서 많은 잠재적 오류가 컴파일 시점에 발견됩니다.
 숫자와 문자열을 더하려고 하면 컴파일러가 불평할 것입니다.

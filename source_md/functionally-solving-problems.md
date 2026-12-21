@@ -16,7 +16,7 @@ title: "함수형 문제 해결"
 사람은 이런 식을 보고 머릿속에서 쉽게 분석할 수 있으므로 편리합니다.
 단점은 연산 우선순위를 나타내기 위해 괄호를 사용해야 한다는 것입니다.
 
-[역폴란드 표기법](https://en.wikipedia.org/wiki/Reverse_Polish_notation)은 수학식을 적는 또 다른 방식입니다.
+[역폴란드 표기법](https://en.wikipedia.org/wiki/Reverse_Polish_notation)(reverse Polish notation, RPN)은 수학식을 적는 또 다른 방식입니다.
 처음에는 좀 이상해 보이지만 괄호가 필요 없고 계산기에 입력하기도 매우 쉬우므로 실제로는 이해하고 사용하기 쉽습니다.
 현대 계산기 대부분이 중위 표기법을 사용하지만 여전히 RPN 계산기를 애용하는 사람들도 있습니다.
 앞의 중위 표기식을 RPN으로 쓰면 `10 4 3 + 2 * -`입니다.

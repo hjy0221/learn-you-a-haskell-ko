@@ -81,7 +81,7 @@ ghci> :t putStrLn "hello, world"
 putStrLn "hello, world" :: IO ()
 ```
 
-`putStrLn`의 타입은 다음과 같이 읽을 수 있습니다. `putStrLn`은 문자열을 받아 결과 타입이 `()`(빈 튜플이며 `unit`이라고도 함)인 **I/O 동작**을 반환합니다.
+`putStrLn`의 타입은 다음과 같이 읽을 수 있습니다. `putStrLn`은 문자열을 받아 결과 타입이 `()`(빈 튜플이며 `unit`이라고도 함)인 **I/O 동작(I/O action)**을 반환합니다.
 I/O 동작은 실행되면 부수 효과가 있는 어떤 작업(보통 입력을 읽거나 화면에 무언가를 출력하는 작업)을 수행하며, 내부에 어떤 반환값도 담고 있습니다.
 터미널에 문자열을 출력하는 작업에는 딱히 의미 있는 반환값이 없으므로 더미 값 `()`을 사용합니다.
 
@@ -447,7 +447,7 @@ ghci> print (map (++"!") ["hey","ho","woo"])
 
 `getChar`{.function .label}는 입력에서 문자 하나를 읽는 I/O 동작입니다.
 I/O 동작 내부의 결과가 `Char`이므로 타입 시그니처는 `getChar :: IO Char`입니다.
-버퍼링 때문에 사용자가 엔터를 누르기 전까지는 실제로 문자를 읽지 않는다는 점에 주의하세요.
+버퍼링(buffering) 때문에 사용자가 엔터를 누르기 전까지는 실제로 문자를 읽지 않는다는 점에 주의하세요.
 
 ```{.haskell:hs}
 main = do
@@ -942,7 +942,7 @@ I think you need a new one!
 우리 프로그램은 여러 I/O 동작을 `do` 블록으로 묶었습니다.
 `do` 블록의 첫 줄에 `openFile`{.label .function}라는 새로운 함수가 있습니다.
 타입 시그니처는 `openFile :: FilePath -> IOMode -> IO Handle`입니다.
-소리 내어 읽으면 `openFile`은 파일 경로와 `IOMode`를 받고, 파일을 열어 파일에 연결된 핸들을 결과로 담는 I/O 동작을 반환한다는 뜻입니다.
+소리 내어 읽으면 `openFile`은 파일 경로와 `IOMode`를 받고, 파일을 열어 파일에 연결된 핸들(file handle)을 결과로 담는 I/O 동작을 반환한다는 뜻입니다.
 
 `FilePath`는 `String`의 [타입 별칭](making-our-own-types-and-typeclasses.html#type-synonyms)일 뿐이며 다음처럼 정의됩니다.
 
